@@ -1007,10 +1007,10 @@ footer {
     padding: 0;
   }
 
-  /* Summary: [hero] [chips] [chevron], ~36px tall, tappable. */
+  /* Summary: [chevron] [hero] [chips], ~36px tall, tappable. */
   .table.js-expandable .row-summary {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto 1.25rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.5rem;
     padding: 0.45rem 0.6rem;
@@ -1044,15 +1044,17 @@ footer {
   }
 
   .table.js-expandable .row-chevron {
-    display: inline-block;
-    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.4rem;
     color: var(--muted);
-    font-size: 0.8rem;
-    transition: transform 0.18s ease;
+    font-size: 1.4rem;
+    line-height: 1;
   }
-  .table.js-expandable .table-row.expanded .row-chevron {
-    transform: rotate(180deg);
-  }
+  /* Glyph swap (no rotation): ▸ collapsed, ▾ expanded. */
+  .table.js-expandable .row-chevron::before { content: '\25B8'; }
+  .table.js-expandable .table-row.expanded .row-chevron::before { content: '\25BE'; }
 
   /* Expanded feedback + reveal the detail list. */
   .table.js-expandable .table-row.expanded { background: var(--card-bg); }

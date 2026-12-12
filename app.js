@@ -140,7 +140,7 @@ function createTable(container, columns, data, options) {
   options = options || {};
   const expandable = options.expandable === true;
   const tableClass = options.tableClass ? ' ' + options.tableClass : '';
-  const pageSizes = options.pageSizes || [20, 50, 'all'];
+  const pageSizes = options.pageSizes || [10, 25, 50, 'all'];
   const searchableKeys = options.searchable ||
     columns.filter(c => c.searchable !== false).map(c => c.key);
 
@@ -149,7 +149,7 @@ function createTable(container, columns, data, options) {
 
   const state = {
     page: 1,
-    pageSize: options.pageSize || 20,
+    pageSize: options.pageSize || 10,
     sortKey: options.defaultSort ? options.defaultSort.key : null,
     sortDir: options.defaultSort ? (options.defaultSort.dir || 'desc') : 'asc',
     search: '',
@@ -360,9 +360,10 @@ function createTable(container, columns, data, options) {
 
       const chevron = h('span', 'row-chevron');
       chevron.setAttribute('aria-hidden', 'true');
-      chevron.textContent = '\u25BE'; // ▾
+      // Glyph (▸ collapsed / ▾ expanded) is swapped via CSS ::before content.
 
-      // Order: hero, aux cells, chips, chevron.
+      // Mobile order: chevron | hero | aux cells (hidden) | chips.
+      summary.appendChild(chevron);
       summary.appendChild(hero);
       columns.forEach(col => {
         if (col.hero) return;
@@ -372,7 +373,6 @@ function createTable(container, columns, data, options) {
         summary.appendChild(cell);
       });
       summary.appendChild(chips);
-      summary.appendChild(chevron);
 
       const detail = h('div', 'row-detail');
       columns.forEach(col => {
@@ -557,7 +557,7 @@ function renderParticipants(users) {
       value: u => u.lastSeen, sortValue: u => dateMs(u.lastSeen), render: u => formatDate(u.lastSeen) },
   ];
   return createTable(container, columns, users, {
-    pageSize: 20,
+    pageSize: 10,
     defaultSort: { key: 'currentStreak', dir: 'desc' },
     searchable: ['username'],
     searchPlaceholder: 'Search username…',
@@ -606,7 +606,7 @@ function renderAllDuels(duels) {
       render: d => renderSparkline(d.sparkline) },
   ];
   return createTable(container, columns, duels, {
-    pageSize: 20,
+    pageSize: 10,
     defaultSort: { key: 'startDate', dir: 'desc' },
     searchable: ['id', 'participants'],
     searchPlaceholder: 'Search @user or #N…',
