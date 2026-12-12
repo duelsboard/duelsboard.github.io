@@ -235,17 +235,6 @@ test('hero-n matches the merged hero sets (users 5, duels 4)', () => {
     '.table--duels --hero-n is 4 (id, participants, result, days)');
 });
 
-test('hero-first gives the narrow rank / duel-ID column a tight first track', () => {
-  // The first hero column (rank / #ID) only holds a short number, so it must get
-  // a narrow fixed track (--hero-first, in rem) instead of a full equal 1fr share.
-  const uf = CSS.match(/\.table--users\s*\{[^}]*--hero-first:\s*([0-9.]+)rem/);
-  assert.ok(uf, '.table--users defines a rem --hero-first (narrow rank track)');
-  assert.ok(parseFloat(uf[1]) <= 2, `users --hero-first stays narrow (got ${uf[1]}rem)`);
-  const df = CSS.match(/\.table--duels\s*\{[^}]*--hero-first:\s*([0-9.]+)rem/);
-  assert.ok(df, '.table--duels defines a rem --hero-first (narrow duel-ID track)');
-  assert.ok(parseFloat(df[1]) <= 3, `duels --hero-first stays narrow (got ${df[1]}rem)`);
-});
-
 test('expected visible track counts: users 9, duels 8 at both breakpoints', () => {
   const gridTracks = (variant, cond) => {
     const regions = ['base', 'c520', 'c780'].filter(r =>

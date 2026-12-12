@@ -242,12 +242,12 @@ footer {
 /* Equal-track hero grid on mobile: --hero-n = number of hero (always-visible)
  * columns per table, so every row uses the same track layout and the Nth
  * labeled cell lines up vertically across rows. See the <520px accordion. */
-/* --hero-n = total always-visible hero cells. --hero-first = width of the FIRST
- * hero track (rank / duel-ID), which holds only a short number, so it gets a
- * narrow fixed track instead of a full equal share. --hero-rest = the remaining
- * hero cells, which stay equal (1fr) so they line up down the page. */
-.table--users { --hero-n: 5; --hero-first: 1.5rem; --hero-rest: 4; }
-.table--duels { --hero-n: 4; --hero-first: 2.25rem; --hero-rest: 3; }
+/* --hero-n = total always-visible hero cells (fallback for the shared equal
+ * grid). At <520px, createTable normally sets a computed --hero-track on the
+ * .table (narrow fixed tracks for short columns like rank / #ID / Days + equal
+ * 1fr for the rest); --hero-n is the fallback when no track is composed. */
+.table--users { --hero-n: 5; }
+.table--duels { --hero-n: 4; }
 
 .table-header,
 .table-row {
@@ -829,7 +829,7 @@ footer {
 .table--duels .table-header,
 .table--duels .table-row {
   grid-template-columns:
-    2.25rem minmax(5rem, 1.6fr) minmax(5.5rem, 1fr) 3.25rem 4.75rem 6.5rem 6.5rem 3.5rem;
+    2.25rem minmax(5rem, 1.6fr) minmax(5.5rem, 1fr) 2.75rem 4.75rem 6.5rem 6.5rem 3.5rem;
   gap: 0.4rem;
   padding: 0.5rem 0.5rem;
 }
@@ -853,7 +853,7 @@ footer {
   .table--duels .table-header,
   .table--duels .table-row {
     grid-template-columns:
-      2.25rem minmax(7rem, 1.6fr) minmax(5.5rem, 1fr) 3.25rem 4.75rem 6.75rem 6.75rem 4rem;
+      2.25rem minmax(7rem, 1.6fr) minmax(5.5rem, 1fr) 2.75rem 4.75rem 6.75rem 6.75rem 4rem;
   }
 }
 
@@ -1149,15 +1149,15 @@ footer {
     min-height: 36px;
     cursor: pointer;
   }
-  /* Shared hero grid: the FIRST hero track (rank / duel-ID) is a narrow fixed
-   * width (--hero-first) since it only holds a short number; the remaining
-   * hero-n-1 cells stay equal (minmax(0,1fr)) so the Nth labeled hero cell
-   * starts at the same x in every row and values line up down the table.
-   * minmax(0,1fr) keeps long content (participants, usernames) inside its
-   * track instead of widening it. */
+  /* Shared hero grid. createTable composes --hero-track from the hero columns:
+   * short columns flagged track/narrow (rank, duel-ID, Days) get a snug fixed
+   * track; the rest stay equal (minmax(0,1fr)) so the Nth labeled hero cell
+   * starts at the same x in every row and values line up down the table. If no
+   * --hero-track is set, every hero cell falls back to one equal track (--hero-n).
+   * minmax(0,1fr) keeps long content (participants, usernames) inside its track. */
   .table.js-expandable .row-hero {
     display: grid;
-    grid-template-columns: var(--hero-first, minmax(0, 1fr)) repeat(var(--hero-rest, 1), minmax(0, 1fr));
+    grid-template-columns: var(--hero-track, repeat(var(--hero-n, 2), minmax(0, 1fr)));
     align-items: start;
     gap: 0.35rem 0.5rem;
     min-width: 0;

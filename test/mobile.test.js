@@ -275,18 +275,32 @@ test('duels row shows a full-width .row-tempo band from sparkline (not in hero/d
 
 // ================= mobile hero columns align across rows =================
 // The collapsed row's labeled hero cells must line up VERTICALLY so values are
-// comparable down the table. The grid uses a narrow fixed first track (the short
-// rank / #ID column) + equal 1fr tracks for the rest — a static CSS fact.
-test('mobile .row-hero uses a narrow first track + equal rest (columns align across rows)', () => {
+// comparable down the table. createTable composes --hero-track (narrow fixed
+// tracks for short columns + equal 1fr for the rest); the CSS .row-hero rule
+// consumes it with an equal-grid fallback.
+test('mobile .row-hero consumes a computed --hero-track (equal-grid fallback)', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
   assert.ok(/\.row-hero\b[^{}]*\{[^{}]*display:\s*grid/.test(css),
     'mobile .row-hero is display: grid');
-  // First hero track is the narrow --hero-first var (rank / #ID hug their short
-  // content); the remaining hero cells stay equal 1fr so they align down the page.
-  assert.ok(/\.row-hero\b[^{}]*\{[^{}]*grid-template-columns:\s*var\(--hero-first[^{}]*repeat\([^;}]*minmax\(0,\s*1fr\)/.test(css),
-    'mobile .row-hero uses a narrow var(--hero-first) first track + repeat(...minmax(0,1fr)) equal rest');
-  assert.ok(/--hero-n:\s*\d/.test(css),
-    'a per-table hero count (--hero-n) drives the equal rest of the grid');
+  assert.ok(/grid-template-columns:\s*var\(--hero-track[^{}]*repeat\([^{}]*minmax\(0,\s*1fr\)\)\s*\)/.test(css),
+    'mobile .row-hero uses var(--hero-track) with a repeat(...minmax(0,1fr)) equal fallback');
+});
+
+test('createTable composes --hero-track: narrow tracks for flagged columns, equal rest', () => {
+  // Users: rank flagged track '1.5rem', remaining 4 hero cells equal.
+  renderParticipants([ACT_USER]);
+  const uTrack = document.getElementById('participants-container')
+    .querySelector('.table').style.getPropertyValue('--hero-track');
+  assert.match(uTrack, /^1\.5rem( minmax\(0, 1fr\)){4}$/,
+    `users --hero-track = 1.5rem + 4 equal (got: ${uTrack})`);
+
+  // Duels: id flagged '2.25rem' (first) and days flagged '2.5rem' (last), the two
+  // flexible hero cells (participants, result) equal in the middle.
+  renderAllDuels([ACT_DUEL]);
+  const dTrack = document.getElementById('all-duels-container')
+    .querySelector('.table').style.getPropertyValue('--hero-track');
+  assert.match(dTrack, /^2\.25rem minmax\(0, 1fr\) minmax\(0, 1fr\) 2\.5rem$/,
+    `duels --hero-track = id + 2 equal + days (got: ${dTrack})`);
 });
 
 // ================= endDate column renders in the duels detail =================

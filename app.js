@@ -468,6 +468,20 @@ function createTable(container, columns, data, options) {
   controls.append(searchWrap, sortWrap);
 
   const table = h('div', 'table' + tableClass + (expandable ? ' js-expandable' : ''));
+  // General narrow-column mechanism: any hero column may carry `track` (an
+  // explicit CSS width, e.g. '2.5rem') or `narrow: true` (a default tight
+  // width). createTable composes the <520px hero grid from the hero columns so
+  // those cells get a snug fixed track while the rest stay equal (1fr) and keep
+  // their vertical alignment down the table. Drop the flag on any column to use
+  // it; the rest of the table needs no change.
+  if (expandable) {
+    const NARROW_W = '2.5rem';
+    const heroTrack = columns
+      .filter(c => c.hero && !c.band && !c.cellless)
+      .map(c => c.track || (c.narrow ? NARROW_W : 'minmax(0, 1fr)'))
+      .join(' ');
+    if (heroTrack) table.style.setProperty('--hero-track', heroTrack);
+  }
   const header = h('div', 'table-header');
   table.appendChild(header);
 
@@ -757,7 +771,7 @@ function createTable(container, columns, data, options) {
 function renderParticipants(users) {
   const container = document.getElementById('participants-container');
   const columns = [
-    { key: 'rank', label: '#', cls: 'col-rank', hero: true, sortable: false, searchable: false,
+    { key: 'rank', label: '#', cls: 'col-rank', hero: true, track: '1.5rem', sortable: false, searchable: false,
       render: (row, ctx) => String(ctx.index + 1) },
     { key: 'username', label: 'User', cls: 'col-name', hero: true,
       value: u => u.username,
@@ -809,7 +823,7 @@ function renderParticipants(users) {
  * a full-width strip on mobile — not a hero/inline cell. */
 function mountDuelsTable(container, rows, optionsOverride) {
   const columns = [
-    { key: 'id', label: 'ID', cls: 'col-duel-id', hero: true,
+    { key: 'id', label: 'ID', cls: 'col-duel-id', hero: true, track: '2.25rem',
       value: d => d.id, searchText: d => '#' + d.id,
       render: d => `<a href="#duel/${d.id}" class="duel-link">#${d.id}</a>` },
     { key: 'participants', label: 'Participants', cls: 'col-participants', hero: true,
@@ -836,7 +850,7 @@ function mountDuelsTable(container, rows, optionsOverride) {
       value: d => d.outcome || '' },
     { key: 'winner', label: 'Winner', cls: 'col-winner', cellless: true,
       value: d => d.winner || '' },
-    { key: 'duration', label: 'Days', cls: 'col-duration', hero: true,
+    { key: 'duration', label: 'Days', cls: 'col-duration', hero: true, track: '2.5rem',
       value: d => d.duration },
     // ---- rest: expandable on mobile, inline on desktop ----
     { key: 'status', label: 'Status', cls: 'col-status',
