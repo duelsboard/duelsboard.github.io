@@ -335,12 +335,15 @@ function renderEmptyStates(data) {
  *   searchText(row), string used for search matching (default value)
  *   render(row,ctx), HTML string for the cell (default escaped value)
  *   hero,            when expandable: this column's cell is the mobile hero
- *   chip(row),       when expandable: short summary text shown in mobile chips
+ *                    (always visible) and renders a .cell-label + .cell-value
+ *   band,            when expandable: this column renders as an always-visible,
+ *                    full-width .row-tempo band (never a hero/aux/detail cell)
  * }]
  * options: { pageSize, pageSizes, defaultSort:{key,dir}, searchable:[keys],
  *            searchPlaceholder, tableClass, expandable }
- *            expandable: on <520px rows collapse to hero + chips + chevron and
- *            expand (accordion) to reveal every column as a label/value list.
+ *            expandable: on <520px rows collapse to chevron + labeled hero cells
+ *            and expand (accordion) to reveal every column as a label/value list;
+ *            a band column renders an always-visible full-width strip.
  * Returns a controller exposing state + imperative API (see below).
  * ============================================================ */
 function createTable(container, columns, data, options) {
@@ -542,49 +545,56 @@ function createTable(container, columns, data, options) {
         return;
       }
 
-      // ---- expandable row: summary (hero + aux cells + chips + chevron) + detail ----
+      // ---- expandable row: summary (chevron + labeled hero cells + aux cells)
+      //      + an always-visible full-width tempo band + collapsible detail ----
       rowEl.setAttribute('aria-expanded', 'false');
 
       const summary = h('div', 'row-summary');
 
+      // Hero cells: always-visible columns. On mobile each shows its column NAME
+      // (.cell-label, hidden on desktop where the header already names it) above
+      // the value (.cell-value). No chips.
       const hero = h('div', 'row-hero');
       columns.forEach((col, idx) => {
-        if (!col.hero) return;
+        if (!col.hero || col.band) return;
         const cell = h('span', col.cls || '');
         cell.style.order = idx; // pin grid position to column-array order (display:contents flattens hero before aux on desktop)
-        cell.innerHTML = cellHtml(col, row, ctx);
+        cell.innerHTML =
+          `<span class="cell-label">${escapeHtml(col.label)}</span>` +
+          `<span class="cell-value">${cellHtml(col, row, ctx)}</span>`;
         hero.appendChild(cell);
-      });
-
-      const chips = h('span', 'row-chips');
-      columns.forEach(col => {
-        if (!col.chip) return;
-        const c = col.chip(row);
-        if (c == null || c === '') return;
-        const chipEl = h('span', 'row-chip');
-        chipEl.textContent = String(c);
-        chips.appendChild(chipEl);
       });
 
       const chevron = h('span', 'row-chevron');
       chevron.setAttribute('aria-hidden', 'true');
       // Glyph (▸ collapsed / ▾ expanded) is swapped via CSS ::before content.
 
-      // Mobile order: chevron | hero | aux cells (hidden) | chips.
+      // Mobile order: chevron | hero (labeled value cells) | aux cells (hidden).
       summary.appendChild(chevron);
       summary.appendChild(hero);
       columns.forEach((col, idx) => {
-        if (col.hero) return;
+        if (col.hero || col.band) return;
         const cell = h('span', col.cls || '');
         cell.classList.add('cell-aux');
         cell.style.order = idx; // pin grid position to column-array order (display:contents flattens hero before aux on desktop)
         cell.innerHTML = cellHtml(col, row, ctx);
         summary.appendChild(cell);
       });
-      summary.appendChild(chips);
+
+      // Always-visible, full-width tempo band: its OWN row element — never inside
+      // .row-hero / .row-detail. Spans the grid on desktop (grid-column: 1 / -1,
+      // so it is not a track) and sits full-width below the cells on mobile.
+      const bandCol = columns.find(c => c.band);
+      let bandEl = null;
+      if (bandCol) {
+        bandEl = h('div', 'row-tempo' + (bandCol.cls ? ' ' + bandCol.cls : ''));
+        bandEl.style.order = columns.indexOf(bandCol); // last item in the row grid
+        bandEl.innerHTML = cellHtml(bandCol, row, ctx);
+      }
 
       const detail = h('div', 'row-detail');
       columns.forEach(col => {
+        if (col.band) return; // tempo shows in the always-visible band, not the detail
         const item = h('div', 'detail-item');
         const lab = h('span', 'detail-label');
         lab.textContent = col.label || '';
@@ -596,6 +606,7 @@ function createTable(container, columns, data, options) {
       });
 
       rowEl.appendChild(summary);
+      if (bandEl) rowEl.appendChild(bandEl);
       rowEl.appendChild(detail);
 
       rowEl.addEventListener('click', e => {
@@ -757,22 +768,22 @@ function renderParticipants(users) {
     { key: 'losses', label: 'L', cls: 'col-l', hero: true,
       value: u => u.losses || 0 },
     { key: 'draws', label: 'D', cls: 'col-d', hero: true,
-      value: u => u.draws || 0,
-      chip: u => `W ${u.wins || 0}/L ${u.losses || 0}/D ${u.draws || 0}` },
+      value: u => u.draws || 0 },
     { key: 'totalPosts', label: 'Posts', cls: 'col-posts', hero: true,
       value: u => u.totalPosts },
     // ---- rest: expandable on mobile, inline on desktop ----
     { key: 'currentStreak', label: 'Streak', cls: 'col-streak',
       value: u => u.currentStreak || 0,
-      render: u => `<span class="streak-num">${u.currentStreak || 0}</span>`,
-      chip: u => (u.currentStreak ? `${u.currentStreak}d` : '') },
+      render: u => `<span class="streak-num">${u.currentStreak || 0}</span>` },
     { key: 'checkIns', label: 'Check-ins', cls: 'col-checkins',
-      value: u => u.checkIns, chip: u => `${u.checkIns} CI` },
+      value: u => u.checkIns },
     { key: 'lastSeen', label: 'Last seen', cls: 'col-last-seen',
       value: u => u.lastSeen, sortValue: u => dateMs(u.lastSeen), render: u => formatDate(u.lastSeen) },
     { key: 'firstSeen', label: 'First seen', cls: 'col-first-seen',
       value: u => u.firstSeen, sortValue: u => dateMs(u.firstSeen), render: u => formatDate(u.firstSeen) },
-    { key: 'tempo', label: 'Tempo', cls: 'col-tempo', sortable: false, searchable: false,
+    // tempo: always-visible, full-width band (grid span on desktop, full-width
+    // scrollable strip on mobile) — never a hero/aux/detail cell.
+    { key: 'tempo', label: 'Tempo', cls: 'col-tempo', sortable: false, searchable: false, band: true,
       render: u => renderTempoStrip(u.activity, { variant: 'compact', unit: 'post', names: [u.username] }) },
   ];
   return createTable(container, columns, users, {
@@ -794,8 +805,9 @@ function renderParticipants(users) {
  * diverge. The modal variant differs ONLY by passing rows already filtered to
  * the selected user; columns/order/behavior are identical (the participants
  * column is kept — every row shows who was in the duel).
- * The tempo/sparkline column is flagged hero so it is the mobile hero cell too,
- * and CSS gives it grid-column: 1 / -1 (its own full-width line, scrollable). */
+ * The tempo/sparkline column is flagged band: it renders as an always-visible
+ * full-width .row-tempo band (CSS grid-column: 1 / -1, scrollable) on desktop and
+ * a full-width strip on mobile — not a hero/inline cell. */
 function mountDuelsTable(container, rows, optionsOverride) {
   const columns = [
     { key: 'id', label: 'ID', cls: 'col-duel-id', hero: true,
@@ -811,28 +823,27 @@ function mountDuelsTable(container, rows, optionsOverride) {
       value: d => d.outcome || '',
       render: d => d.outcome
         ? `<span class="outcome outcome--${escapeHtml(d.outcome)}">${escapeHtml(d.outcome)}</span>`
-        : '<span class="dash">\u2014</span>',
-      chip: d => (d.outcome ? capitalize(d.outcome) : (d.winner ? '@' + d.winner : '')) },
+        : '<span class="dash">\u2014</span>' },
     { key: 'winner', label: 'Winner', cls: 'col-winner', hero: true,
       value: d => d.winner || '',
       render: d => d.winner
         ? `<a href="#user/${encodeURIComponent(d.winner)}" class="duel-user">@${escapeHtml(d.winner)}</a>`
         : '<span class="dash">\u2014</span>' },
     { key: 'duration', label: 'Days', cls: 'col-duration', hero: true,
-      value: d => d.duration, chip: d => `${d.duration}d` },
+      value: d => d.duration },
     // ---- rest: expandable on mobile, inline on desktop ----
     { key: 'status', label: 'Status', cls: 'col-status',
       value: d => d.status,
-      render: d => `<span class="status-badge status-badge--${escapeHtml(d.status)}">${escapeHtml(capitalize(d.status))}</span>`,
-      chip: d => capitalize(d.status) },
+      render: d => `<span class="status-badge status-badge--${escapeHtml(d.status)}">${escapeHtml(capitalize(d.status))}</span>` },
     { key: 'startDate', label: 'Start', cls: 'col-start',
       value: d => d.startDate, sortValue: d => dateMs(d.startDate),
       render: d => formatDate(d.startDate) },
     { key: 'checkInCount', label: 'Checks', cls: 'col-duel-checkins',
-      value: d => d.checkInCount, chip: d => `${d.checkInCount} CI` },
-    // tempo/sparkline: last, hero, on its own full-width scrollable line.
-    { key: 'sparkline', label: 'Tempo', cls: 'col-spark', hero: true,
-      sortable: false, searchable: false,
+      value: d => d.checkInCount },
+    // tempo/sparkline: always-visible, full-width band (grid span on desktop,
+    // full-width scrollable strip on mobile) — never a hero/aux/detail cell.
+    { key: 'sparkline', label: 'Tempo', cls: 'col-spark',
+      sortable: false, searchable: false, band: true,
       render: d => renderTempoStrip(d.sparkline, { variant: 'compact', unit: 'check-in', names: d.participants }) },
   ];
   const options = Object.assign({

@@ -47,7 +47,7 @@ const dom = new JSDOM('<!DOCTYPE html><body>' +
 global.document = dom.window.document;
 global.window = dom.window;
 
-const { createTable, renderParticipants } = require('../app.js');
+const { createTable, renderParticipants, renderAllDuels } = require('../app.js');
 
 function makeData(n) {
   const rows = [];
@@ -179,6 +179,78 @@ test('participants default-sorts by currentStreak desc', () => {
   const t = renderParticipants(users);
   const order = t.getView().pageItems.map(r => r.username);
   assert.deepStrictEqual(order, ['b', 'a', 'c'], 'streak is the hero sort metric');
+});
+
+// ================= chips removed =================
+const ACT_USER = { username: 'alice', checkIns: 40, totalPosts: 80, wins: 3, losses: 1,
+  draws: 2, points: 42, currentStreak: 5, firstSeen: '2024-01-01T00:00:00Z',
+  lastSeen: '2024-06-01T00:00:00Z',
+  activity: { recentDays: [1, 2, 0, 3], weeks: [2, 1], months: [5], years: [9] } };
+const ACT_DUEL = { id: 7, participants: ['alice', 'bob'], status: 'ended', outcome: 'win',
+  winner: 'alice', startDate: '2024-05-01T00:00:00Z', duration: 13, checkInCount: 6,
+  sparkline: { recentDays: { alice: [1, 0, 2], bob: [0, 1, 1] }, years: { alice: [3], bob: [2] } } };
+
+test('mobile rows produce NO .row-chips / .row-chip node (users + duels)', () => {
+  const u = renderParticipants([ACT_USER]).getRowEls()[0];
+  assert.strictEqual(u.querySelectorAll('.row-chips').length, 0, 'no chips container (users)');
+  assert.strictEqual(u.querySelectorAll('.row-chip').length, 0, 'no chip cells (users)');
+  const d = renderAllDuels([ACT_DUEL]).getRowEls()[0];
+  assert.strictEqual(d.querySelectorAll('.row-chips').length, 0, 'no chips container (duels)');
+  assert.strictEqual(d.querySelectorAll('.row-chip').length, 0, 'no chip cells (duels)');
+});
+
+// ================= labeled hero cells =================
+function heroLabelMap(row, classes) {
+  const hero = row.querySelector('.row-hero');
+  const out = {};
+  classes.forEach(c => {
+    const cell = hero && hero.querySelector('.' + c);
+    const lab = cell && cell.querySelector('.cell-label');
+    out[c] = lab ? lab.textContent : null;
+  });
+  return out;
+}
+
+test('users hero cells each carry a .cell-label matching the column label', () => {
+  const row = renderParticipants([ACT_USER]).getRowEls()[0];
+  assert.deepStrictEqual(heroLabelMap(row, ['col-rank', 'col-name', 'col-points', 'col-w', 'col-l', 'col-d', 'col-posts']),
+    { 'col-rank': '#', 'col-name': 'User', 'col-points': 'Points', 'col-w': 'W',
+      'col-l': 'L', 'col-d': 'D', 'col-posts': 'Posts' },
+    'every visible (hero) users column is named');
+});
+
+test('duels hero cells each carry a .cell-label matching the column label', () => {
+  const row = renderAllDuels([ACT_DUEL]).getRowEls()[0];
+  assert.deepStrictEqual(heroLabelMap(row, ['col-duel-id', 'col-participants', 'col-outcome', 'col-winner', 'col-duration']),
+    { 'col-duel-id': 'ID', 'col-participants': 'Participants', 'col-outcome': 'Outcome',
+      'col-winner': 'Winner', 'col-duration': 'Days' },
+    'every visible (hero) duels column is named');
+});
+
+// ================= always-visible full-width tempo band =================
+function checkTempoBand(row, cls) {
+  const band = row.querySelector('.row-tempo');
+  assert.ok(band, 'a .row-tempo band exists');
+  assert.ok(band.classList.contains(cls), 'band keeps the column class ' + cls);
+  assert.strictEqual(band.parentElement.classList.contains('table-row'), true,
+    'band is a direct child of the row (not inside summary/hero/detail)');
+  assert.strictEqual(band.closest('.row-hero'), null, 'band is NOT inside .row-hero');
+  assert.strictEqual(band.closest('.row-detail'), null, 'band is NOT inside .row-detail');
+  assert.ok(band.querySelector('.t__b'), 'band renders tempo buckets');
+}
+
+test('users row shows a full-width .row-tempo band from activity (not in hero/detail)', () => {
+  const row = renderParticipants([ACT_USER]).getRowEls()[0];
+  checkTempoBand(row, 'col-tempo');
+  assert.strictEqual(row.querySelector('.row-detail .col-tempo'), null,
+    'tempo does not also appear as a detail item');
+});
+
+test('duels row shows a full-width .row-tempo band from sparkline (not in hero/detail)', () => {
+  const row = renderAllDuels([ACT_DUEL]).getRowEls()[0];
+  checkTempoBand(row, 'col-spark');
+  assert.strictEqual(row.querySelector('.row-hero .col-spark'), null,
+    'sparkline is no longer a hero cell');
 });
 
 // ================= results =================

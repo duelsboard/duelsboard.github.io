@@ -1060,9 +1060,29 @@ footer {
 /* --- Desktop flatten: summary + hero participate in the row grid --- */
 .table.js-expandable .row-summary { display: contents; }
 .table.js-expandable .row-hero { display: contents; }
-.table.js-expandable .row-chips,
 .table.js-expandable .row-chevron,
 .table.js-expandable .row-detail { display: none; }
+
+/* Hero cells carry a column NAME (.cell-label) + value (.cell-value). On the
+ * desktop the header row already names every column, so the label is hidden and
+ * only the value shows (the grid cell stays a plain value cell). */
+.cell-label { display: none; }
+.cell-value { display: inline; }
+
+/* Always-visible tempo band: a full-width grid item (its own line) on the
+ * desktop. Not a grid track — it spans (grid-column: 1 / -1). Horizontally
+ * scrollable at natural size when it overflows. */
+.table.js-expandable .row-tempo {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  min-height: 20px;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-top: 0.25rem;
+}
 
 /* --- Mobile accordion (<520px container) --- */
 @container (max-width: 519px) {
@@ -1074,10 +1094,10 @@ footer {
     padding: 0;
   }
 
-  /* Summary: [chevron] [hero] [chips], ~36px tall, tappable. */
+  /* Summary: [chevron] [hero cells], tappable. */
   .table.js-expandable .row-summary {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: 0.5rem;
     padding: 0.45rem 0.6rem;
@@ -1088,29 +1108,33 @@ footer {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.15rem 0.45rem;
+    gap: 0.2rem 0.7rem;
     min-width: 0;
   }
-  /* Tempo/spark hero (always visible): sits on its own full-width line inside
-   * the collapsed summary, scrollable, so it shows without expanding. */
-  .table.js-expandable .row-hero .col-spark { flex-basis: 100%; width: 100%; }
+  /* Each visible hero cell: column NAME above its value (no chips). */
+  .table.js-expandable .row-hero > span {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.05rem;
+    min-width: 0;
+  }
+  .cell-label {
+    display: block;
+    font-size: 0.6rem;
+    line-height: 1.1;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .cell-value { display: inline; }
   .table.js-expandable .cell-aux { display: none; }
 
-  .table.js-expandable .row-chips {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.25rem;
-  }
-  .row-chip {
-    font-size: 0.68rem;
-    line-height: 1;
-    white-space: nowrap;
-    color: var(--muted);
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.2rem 0.45rem;
+  /* Always-visible tempo band: full-width below the visible cells, scrollable. */
+  .table.js-expandable .row-tempo {
+    width: 100%;
+    padding: 0.35rem 0.6rem 0.5rem;
   }
 
   .table.js-expandable .row-chevron {
