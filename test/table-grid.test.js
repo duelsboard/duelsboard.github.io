@@ -173,8 +173,9 @@ function colsFor(fnSrc, fromMarker, toMarker) {
 }
 
 const usersCols = colsFor(appSrc, 'function renderParticipants(', 'createTable(');
-const duelsCols = colsFor(appSrc, 'function renderAllDuels(', 'createTable(');
-const pastCols = colsFor(modalsSrc, 'function userDuelsTable(', 'createTable(');
+// Duels columns live in the SHARED builder (mountDuelsTable) that both the main
+// page and the user modal call — read them straight from there.
+const duelsCols = colsFor(appSrc, 'function mountDuelsTable(', 'createTable(');
 
 console.log('\ntable grid alignment');
 
@@ -190,10 +191,18 @@ test('duels table (table--duels): inline cells match tracks at 520 and 780', () 
   checkVariant('.table--duels', duelsCols, 780);
 });
 
-test('past-duels table (table--past): inline cells match tracks at 520 and 780', () => {
-  assert.ok(pastCols.includes('col-p-spark'), 'spark column present in past-duels table');
-  checkVariant('.table--past', pastCols, 520);
-  checkVariant('.table--past', pastCols, 780);
+test('past-duels modal reuses the shared duels builder (cannot diverge)', () => {
+  // The modal must NOT carry its own columns/classes/grid any more: it delegates
+  // to app.js mountDuelsTable, so its column order + grid are identical by
+  // construction (the .table--duels tracks are already guarded by the test above).
+  assert.ok(/function\s+userDuelsTable\b[\s\S]*?mountDuelsTable\s*\(/.test(modalsSrc),
+    'userDuelsTable delegates to the shared mountDuelsTable');
+  assert.ok(!/col-p-/.test(modalsSrc),
+    'no divergent col-p-* columns remain in modals.js');
+  assert.ok(!/tableClass:\s*['"]table--past['"]/.test(modalsSrc),
+    'modal no longer sets a table--past class');
+  assert.ok(!/\.table--past/.test(CSS),
+    'no .table--past grid rules remain in style.css');
 });
 
 test('sanity: the guard actually detects a misaligned column', () => {

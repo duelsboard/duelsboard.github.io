@@ -119,7 +119,7 @@ test('user modal: past-duels table filters to this user only', () => {
   const rows = el.querySelectorAll('.past-duels .table-row');
   assert.strictEqual(rows.length, 2, 'only alice duels (7 and 3), not 99');
   assert.ok(q(el, '.past-duels .duel-link'), 'duel id renders as #Nduel link');
-  const ids = Array.from(el.querySelectorAll('.past-duels .col-p-id a'))
+  const ids = Array.from(el.querySelectorAll('.past-duels .col-duel-id a'))
     .map(a => a.getAttribute('href'));
   assert.ok(ids.includes('#duel/7') && ids.includes('#duel/3'), 'links point at own duels');
 });

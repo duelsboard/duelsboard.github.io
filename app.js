@@ -30,7 +30,6 @@ async function init() {
     renderEmptyStates(data);
 
     if (typeof wireTempoInteractions === 'function') wireTempoInteractions();
-    if (typeof fitTempoStrips === 'function') fitTempoStrips();
 
     // Hand data to the modal/router module so hash routes (#user/.., #duel/..)
     // can resolve and open on load. Skipped in Node tests.
@@ -674,10 +673,6 @@ function createTable(container, columns, data, options) {
     renderBody();
     renderPagination();
     syncControls();
-    // Recompute responsive scaling for any tempo strips in this table.
-    if (typeof fitTempoStrips === 'function') {
-      try { fitTempoStrips(container); } catch (e) { /* no layout under Node/jsdom */ }
-    }
   }
 
   // ---- imperative API (each resets to page 1 where appropriate) ----
@@ -739,36 +734,44 @@ function createTable(container, columns, data, options) {
   };
 }
 
-/* ---------- Participants table ---------- */
+/* ---------- Participants table ----------
+ * Column order (leading heroes first, always visible incl. mobile; the rest
+ * fold into the mobile accordion detail but stay inline on desktop):
+ *   rank, username, points, wins, losses, draws, posts | currentStreak,
+ *   checkIns, lastSeen, firstSeen, tempo (tempo spans its own full-width line).
+ * Desktop and mobile render the leading columns in this same left→right order
+ * (per-cell style.order pin in createTable). */
 function renderParticipants(users) {
   const container = document.getElementById('participants-container');
   const columns = [
-    { key: 'rank', label: '#', cls: 'col-rank', sortable: false, searchable: false,
+    { key: 'rank', label: '#', cls: 'col-rank', hero: true, sortable: false, searchable: false,
       render: (row, ctx) => String(ctx.index + 1) },
     { key: 'username', label: 'User', cls: 'col-name', hero: true,
       value: u => u.username,
       render: u => `<a href="#user/${encodeURIComponent(u.username)}" class="duel-card__user">@${escapeHtml(u.username)}</a>` },
+    { key: 'points', label: 'Points', cls: 'col-points', hero: true,
+      value: u => u.points || 0,
+      render: u => `<span class="points-num">${u.points || 0}</span>` },
+    { key: 'wins', label: 'W', cls: 'col-w', hero: true,
+      value: u => u.wins || 0 },
+    { key: 'losses', label: 'L', cls: 'col-l', hero: true,
+      value: u => u.losses || 0 },
+    { key: 'draws', label: 'D', cls: 'col-d', hero: true,
+      value: u => u.draws || 0,
+      chip: u => `W ${u.wins || 0}/L ${u.losses || 0}/D ${u.draws || 0}` },
+    { key: 'totalPosts', label: 'Posts', cls: 'col-posts', hero: true,
+      value: u => u.totalPosts },
+    // ---- rest: expandable on mobile, inline on desktop ----
     { key: 'currentStreak', label: 'Streak', cls: 'col-streak',
       value: u => u.currentStreak || 0,
       render: u => `<span class="streak-num">${u.currentStreak || 0}</span>`,
       chip: u => (u.currentStreak ? `${u.currentStreak}d` : '') },
-    { key: 'points', label: 'Points', cls: 'col-points',
-      value: u => u.points || 0, chip: u => `${u.points || 0} pt` },
-    { key: 'wins', label: 'W', cls: 'col-w',
-      value: u => u.wins || 0 },
-    { key: 'losses', label: 'L', cls: 'col-l',
-      value: u => u.losses || 0 },
-    { key: 'draws', label: 'D', cls: 'col-d',
-      value: u => u.draws || 0,
-      chip: u => `W ${u.wins || 0}/L ${u.losses || 0}/D ${u.draws || 0}` },
     { key: 'checkIns', label: 'Check-ins', cls: 'col-checkins',
       value: u => u.checkIns, chip: u => `${u.checkIns} CI` },
-    { key: 'totalPosts', label: 'Posts', cls: 'col-posts',
-      value: u => u.totalPosts },
-    { key: 'firstSeen', label: 'First seen', cls: 'col-first-seen',
-      value: u => u.firstSeen, sortValue: u => dateMs(u.firstSeen), render: u => formatDate(u.firstSeen) },
     { key: 'lastSeen', label: 'Last seen', cls: 'col-last-seen',
       value: u => u.lastSeen, sortValue: u => dateMs(u.lastSeen), render: u => formatDate(u.lastSeen) },
+    { key: 'firstSeen', label: 'First seen', cls: 'col-first-seen',
+      value: u => u.firstSeen, sortValue: u => dateMs(u.firstSeen), render: u => formatDate(u.firstSeen) },
     { key: 'tempo', label: 'Tempo', cls: 'col-tempo', sortable: false, searchable: false,
       render: u => renderTempoStrip(u.activity, { variant: 'compact', unit: 'post', names: [u.username] }) },
   ];
@@ -783,23 +786,18 @@ function renderParticipants(users) {
   });
 }
 
-/* ---------- All Duels table ---------- */
-function renderAllDuels(duels) {
-  const container = document.getElementById('all-duels-container');
+/* ---------- Shared duels table builder ----------
+ * ONE definition of the duels table — columns, order, hero flags, the tempo
+ * strip on its own always-visible line, the .table--duels grid (see style.css)
+ * and the createTable options. Both the main "All Duels" table (renderAllDuels)
+ * and the user-modal "Past duels" table (modals.js) call this, so they cannot
+ * diverge. The modal variant differs ONLY by passing rows already filtered to
+ * the selected user; columns/order/behavior are identical (the participants
+ * column is kept — every row shows who was in the duel).
+ * The tempo/sparkline column is flagged hero so it is the mobile hero cell too,
+ * and CSS gives it grid-column: 1 / -1 (its own full-width line, scrollable). */
+function mountDuelsTable(container, rows, optionsOverride) {
   const columns = [
-    { key: 'outcome', label: 'Outcome', cls: 'col-outcome',
-      value: d => d.outcome || '',
-      render: d => d.outcome
-        ? `<span class="outcome outcome--${escapeHtml(d.outcome)}">${escapeHtml(d.outcome)}</span>`
-        : '<span class="dash">\u2014</span>',
-      chip: d => (d.outcome ? capitalize(d.outcome) : (d.winner ? '@' + d.winner : '')) },
-    { key: 'winner', label: 'Winner', cls: 'col-winner',
-      value: d => d.winner || '',
-      render: d => d.winner
-        ? `<a href="#user/${encodeURIComponent(d.winner)}" class="duel-user">@${escapeHtml(d.winner)}</a>`
-        : '<span class="dash">\u2014</span>' },
-    { key: 'duration', label: 'Days', cls: 'col-duration',
-      value: d => d.duration, chip: d => `${d.duration}d` },
     { key: 'id', label: 'ID', cls: 'col-duel-id', hero: true,
       value: d => d.id, searchText: d => '#' + d.id,
       render: d => `<a href="#duel/${d.id}" class="duel-link">#${d.id}</a>` },
@@ -809,6 +807,20 @@ function renderAllDuels(duels) {
       sortValue: d => d.participants[0] || '',
       render: d => d.participants.map(p =>
         `<a href="#user/${encodeURIComponent(p)}" class="duel-user">@${escapeHtml(p)}</a>`).join(' vs ') },
+    { key: 'outcome', label: 'Outcome', cls: 'col-outcome', hero: true,
+      value: d => d.outcome || '',
+      render: d => d.outcome
+        ? `<span class="outcome outcome--${escapeHtml(d.outcome)}">${escapeHtml(d.outcome)}</span>`
+        : '<span class="dash">\u2014</span>',
+      chip: d => (d.outcome ? capitalize(d.outcome) : (d.winner ? '@' + d.winner : '')) },
+    { key: 'winner', label: 'Winner', cls: 'col-winner', hero: true,
+      value: d => d.winner || '',
+      render: d => d.winner
+        ? `<a href="#user/${encodeURIComponent(d.winner)}" class="duel-user">@${escapeHtml(d.winner)}</a>`
+        : '<span class="dash">\u2014</span>' },
+    { key: 'duration', label: 'Days', cls: 'col-duration', hero: true,
+      value: d => d.duration, chip: d => `${d.duration}d` },
+    // ---- rest: expandable on mobile, inline on desktop ----
     { key: 'status', label: 'Status', cls: 'col-status',
       value: d => d.status,
       render: d => `<span class="status-badge status-badge--${escapeHtml(d.status)}">${escapeHtml(capitalize(d.status))}</span>`,
@@ -818,10 +830,12 @@ function renderAllDuels(duels) {
       render: d => formatDate(d.startDate) },
     { key: 'checkInCount', label: 'Checks', cls: 'col-duel-checkins',
       value: d => d.checkInCount, chip: d => `${d.checkInCount} CI` },
-    { key: 'sparkline', label: 'Tempo', cls: 'col-spark', sortable: false, searchable: false,
+    // tempo/sparkline: last, hero, on its own full-width scrollable line.
+    { key: 'sparkline', label: 'Tempo', cls: 'col-spark', hero: true,
+      sortable: false, searchable: false,
       render: d => renderTempoStrip(d.sparkline, { variant: 'compact', unit: 'check-in', names: d.participants }) },
   ];
-  return createTable(container, columns, duels, {
+  const options = Object.assign({
     pageSize: 10,
     defaultSort: { key: 'startDate', dir: 'desc' },
     searchable: ['id', 'participants'],
@@ -829,7 +843,13 @@ function renderAllDuels(duels) {
     tableClass: 'table--duels',
     expandable: true,
     emptyText: 'No duels recorded yet.',
-  });
+  }, optionsOverride || {});
+  return createTable(container, columns, rows, options);
+}
+
+/* ---------- All Duels table (main page) ---------- */
+function renderAllDuels(duels) {
+  return mountDuelsTable(document.getElementById('all-duels-container'), duels);
 }
 
 /* ---------- helpers ---------- */
@@ -877,9 +897,10 @@ function timeAgoShort(date) {
   return `${days}d`;
 }
 
-// ===== Tempo tooltip + responsive fit (browser only) =====
+// ===== Tempo tooltip (browser only) =====
 // A single shared tooltip node; hover shows it, tap pins it, tap-elsewhere
-// dismisses. Responsive fit scales any over-wide track to its container.
+// dismisses. Over-wide strips are handled in CSS (the strip wrapper scrolls
+// horizontally), so there is no JS scaling pass.
 
 let __tempoTip = null;
 let __tempoTipPinned = false;
@@ -915,23 +936,8 @@ function tempoTipHide() {
 }
 
 // Recompute responsive scaling for every tempo track inside (or = ) root.
-function fitTempoStrips(root) {
-  if (typeof document === 'undefined') return;
-  const scope = root || document;
-  const tracks = scope.querySelectorAll ? scope.querySelectorAll('.t') : [];
-  const list = tracks.length ? Array.from(tracks)
-    : (scope.classList && scope.classList.contains('t') ? [scope] : []);
-  for (const track of list) {
-    const box = track.parentElement;
-    if (!box) continue;
-    track.style.transform = 'none';
-    const nat = track.scrollWidth;
-    const avail = box.clientWidth;
-    let k = (nat > avail && avail > 0) ? avail / nat : 1;
-    k = Math.max(k, 0.5);
-    track.style.transform = k < 1 ? `scale(${k})` : 'none';
-  }
-}
+// (Removed: over-wide strips now scroll via CSS overflow-x on their wrapper,
+// so no JS measure/scale pass is needed. fitTempoStrips is gone.)
 
 function wireTempoInteractions() {
   if (typeof document === 'undefined' || wireTempoInteractions._done) return;
@@ -958,15 +964,13 @@ function wireTempoInteractions() {
       tempoTipHide();
     }
   });
-
-  window.addEventListener('resize', () => fitTempoStrips());
-  window.addEventListener('load', () => fitTempoStrips());
 }
 
 // Export pure logic for Node testing; browser gets window globals.
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     createTable, renderAllDuels, renderParticipants, renderTempoStrip, setTempoRef,
+    mountDuelsTable,
     tempoSum, tempoSumScales, tempoOpacity, tempoBucketStyle, tempoLabel,
     tempoBucketDate, formatDate, escapeHtml, dateMs, capitalize, timeAgoShort,
   };
@@ -974,7 +978,7 @@ if (typeof module !== 'undefined' && module.exports) {
 if (typeof window !== 'undefined') {
   window.createTable = createTable;
   window.renderTempoStrip = renderTempoStrip;
-  window.fitTempoStrips = fitTempoStrips;
+  window.mountDuelsTable = mountDuelsTable;
   window.setTempoRef = setTempoRef;
 }
 

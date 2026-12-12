@@ -114,57 +114,13 @@
     '</div>';
   }
 
-  // Past-duels table: outcome-first columns, participants omitted (the user is
-  // always a participant). Expandable so mobile rows collapse to a summary.
+  // Past-duels table (inside the user modal): the SAME shared duels builder used
+  // by the main table (app.js mountDuelsTable). Rows are pre-filtered to this
+  // user by buildUserModal; columns, order, hero flags, the always-visible
+  // tempo strip and the .table--duels grid are identical by construction.
   function userDuelsTable(el, duels) {
-    var createTable = dep('createTable');
-    var escapeHtml = dep('escapeHtml');
-    var renderTempoStrip = dep('renderTempoStrip');
-    var formatDate = dep('formatDate');
-    var capitalize = dep('capitalize');
-    var dateMs = dep('dateMs');
-    var columns = [
-      { key: 'outcome', label: 'Outcome', cls: 'col-p-outcome',
-        value: function (d) { return d.outcome || ''; },
-        render: function (d) { return d.outcome
-          ? '<span class="outcome outcome--' + escapeHtml(d.outcome) + '">' + escapeHtml(d.outcome) + '</span>'
-          : '<span class="dash">\u2014</span>'; },
-        chip: function (d) { return d.outcome ? capitalize(d.outcome) : ''; } },
-      { key: 'winner', label: 'Winner', cls: 'col-p-winner',
-        value: function (d) { return d.winner || ''; },
-        render: function (d) { return d.winner
-          ? '<a href="#user/' + encodeURIComponent(d.winner) + '" class="duel-user">@' + escapeHtml(d.winner) + '</a>'
-          : '<span class="dash">\u2014</span>'; },
-        chip: function (d) { return d.winner ? '@' + d.winner : ''; } },
-      { key: 'duration', label: 'Days', cls: 'col-p-days',
-        value: function (d) { return d.duration; },
-        chip: function (d) { return d.duration + 'd'; } },
-      { key: 'id', label: 'ID', cls: 'col-p-id', hero: true,
-        value: function (d) { return d.id; },
-        searchText: function (d) { return '#' + d.id; },
-        render: function (d) { return '<a href="#duel/' + d.id + '" class="duel-link">#' + d.id + '</a>'; } },
-      { key: 'status', label: 'Status', cls: 'col-p-status',
-        value: function (d) { return d.status; },
-        render: function (d) { return '<span class="status-badge status-badge--' + escapeHtml(d.status) + '">' + escapeHtml(capitalize(d.status)) + '</span>'; },
-        chip: function (d) { return capitalize(d.status); } },
-      { key: 'startDate', label: 'Start', cls: 'col-p-start',
-        value: function (d) { return d.startDate; },
-        sortValue: function (d) { return dateMs ? dateMs(d.startDate) : d.startDate; },
-        render: function (d) { return formatDate(d.startDate); } },
-      { key: 'checkInCount', label: 'Checks', cls: 'col-p-checkins',
-        value: function (d) { return d.checkInCount; } },
-      { key: 'sparkline', label: 'Tempo', cls: 'col-p-spark', sortable: false, searchable: false,
-        render: function (d) { return renderTempoStrip(d.sparkline, { variant: 'compact', unit: 'check-in', names: d.participants }); } },
-    ];
-    createTable(el, columns, duels, {
-      pageSize: 20,
-      defaultSort: { key: 'startDate', dir: 'desc' },
-      searchable: ['id'],
-      searchPlaceholder: 'Search #N\u2026',
-      tableClass: 'table--past',
-      expandable: true,
-      emptyText: 'No duels yet.',
-    });
+    var mountDuelsTable = dep('mountDuelsTable');
+    if (mountDuelsTable) mountDuelsTable(el, duels);
   }
 
   // Build a user profile modal overlay element. Pure: data in, element out.
@@ -458,8 +414,6 @@
     document.body.appendChild(overlay);
     currentOverlay = overlay;
     lockScroll();
-    var fit = dep('fitTempoStrips');
-    if (fit) { try { fit(overlay); } catch (e) { /* ignore */ } }
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(function () { overlay.classList.add('is-open'); });
     } else {
