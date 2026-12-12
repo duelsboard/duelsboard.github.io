@@ -21,6 +21,9 @@ async function init() {
     if (data.users && data.users.length > 0) {
       renderParticipants(data.users);
     }
+    if (data.duels && data.duels.length > 0) {
+      renderAllDuels(data.duels);
+    }
     renderEmptyStates(data);
   } catch (e) {
     footer.textContent = 'Failed to load data';
@@ -105,39 +108,411 @@ function renderEmptyStates(data) {
   }
 }
 
-function renderParticipants(users) {
-  const container = document.getElementById('participants-container');
+/* ============================================================
+ * createTable: reusable row-based table (divs in CSS grid)
+ * with client-side search, sort, and pagination.
+ *
+ * columns: [{
+ *   key,             property used for default sort/search value
+ *   label,           header text
+ *   cls,             CSS class applied to header + every cell (for grid folding)
+ *   sortable,        default true; false hides sort control
+ *   value(row),      primitive used for sort + default cell text
+ *   sortValue(row),  override for sort comparison (e.g. epoch for dates)
+ *   searchText(row), string used for search matching (default value)
+ *   render(row,ctx), HTML string for the cell (default escaped value)
+ * }]
+ * options: { pageSize, pageSizes, defaultSort:{key,dir}, searchable:[keys],
+ *            searchPlaceholder, tableClass }
+ * Returns a controller exposing state + imperative API (see below).
+ * ============================================================ */
+function createTable(container, columns, data, options) {
+  options = options || {};
+  const tableClass = options.tableClass ? ' ' + options.tableClass : '';
+  const pageSizes = options.pageSizes || [20, 50, 'all'];
+  const searchableKeys = options.searchable ||
+    columns.filter(c => c.searchable !== false).map(c => c.key);
 
-  const table = document.createElement('div');
-  table.className = 'table';
+  const colByKey = {};
+  columns.forEach(c => { colByKey[c.key] = c; });
 
-  const header = document.createElement('div');
-  header.className = 'table-header';
-  header.innerHTML = `
-    <span class="col-rank">#</span>
-    <span class="col-name">User</span>
-    <span class="col-checkins">Check-ins</span>
-    <span class="col-posts">Posts</span>
-    <span class="col-first-seen">First seen</span>
-    <span class="col-last-seen">Last seen</span>
-  `;
+  const state = {
+    page: 1,
+    pageSize: options.pageSize || 20,
+    sortKey: options.defaultSort ? options.defaultSort.key : null,
+    sortDir: options.defaultSort ? (options.defaultSort.dir || 'desc') : 'asc',
+    search: '',
+  };
+  let allData = Array.isArray(data) ? data.slice() : [];
+
+  // ---- element factory ----
+  function h(tag, cls) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    return e;
+  }
+
+  // ---- value helpers ----
+  function cellValue(col, row) {
+    if (col.value) return col.value(row);
+    return row[col.key];
+  }
+  function sortValue(col, row) {
+    if (col.sortValue) return col.sortValue(row);
+    if (col.value) return col.value(row);
+    return row[col.key];
+  }
+  function searchText(col, row) {
+    if (col.searchText) return String(col.searchText(row));
+    const v = cellValue(col, row);
+    return v == null ? '' : String(v);
+  }
+  function haystack(row) {
+    return searchableKeys
+      .map(k => colByKey[k] ? searchText(colByKey[k], row) : '')
+      .join(' ')
+      .toLowerCase();
+  }
+
+  function cmp(a, b) {
+    const an = a == null || a === '';
+    const bn = b == null || b === '';
+    if (an && bn) return 0;
+    if (an) return 1;   // empty sorts last
+    if (bn) return -1;
+    if (typeof a === 'number' && typeof b === 'number') return a - b;
+    return String(a).toLowerCase().localeCompare(String(b).toLowerCase());
+  }
+
+  // ---- data pipeline ----
+  function filterRows() {
+    if (!state.search) return allData.slice();
+    const q = state.search.toLowerCase();
+    return allData.filter(r => haystack(r).indexOf(q) !== -1);
+  }
+  function sortRows(rows) {
+    const col = colByKey[state.sortKey];
+    if (!col) return rows;
+    const dir = state.sortDir === 'asc' ? 1 : -1;
+    return rows.slice().sort((a, b) => dir * cmp(sortValue(col, a), sortValue(col, b)));
+  }
+  function pageSizeNum() {
+    return state.pageSize === 'all' ? Infinity : state.pageSize;
+  }
+
+  function getView() {
+    const filtered = filterRows();
+    const sorted = sortRows(filtered);
+    const matchCount = sorted.length;
+    const size = pageSizeNum();
+    const totalPages = size === Infinity ? 1 : Math.max(1, Math.ceil(matchCount / size));
+    if (state.page > totalPages) state.page = totalPages;
+    if (state.page < 1) state.page = 1;
+    const start = size === Infinity ? 0 : (state.page - 1) * size;
+    const pageItems = size === Infinity ? sorted.slice() : sorted.slice(start, start + size);
+    return { filtered, sorted, matchCount, totalPages, pageItems, start };
+  }
+
+  // ---- build controls bar ----
+  const controls = h('div', 'table-controls');
+
+  const searchWrap = h('div', 'table-search-wrap');
+  const searchInput = h('input', 'table-search');
+  searchInput.type = 'search';
+  searchInput.placeholder = options.searchPlaceholder || 'Search…';
+  const clearBtn = h('button', 'table-search-clear');
+  clearBtn.type = 'button';
+  clearBtn.setAttribute('aria-label', 'Clear search');
+  clearBtn.textContent = '×';
+  clearBtn.hidden = true;
+  const chip = h('span', 'table-count-chip');
+  chip.hidden = true;
+  searchWrap.append(searchInput, chip, clearBtn);
+
+  const sortWrap = h('div', 'table-sort-wrap');
+  const sortLabel = h('span', 'table-sort-label');
+  sortLabel.textContent = 'Sort';
+  const sortSel = h('select', 'table-sort-select');
+  columns.filter(c => c.sortable !== false).forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.key;
+    opt.textContent = c.label;
+    sortSel.appendChild(opt);
+  });
+  const dirBtn = h('button', 'table-sort-dir');
+  dirBtn.type = 'button';
+  dirBtn.setAttribute('aria-label', 'Toggle sort direction');
+  sortWrap.append(sortLabel, sortSel, dirBtn);
+
+  controls.append(searchWrap, sortWrap);
+
+  const table = h('div', 'table' + tableClass);
+  const header = h('div', 'table-header');
   table.appendChild(header);
 
-  users.forEach((user, idx) => {
-    const row = document.createElement('div');
-    row.className = 'table-row';
-    row.innerHTML = `
-      <span class="col-rank">${idx + 1}</span>
-      <span class="col-name">${escapeHtml(user.username)}</span>
-      <span class="col-checkins">${user.checkIns}</span>
-      <span class="col-posts">${user.totalPosts}</span>
-      <span class="col-first-seen">${formatDate(user.firstSeen)}</span>
-      <span class="col-last-seen">${formatDate(user.lastSeen)}</span>
-    `;
-    table.appendChild(row);
-  });
+  const body = h('div', 'table-body');
+  table.appendChild(body);
 
-  container.appendChild(table);
+  const pag = h('div', 'table-pagination');
+
+  container.innerHTML = '';
+  container.append(controls, table, pag);
+
+  // ---- render header ----
+  function renderHeader() {
+    header.innerHTML = '';
+    columns.forEach(col => {
+      const cell = h('span', (col.cls ? col.cls + ' ' : '') + 'table-head-cell');
+      cell.innerHTML = escapeHtml(col.label);
+      if (col.sortable !== false) {
+        cell.classList.add('is-sortable');
+        if (state.sortKey === col.key) {
+          cell.classList.add('is-sorted');
+          const ind = h('span', 'sort-indicator');
+          ind.textContent = state.sortDir === 'asc' ? '\u25B2' : '\u25BC';
+          cell.appendChild(ind);
+          cell.title = 'Sorted ' + (state.sortDir === 'asc' ? 'ascending' : 'descending');
+        }
+        cell.addEventListener('click', () => toggleSort(col.key));
+      }
+      header.appendChild(cell);
+    });
+  }
+
+  // ---- render rows ----
+  function renderBody() {
+    body.innerHTML = '';
+    const view = getView();
+    if (view.pageItems.length === 0) {
+      const empty = h('div', 'table-empty');
+      empty.textContent = allData.length === 0
+        ? (options.emptyText || 'No records.')
+        : 'No matches found.';
+      body.appendChild(empty);
+      return;
+    }
+    view.pageItems.forEach((row, i) => {
+      const ctx = { index: view.start + i };
+      const rowEl = h('div', 'table-row');
+      columns.forEach(col => {
+        const cell = h('span', col.cls || '');
+        const html = col.render
+          ? col.render(row, ctx)
+          : escapeHtml(String(cellValue(col, row)));
+        cell.innerHTML = html;
+        rowEl.appendChild(cell);
+      });
+      body.appendChild(rowEl);
+    });
+  }
+
+  // ---- render pagination ----
+  function renderPagination() {
+    pag.innerHTML = '';
+    const view = getView();
+    if (view.totalPages <= 1 && allData.length === 0) return;
+
+    const first = h('button', 'page-btn');
+    first.type = 'button'; first.textContent = '\u00AB'; first.title = 'First page';
+    first.disabled = state.page <= 1;
+    first.addEventListener('click', () => setPage(1));
+
+    const prev = h('button', 'page-btn');
+    prev.type = 'button'; prev.textContent = '\u2039'; prev.title = 'Previous page';
+    prev.disabled = state.page <= 1;
+    prev.addEventListener('click', () => setPage(state.page - 1));
+
+    const info = h('span', 'page-info');
+    info.textContent = `Page ${state.page} of ${view.totalPages}`;
+
+    const next = h('button', 'page-btn');
+    next.type = 'button'; next.textContent = '\u203A'; next.title = 'Next page';
+    next.disabled = state.page >= view.totalPages;
+    next.addEventListener('click', () => setPage(state.page + 1));
+
+    const last = h('button', 'page-btn');
+    last.type = 'button'; last.textContent = '\u00BB'; last.title = 'Last page';
+    last.disabled = state.page >= view.totalPages;
+    last.addEventListener('click', () => setPage(view.totalPages));
+
+    const sizeWrap = h('span', 'page-size');
+    const sizeSel = h('select', 'page-size-select');
+    pageSizes.forEach(s => {
+      const o = document.createElement('option');
+      o.value = String(s);
+      o.textContent = s === 'all' ? 'All' : s + ' / page';
+      if (String(s) === String(state.pageSize)) o.selected = true;
+      sizeSel.appendChild(o);
+    });
+    sizeSel.addEventListener('change', () => setPageSize(sizeSel.value));
+
+    pag.append(first, prev, info, next, last, sizeWrap);
+    sizeWrap.appendChild(sizeSel);
+  }
+
+  // ---- sync control widgets with state ----
+  function syncControls() {
+    const view = getView();
+    if (searchInput.value !== state.search) searchInput.value = state.search;
+    clearBtn.hidden = state.search === '';
+    if (state.search !== '') {
+      chip.hidden = false;
+      chip.textContent = `${view.matchCount} of ${allData.length} results`;
+    } else {
+      chip.hidden = true;
+    }
+    sortSel.value = state.sortKey || (sortSel.firstChild ? sortSel.firstChild.value : '');
+    dirBtn.textContent = state.sortDir === 'asc' ? '\u25B2' : '\u25BC';
+  }
+
+  // ---- full refresh ----
+  function refresh() {
+    renderHeader();
+    renderBody();
+    renderPagination();
+    syncControls();
+  }
+
+  // ---- imperative API (each resets to page 1 where appropriate) ----
+  function resetPage() { state.page = 1; }
+
+  function setSearch(q) {
+    state.search = q || '';
+    resetPage();
+    refresh();
+  }
+  function toggleSort(key) {
+    if (state.sortKey === key) {
+      // click again flips direction: desc -> asc -> desc ...
+      state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+    } else {
+      state.sortKey = key;
+      state.sortDir = 'desc';
+    }
+    resetPage();
+    refresh();
+  }
+  function setSort(key, dir) {
+    state.sortKey = key;
+    if (dir) state.sortDir = dir;
+    resetPage();
+    refresh();
+  }
+  function setSortDir(dir) {
+    state.sortDir = dir;
+    refresh();
+  }
+  function setPage(n) {
+    const view = getView();
+    state.page = Math.min(Math.max(1, n), view.totalPages);
+    refresh();
+  }
+  function setPageSize(size) {
+    state.pageSize = (size === 'all' || size === 'All') ? 'all' : parseInt(size, 10);
+    resetPage();
+    refresh();
+  }
+
+  // wire control events
+  searchInput.addEventListener('input', () => setSearch(searchInput.value));
+  clearBtn.addEventListener('click', () => { searchInput.value = ''; setSearch(''); searchInput.focus(); });
+  sortSel.addEventListener('change', () => { state.sortKey = sortSel.value; resetPage(); refresh(); });
+  dirBtn.addEventListener('click', () => setSortDir(state.sortDir === 'asc' ? 'desc' : 'asc'));
+
+  refresh();
+
+  return {
+    container,
+    controls, table, pagination: pag,
+    state,
+    refresh, setSearch, toggleSort, setSort, setSortDir, setPage, setPageSize,
+    getView,
+    filterRows, sortRows,
+    getRowEls: () => Array.from(body.querySelectorAll('.table-row')),
+  };
+}
+
+/* ---------- Participants table ---------- */
+function renderParticipants(users) {
+  const container = document.getElementById('participants-container');
+  const columns = [
+    { key: 'rank', label: '#', cls: 'col-rank', sortable: false, searchable: false,
+      render: (row, ctx) => String(ctx.index + 1) },
+    { key: 'username', label: 'User', cls: 'col-name',
+      value: u => u.username, render: u => escapeHtml(u.username) },
+    { key: 'checkIns', label: 'Check-ins', cls: 'col-checkins',
+      value: u => u.checkIns },
+    { key: 'totalPosts', label: 'Posts', cls: 'col-posts',
+      value: u => u.totalPosts },
+    { key: 'firstSeen', label: 'First seen', cls: 'col-first-seen',
+      value: u => u.firstSeen, sortValue: u => dateMs(u.firstSeen), render: u => formatDate(u.firstSeen) },
+    { key: 'lastSeen', label: 'Last seen', cls: 'col-last-seen',
+      value: u => u.lastSeen, sortValue: u => dateMs(u.lastSeen), render: u => formatDate(u.lastSeen) },
+  ];
+  return createTable(container, columns, users, {
+    pageSize: 20,
+    defaultSort: { key: 'checkIns', dir: 'desc' },
+    searchable: ['username'],
+    searchPlaceholder: 'Search username…',
+    emptyText: 'No participants.',
+  });
+}
+
+/* ---------- All Duels table ---------- */
+function renderAllDuels(duels) {
+  const container = document.getElementById('all-duels-container');
+  const columns = [
+    { key: 'id', label: 'ID', cls: 'col-duel-id',
+      value: d => d.id, searchText: d => '#' + d.id,
+      render: d => `<a href="#duel/${d.id}" class="duel-link">#${d.id}</a>` },
+    { key: 'participants', label: 'Participants', cls: 'col-participants',
+      value: d => d.participants.join(', '),
+      searchText: d => d.participants.join(' '),
+      sortValue: d => d.participants[0] || '',
+      render: d => d.participants.map(p =>
+        `<a href="#user/${encodeURIComponent(p)}" class="duel-user">@${escapeHtml(p)}</a>`).join(' vs ') },
+    { key: 'status', label: 'Status', cls: 'col-status',
+      value: d => d.status,
+      render: d => `<span class="status-badge status-badge--${escapeHtml(d.status)}">${escapeHtml(capitalize(d.status))}</span>` },
+    { key: 'outcome', label: 'Outcome', cls: 'col-outcome',
+      value: d => d.outcome || '',
+      render: d => d.outcome
+        ? `<span class="outcome outcome--${escapeHtml(d.outcome)}">${escapeHtml(d.outcome)}</span>`
+        : '<span class="dash">\u2014</span>' },
+    { key: 'winner', label: 'Winner', cls: 'col-winner',
+      value: d => d.winner || '',
+      render: d => d.winner
+        ? `<a href="#user/${encodeURIComponent(d.winner)}" class="duel-user">@${escapeHtml(d.winner)}</a>`
+        : '<span class="dash">\u2014</span>' },
+    { key: 'startDate', label: 'Start', cls: 'col-start',
+      value: d => d.startDate, sortValue: d => dateMs(d.startDate),
+      render: d => formatDate(d.startDate) },
+    { key: 'duration', label: 'Days', cls: 'col-duration',
+      value: d => d.duration },
+    { key: 'checkInCount', label: 'Checks', cls: 'col-duel-checkins',
+      value: d => d.checkInCount },
+    { key: 'sparkline', label: 'Tempo', cls: 'col-spark', sortable: false, searchable: false,
+      render: d => renderSparkline(d.sparkline) },
+  ];
+  return createTable(container, columns, duels, {
+    pageSize: 20,
+    defaultSort: { key: 'startDate', dir: 'desc' },
+    searchable: ['id', 'participants'],
+    searchPlaceholder: 'Search @user or #N…',
+    tableClass: 'table--duels',
+    emptyText: 'No duels recorded yet.',
+  });
+}
+
+/* ---------- helpers ---------- */
+function dateMs(iso) {
+  if (!iso) return null;
+  const t = new Date(iso).getTime();
+  return isNaN(t) ? null : t;
+}
+
+function capitalize(s) {
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
 
 function formatDate(iso) {
@@ -174,4 +549,18 @@ function timeAgoShort(date) {
   return `${days}d`;
 }
 
-init();
+// Export pure logic for Node testing; browser gets window globals.
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    createTable, renderAllDuels, renderParticipants, renderSparkline,
+    formatDate, escapeHtml, dateMs, capitalize,
+  };
+}
+if (typeof window !== 'undefined') {
+  window.createTable = createTable;
+}
+
+// Browser entry point: run when DOM ready. Skipped under Node test harness.
+if (typeof document !== 'undefined' && typeof module === 'undefined') {
+  init();
+}
