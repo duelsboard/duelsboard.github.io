@@ -78,11 +78,15 @@ const DUELS = [
   { id: 7, participants: ['alice', 'bob'], status: 'active', outcome: '', winner: null,
     startDate: '2026-11-27T00:00:00Z', duration: 15, checkInCount: 6,
     checkInsByUser: { alice: 4, bob: 2 }, restarts: 0,
-    lastCheckIn: '2026-12-10T00:00:00Z', sparkline: { weeks: [1, 1], recentDays: [1, 0, 1, 0, 0, 0, 0] } },
+    lastCheckIn: '2026-12-10T00:00:00Z', sparkline: {
+      weeks: { alice: [1, 1], bob: [0, 1] },
+      recentDays: { alice: [1, 0, 1, 0, 1, 0, 1], bob: [0, 0, 1, 0, 0, 0, 1] } } },
   { id: 3, participants: ['alice', 'carol'], status: 'ended', outcome: 'win', winner: 'alice',
     startDate: '2024-05-03T07:53:35-0400', endDate: '2024-05-16T17:32:12-0400', duration: 13,
     checkInCount: 4, checkInsByUser: { alice: 3, carol: 1 }, restarts: 0, lastCheckIn: '2024-05-11T06:05:43-0400',
-    sparkline: { weeks: [0], recentDays: [0, 0, 0, 0, 0, 0, 0] } },
+    sparkline: {
+      weeks: { alice: [1, 0], carol: [0, 1] },
+      recentDays: { alice: [1, 0, 0, 0, 0, 0, 0], carol: [1, 0, 0, 0, 0, 0, 0] } } },
   { id: 99, participants: ['dave', 'erin'], status: 'ended', outcome: 'draw', winner: null,
     startDate: '2025-01-01T00:00:00Z', duration: 5, checkInCount: 2, sparkline: null }, // not alice's
 ];
@@ -133,11 +137,16 @@ test('duel modal: status + outcome badges, participants as links', () => {
     'both participants are #user links');
 });
 
-test('duel modal: winner highlighted, large sparkline, meta rendered', () => {
+test('duel modal: winner highlighted, rich tempo strip, meta rendered', () => {
   if (!dom) { console.log('    (skipped: no DOM)'); return; }
   const el = modals.buildDuelModal(DUEL);
   assert.ok(q(el, '.duel-participant--winner'), 'winning participant highlighted');
-  assert.ok(q(el, '.sparkline-lg'), 'large hybrid sparkline container');
+  assert.ok(q(el, '.tempo-modal'), 'rich tempo strip container rendered');
+  assert.strictEqual(el.querySelectorAll('.tempo-modal .t__row').length, 2,
+    'one rich row per duelist');
+  assert.ok(q(el, '.tempo-modal .t__legend'), 'legend rendered in the duel modal');
+  assert.ok(q(el, '.tempo-modal .t--y') || q(el, '.tempo-modal .t--w') || q(el, '.tempo-modal .t--d'),
+    'tempo buckets rendered');
   const txt = el.querySelector('.stat-grid').textContent;
   assert.ok(/Duration13/.test(txt), 'duration rendered');
   assert.ok(/Rules/.test(txt) && /No PMO/.test(txt), 'rules shown');

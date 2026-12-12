@@ -5,11 +5,13 @@ const fs = require('fs');
 const path = require('path');
 const { isCheckIn } = require('./duels');
 const { processDuels } = require('./duels');
+const { computeUserActivity } = require('./duels');
 
 // ===== Pipeline =====
 
 function computeUsers(posts) {
   const userMap = {};
+  const refEpoch = posts.length > 0 ? Math.max(...posts.map(p => p.epoch)) : Date.now() / 1000;
 
   for (const post of posts) {
     const author = post.author;
@@ -42,13 +44,23 @@ function computeUsers(posts) {
     }
   }
 
+  // Attach per-user thread activity (§8b): ALL their posts in the thread since
+  // their first post, bucketed by the same day/week/month/year cascade.
+  for (const username in userMap) {
+    const user = userMap[username];
+    const activity = computeUserActivity(username, posts, refEpoch);
+    if (activity) {
+      user.activity = activity;
+      user.firstPostDate = activity.firstPostDate;
+    }
+  }
+
   // Sort by checkIns descending, then totalPosts descending
   return Object.values(userMap).sort((a, b) => {
     if (b.checkIns !== a.checkIns) return b.checkIns - a.checkIns;
     return b.totalPosts - a.totalPosts;
   });
 }
-
 function run(inputPath, outputPath) {
   const postsRaw = fs.readFileSync(inputPath, 'utf8');
   const posts = JSON.parse(postsRaw);
@@ -61,7 +73,8 @@ function run(inputPath, outputPath) {
   const views = {
     meta: {
       lastUpdated: new Date().toISOString(),
-      schemaVersion: 2,
+      schemaVersion: 3,
+      refEpoch: posts.length > 0 ? Math.max(...posts.map(p => p.epoch)) : Math.floor(Date.now() / 1000),
       totalPosts: posts.length,
       totalUsers: users.length
     },

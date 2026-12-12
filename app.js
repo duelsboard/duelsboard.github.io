@@ -5,6 +5,9 @@ async function init() {
     const data = await res.json();
     if (data.meta && data.meta.lastUpdated) {
       const ts = new Date(data.meta.lastUpdated);
+      if (data.meta.refEpoch != null && typeof setTempoRef === 'function') {
+        setTempoRef(Number(data.meta.refEpoch) * 1000);
+      }
       footer.textContent = `Updated ${timeAgo(ts)}`;
       if (typeof isStale === 'function' && isStale(data.meta.lastUpdated)) {
         const banner = document.getElementById('stale-banner');
@@ -25,6 +28,9 @@ async function init() {
       renderAllDuels(data.duels);
     }
     renderEmptyStates(data);
+
+    if (typeof wireTempoInteractions === 'function') wireTempoInteractions();
+    if (typeof fitTempoStrips === 'function') fitTempoStrips();
 
     // Hand data to the modal/router module so hash routes (#user/.., #duel/..)
     // can resolve and open on load. Skipped in Node tests.
@@ -66,7 +72,7 @@ function renderActiveDuels(duels) {
         <span class="duel-card__day-num">${dayCount}</span>
         <span class="duel-card__day-label">${dayCount === 1 ? 'day' : 'days'}</span>
       </div>
-      <div class="duel-card__sparkline">${renderSparkline(duel.sparkline)}</div>
+      <div class="duel-card__tempo">${renderTempoStrip(duel.sparkline, { variant: 'compact', unit: 'check-in', names: duel.participants })}</div>
       <div class="duel-card__last">Last check-in: ${lastCI}</div>
     `;
 
@@ -74,33 +80,235 @@ function renderActiveDuels(duels) {
   }
 }
 
-function renderSparkline(sparkline) {
-  if (!sparkline) return '';
-  const { weeks = [], recentDays = [] } = sparkline;
+// ===== Tempo strip (v9) =====
+// Replaces the old merged binary sparkline. One component, two render modes
+// (compact = one summed row, single hue; rich = one row per person + legend).
+// See spec §2/§4/§5/§6. Pure string builder (runs under Node for tests); the
+// tooltip + responsive-fit behaviours wire up in the browser section below.
 
-  let html = '<div class="sparkline">';
+const TEMPO_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const TEMPO_DAY_MS = 86400000;
+// Reference "now" the buckets are aligned to. Defaults to the live clock; the
+// browser sets it to the pipeline's refEpoch (views.meta.refEpoch) so tooltip
+// dates match exactly how the data was bucketed server-side.
+let TEMPO_REF_TS = null;
+function setTempoRef(ms) { TEMPO_REF_TS = (ms == null ? null : Number(ms)); }
 
-  // Weeks (larger dots, compressed)
-  if (weeks.length > 0) {
-    html += '<div class="sparkline__weeks">';
-    for (const w of weeks) {
-      html += `<span class="sparkline__week${w ? ' sparkline__week--filled' : ''}"></span>`;
+function escapeAttr(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// Opacity (intensity) per scale, §4. 0 → var(--empty).
+function tempoOpacity(v, scale) {
+  if (!v) return null;
+  let a;
+  if (scale === 'd') a = v >= 3 ? 1 : v === 2 ? 0.85 : 0.55;
+  else if (scale === 'w') a = v >= 4 ? 1 : v === 3 ? 0.75 : v === 2 ? 0.55 : 0.35;
+  else if (scale === 'm') a = v >= 13 ? 1 : v >= 8 ? 0.8 : v >= 4 ? 0.6 : 0.4;
+  else a = v >= 30 ? 1 : v >= 20 ? 0.8 : v >= 10 ? 0.6 : 0.4; // 'y'
+  return a;
+}
+
+function tempoBucketStyle(v, scale, color) {
+  const a = tempoOpacity(v, scale);
+  if (a === null) return 'var(--empty)';
+  return `color-mix(in srgb, ${color} ${Math.round(a * 100)}%, transparent)`;
+}
+
+// Start date (Date) of bucket at array index i for a right-aligned trailing
+// window of the given scale. Mirrors the server cascade in scripts/duels.js so
+// tooltip labels line up with how the data was bucketed.
+function tempoBucketDate(scale, i, len, ref) {
+  const refDay = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
+  if (scale === 'd') return new Date(refDay.getTime() - (len - 1 - i) * TEMPO_DAY_MS);
+  if (scale === 'w') {
+    const slot = len - 1 - i;
+    const dayWindowStart = refDay.getTime() - 6 * TEMPO_DAY_MS;
+    return new Date(dayWindowStart - (slot + 1) * 7 * TEMPO_DAY_MS);
+  }
+  if (scale === 'm') {
+    const back = len - 1 - i;
+    const regionEnd = new Date(refDay.getTime() - 6 * TEMPO_DAY_MS - 28 * TEMPO_DAY_MS);
+    const regionIdx = regionEnd.getFullYear() * 12 + regionEnd.getMonth();
+    const idx = regionIdx - back;
+    const y = Math.floor(idx / 12);
+    const m = idx - y * 12;
+    return new Date(y, m, 1);
+  }
+  // 'y': contiguous older calendar years, ending the year just before the
+  // 12-month month window. Derived from the same reference the server used.
+  const regionEnd2 = new Date(refDay.getTime() - 6 * TEMPO_DAY_MS - 28 * TEMPO_DAY_MS);
+  const regionIdx2 = regionEnd2.getFullYear() * 12 + regionEnd2.getMonth();
+  const maxYear = Math.floor((regionIdx2 - 12) / 12);
+  return new Date(maxYear - (len - 1 - i), 0, 1);
+}
+
+// Bucket label per §6.
+function tempoLabel(date, scale) {
+  const M = TEMPO_MONTHS;
+  if (scale === 'y') return String(date.getFullYear());
+  if (scale === 'd') return `${date.getDate()} ${M[date.getMonth()]} ${date.getFullYear()}`;
+  if (scale === 'w') {
+    const e = new Date(date.getTime() + 6 * TEMPO_DAY_MS);
+    if (date.getFullYear() === e.getFullYear() && date.getMonth() === e.getMonth()) {
+      return `${date.getDate()}\u2013${e.getDate()} ${M[e.getMonth()]} ${e.getFullYear()}`;
     }
-    html += '</div>';
-    html += '<span class="sparkline__sep"></span>';
+    if (date.getFullYear() === e.getFullYear()) {
+      return `${date.getDate()} ${M[date.getMonth()]} \u2013 ${e.getDate()} ${M[e.getMonth()]} ${e.getFullYear()}`;
+    }
+    return `${date.getDate()} ${M[date.getMonth()]} ${date.getFullYear()} \u2013 ${e.getDate()} ${M[e.getMonth()]} ${e.getFullYear()}`;
+  }
+  // month
+  return `${M[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+// Sum two right-aligned arrays element-wise (§5 compact), anchored at the newest
+// (right) edge so differing lengths still line up.
+function tempoSum(a, b) {
+  a = a || []; b = b || [];
+  const n = Math.max(a.length, b.length);
+  const out = [];
+  for (let i = 0; i < n; i++) out.push((a[a.length - n + i] || 0) + (b[b.length - n + i] || 0));
+  return out;
+}
+
+const TEMPO_SCALE_ORDER = [['years', 'y'], ['months', 'm'], ['weeks', 'w'], ['recentDays', 'd']];
+
+function tempoZone(counts, scale, color, who, unit, ref) {
+  if (!counts || !counts.length) return '';
+  let html = '<span class="t__zone">';
+  const len = counts.length;
+  for (let i = 0; i < len; i++) {
+    const v = counts[i] || 0;
+    const date = tempoBucketDate(scale, i, len, ref);
+    const cnt = v || 0;
+    const tip = `${tempoLabel(date, scale)} \u00b7 ${who}${cnt} ${unit}${cnt === 1 ? '' : 's'}`;
+    html += `<span class="t__b t--${scale}" data-tip="${escapeAttr(tip)}" style="background:${tempoBucketStyle(v, scale, color)}"></span>`;
+  }
+  return html + '</span>';
+}
+
+// Build the track (row of zones) for one set of scale→counts arrays.
+function tempoTrack(arrays, color, who, unit, ref) {
+  const parts = [];
+  for (const [key, scale] of TEMPO_SCALE_ORDER) {
+    const zone = tempoZone(arrays[key], scale, color, who, unit, ref);
+    if (zone) parts.push(zone);
+  }
+  return `<span class="t">${parts.join('<span class="t__sep"></span>')}</span>`;
+}
+
+function tempoLegendHTML() {
+  const items = [['y', 'year'], ['m', 'month'], ['w', 'week'], ['d', 'day']];
+  const spans = items.map(([s, label]) =>
+    `<span><i class="t__b t--${s}" style="background:var(--muted)"></i>${label}</span>`).join('');
+  return `<div class="t__legend">${spans}</div>`;
+}
+
+function tempoIsFlat(series) {
+  return !!series && Array.isArray(series.recentDays);
+}
+
+// Collect the per-scale count arrays for a single row from a series.
+function tempoScaleArrays(series) {
+  return {
+    years: Array.isArray(series.years) ? series.years : null,
+    months: Array.isArray(series.months) ? series.months : null,
+    weeks: Array.isArray(series.weeks) ? series.weeks : null,
+    recentDays: Array.isArray(series.recentDays) ? series.recentDays : null,
+  };
+}
+
+// Sum two authors' scale objects element-wise (compact duel view).
+function tempoSumScales(a, b) {
+  const out = {};
+  for (const key of ['years', 'months', 'weeks', 'recentDays']) {
+    const av = a && Array.isArray(a[key]) ? a[key] : null;
+    const bv = b && Array.isArray(b[key]) ? b[key] : null;
+    out[key] = av && bv ? tempoSum(av, bv) : (av || bv || null);
+  }
+  return out;
+}
+
+function tempoHasAny(arrays) {
+  return TEMPO_SCALE_ORDER.some(([k]) => {
+    const v = arrays[k];
+    return v && v.some(x => x > 0);
+  });
+}
+
+/**
+ * renderTempoStrip(series, opts)
+ *  series: EITHER a per-author object { recentDays:{u:[..]}, weeks:{..}, ... }
+ *          (duel tempo) OR a flat single-user object { recentDays:[..], weeks:[..], ... }
+ *          (a user's thread `activity`).
+ *  opts:  { variant:'compact'|'rich', unit:'check-in'|'post',
+ *           names:[usernames], colorMap:{user:cssColor}, who?:string, nowTs?:number }
+ */
+function renderTempoStrip(series, opts) {
+  opts = opts || {};
+  if (!series) return '';
+  const variant = opts.variant === 'rich' ? 'rich' : 'compact';
+  const unit = opts.unit || 'check-in';
+  const ref = new Date(opts.nowTs != null ? opts.nowTs
+    : (TEMPO_REF_TS != null ? TEMPO_REF_TS : Date.now()));
+  const names = opts.names || [];
+  const colorMap = opts.colorMap || {};
+
+  const flat = tempoIsFlat(series);
+
+  if (flat) {
+    // Single person (user activity).
+    const arrays = tempoScaleArrays(series);
+    if (!tempoHasAny(arrays)) return '';
+    const name = names[0] || '';
+    const who = opts.who != null ? opts.who : (name ? '@' + name + ' ' : '');
+    const color = colorMap[name] || 'var(--tempo)';
+    const track = tempoTrack(arrays, color, who, unit, ref);
+    if (variant === 'rich') {
+      return '<div class="t__rows">' +
+        `<div class="t__row"><span class="t__who">@${name}</span><span class="t__fit">${track}</span></div>` +
+        tempoLegendHTML() + '</div>';
+    }
+    return track;
   }
 
-  // Recent days (smaller dots, individual)
-  if (recentDays.length > 0) {
-    html += '<div class="sparkline__days">';
-    for (const d of recentDays) {
-      html += `<span class="sparkline__day${d ? ' sparkline__day--filled' : ''}"></span>`;
-    }
-    html += '</div>';
+  // Multi-author (duel). Determine names from the series if not provided.
+  const people = names.length ? names.slice()
+    : Object.keys(series.recentDays || {});
+
+  if (variant === 'compact') {
+    // Sum every author per scale, single hue.
+    let summed = {};
+    for (const p of people) summed = tempoSumScales(summed, seriesToFlat(series, p));
+    if (!tempoHasAny(summed)) return '';
+    return tempoTrack(summed, 'var(--tempo)', opts.who != null ? opts.who : 'combined ', unit, ref);
   }
 
-  html += '</div>';
-  return html;
+  // rich: one row per person, own colour, legend.
+  const rows = people.map((p, idx) => {
+    const arrays = tempoScaleArrays(seriesToFlat(series, p));
+    if (!tempoHasAny(arrays)) return '';
+    const color = colorMap[p] || (idx === 0 ? 'var(--chart-1)' : 'var(--chart-2)');
+    return `<div class="t__row"><span class="t__who">@${p}</span><span class="t__fit">` +
+      tempoTrack(arrays, color, '@' + p + ' ', unit, ref) + '</span></div>';
+  }).join('');
+  if (!rows) return '';
+  return '<div class="t__rows">' + rows + tempoLegendHTML() + '</div>';
+}
+
+// Build a flat {scale:[..]} view of one author from a per-author series object.
+function seriesToFlat(series, name) {
+  const flat = {};
+  for (const key of ['years', 'months', 'weeks', 'recentDays']) {
+    const byUser = series[key];
+    if (byUser && Array.isArray(byUser[name])) flat[key] = byUser[name];
+  }
+  return flat;
 }
 
 function renderEmptyStates(data) {
@@ -466,6 +674,10 @@ function createTable(container, columns, data, options) {
     renderBody();
     renderPagination();
     syncControls();
+    // Recompute responsive scaling for any tempo strips in this table.
+    if (typeof fitTempoStrips === 'function') {
+      try { fitTempoStrips(container); } catch (e) { /* no layout under Node/jsdom */ }
+    }
   }
 
   // ---- imperative API (each resets to page 1 where appropriate) ----
@@ -557,6 +769,8 @@ function renderParticipants(users) {
       value: u => u.firstSeen, sortValue: u => dateMs(u.firstSeen), render: u => formatDate(u.firstSeen) },
     { key: 'lastSeen', label: 'Last seen', cls: 'col-last-seen',
       value: u => u.lastSeen, sortValue: u => dateMs(u.lastSeen), render: u => formatDate(u.lastSeen) },
+    { key: 'tempo', label: 'Tempo', cls: 'col-tempo', sortable: false, searchable: false,
+      render: u => renderTempoStrip(u.activity, { variant: 'compact', unit: 'post', names: [u.username] }) },
   ];
   return createTable(container, columns, users, {
     pageSize: 10,
@@ -605,7 +819,7 @@ function renderAllDuels(duels) {
     { key: 'checkInCount', label: 'Checks', cls: 'col-duel-checkins',
       value: d => d.checkInCount, chip: d => `${d.checkInCount} CI` },
     { key: 'sparkline', label: 'Tempo', cls: 'col-spark', sortable: false, searchable: false,
-      render: d => renderSparkline(d.sparkline) },
+      render: d => renderTempoStrip(d.sparkline, { variant: 'compact', unit: 'check-in', names: d.participants }) },
   ];
   return createTable(container, columns, duels, {
     pageSize: 10,
@@ -663,15 +877,105 @@ function timeAgoShort(date) {
   return `${days}d`;
 }
 
+// ===== Tempo tooltip + responsive fit (browser only) =====
+// A single shared tooltip node; hover shows it, tap pins it, tap-elsewhere
+// dismisses. Responsive fit scales any over-wide track to its container.
+
+let __tempoTip = null;
+let __tempoTipPinned = false;
+
+function tempoTipEl() {
+  if (__tempoTip && document.body.contains(__tempoTip)) return __tempoTip;
+  __tempoTip = document.createElement('div');
+  __tempoTip.className = 'tempo-tip';
+  __tempoTip.id = 'tempo-tip';
+  document.body.appendChild(__tempoTip);
+  return __tempoTip;
+}
+
+function tempoTipShow(el) {
+  const tip = tempoTipEl();
+  tip.textContent = el.getAttribute('data-tip') || '';
+  tip.classList.add('is-visible');
+  const r = el.getBoundingClientRect();
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = r.left + r.width / 2 - tw / 2;
+  left = Math.max(4, Math.min(left, window.innerWidth - tw - 4)); // clamp x in viewport
+  let top = r.top - th - 6;
+  if (top < 4) top = r.bottom + 6;
+  tip.style.left = left + 'px';
+  tip.style.top = Math.max(4, top) + 'px';
+}
+
+function tempoTipHide() {
+  if (__tempoTip) __tempoTip.classList.remove('is-visible');
+  const pinned = document.querySelectorAll('.t__b.is-pinned');
+  for (let i = 0; i < pinned.length; i++) pinned[i].classList.remove('is-pinned');
+  __tempoTipPinned = false;
+}
+
+// Recompute responsive scaling for every tempo track inside (or = ) root.
+function fitTempoStrips(root) {
+  if (typeof document === 'undefined') return;
+  const scope = root || document;
+  const tracks = scope.querySelectorAll ? scope.querySelectorAll('.t') : [];
+  const list = tracks.length ? Array.from(tracks)
+    : (scope.classList && scope.classList.contains('t') ? [scope] : []);
+  for (const track of list) {
+    const box = track.parentElement;
+    if (!box) continue;
+    track.style.transform = 'none';
+    const nat = track.scrollWidth;
+    const avail = box.clientWidth;
+    let k = (nat > avail && avail > 0) ? avail / nat : 1;
+    k = Math.max(k, 0.5);
+    track.style.transform = k < 1 ? `scale(${k})` : 'none';
+  }
+}
+
+function wireTempoInteractions() {
+  if (typeof document === 'undefined' || wireTempoInteractions._done) return;
+  wireTempoInteractions._done = true;
+
+  document.body.addEventListener('mouseover', (e) => {
+    const el = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (el) tempoTipShow(el);
+  });
+  document.body.addEventListener('mouseout', (e) => {
+    if (__tempoTipPinned) return;
+    const el = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (el) tempoTipHide();
+  });
+  document.body.addEventListener('click', (e) => {
+    const el = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (el) {
+      __tempoTipPinned = true;
+      const pinned = document.querySelectorAll('.t__b.is-pinned');
+      for (let i = 0; i < pinned.length; i++) pinned[i].classList.remove('is-pinned');
+      el.classList.add('is-pinned');
+      tempoTipShow(el);
+    } else {
+      tempoTipHide();
+    }
+  });
+
+  window.addEventListener('resize', () => fitTempoStrips());
+  window.addEventListener('load', () => fitTempoStrips());
+}
+
 // Export pure logic for Node testing; browser gets window globals.
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    createTable, renderAllDuels, renderParticipants, renderSparkline,
-    formatDate, escapeHtml, dateMs, capitalize, timeAgoShort,
+    createTable, renderAllDuels, renderParticipants, renderTempoStrip, setTempoRef,
+    tempoSum, tempoSumScales, tempoOpacity, tempoBucketStyle, tempoLabel,
+    tempoBucketDate, formatDate, escapeHtml, dateMs, capitalize, timeAgoShort,
   };
 }
 if (typeof window !== 'undefined') {
   window.createTable = createTable;
+  window.renderTempoStrip = renderTempoStrip;
+  window.fitTempoStrips = fitTempoStrips;
+  window.setTempoRef = setTempoRef;
 }
 
 // Browser entry point: run when DOM ready. Skipped under Node test harness.

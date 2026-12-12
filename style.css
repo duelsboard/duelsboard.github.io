@@ -8,6 +8,10 @@
   --success: #16a34a;
   --warning: #d97706;
   --danger: #dc2626;
+  --chart-1: #2563eb;
+  --chart-2: #db2777;
+  --tempo: var(--primary);
+  --empty: var(--border);
   --radius: 8px;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
@@ -23,6 +27,10 @@
     --success: #4ade80;
     --warning: #fbbf24;
     --danger: #f87171;
+    --chart-1: #60a5fa;
+    --chart-2: #f472b6;
+    --tempo: var(--primary);
+    --empty: var(--border);
   }
 }
 
@@ -412,53 +420,136 @@ footer {
   color: var(--muted);
 }
 
-/* --- Sparkline --- */
-.sparkline {
-  display: flex;
+/* --- Tempo strip (v9) ---
+ * Bucket size + shape encode the time scale; bucket intensity encodes count.
+ * Order left→right: years │ months │ weeks │ days. See tempo-viz spec §2. */
+.t {
+  display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 0.25rem 0;
+  white-space: nowrap;
+  transform-origin: left center;
 }
 
-.sparkline__weeks {
-  display: flex;
+.t__zone {
+  display: inline-flex;
   align-items: center;
   gap: 3px;
 }
 
-.sparkline__week {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--border);
-}
-
-.sparkline__week--filled {
-  background: var(--success);
-}
-
-.sparkline__sep {
+.t__sep {
   width: 1px;
-  height: 12px;
+  height: 18px;
   background: var(--border);
   margin: 0 4px;
+  flex: none;
 }
 
-.sparkline__days {
+.t__b {
+  flex: none;
+  cursor: pointer;
+  background: var(--empty);
+}
+
+.t--y { width: 18px; height: 18px; border-radius: 4px; }   /* year: big square */
+.t--m { width: 12px; height: 12px; border-radius: 50%; }  /* month: circle */
+.t--w { width: 8px; height: 8px; border-radius: 2px; }    /* week: small square */
+.t--d { width: 5px; height: 5px; border-radius: 50%; }    /* day: dot */
+
+.t__b:hover,
+.t__b.is-pinned {
+  outline: 1.5px solid var(--fg);
+  outline-offset: 1px;
+}
+
+/* Rich rows: one row per person + trailing legend. */
+.t__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.t__row {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 6px;
+  min-width: 0;
 }
 
-.sparkline__day {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--border);
+/* Overflow box that the JS responsive scaler measures. */
+.t__fit {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
 }
 
-.sparkline__day--filled {
-  background: var(--success);
+.t__who {
+  width: 66px;
+  flex: none;
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.t__legend {
+  display: flex;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--border);
+  align-items: center;
+}
+.t__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.t__legend .t__b { cursor: default; }
+
+/* Shared tooltip (fixed, follows hovered/pinned bucket). */
+.tempo-tip {
+  position: fixed;
+  z-index: 1500;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 0.72rem;
+  padding: 0.28rem 0.5rem;
+  border-radius: 5px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.1s;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  max-width: 80vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tempo-tip.is-visible { opacity: 1; }
+
+/* Compact strip containers (overflow hidden so JS scale never clips mid-bucket). */
+.duel-card__tempo {
+  display: flex;
+  align-items: center;
+  min-height: 20px;
+  overflow: hidden;
+}
+.col-tempo {
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: 20px;
+}
+.tempo-modal {
+  padding: 0.4rem 0;
+  min-width: 0;
 }
 
 /* ============================================================
@@ -878,12 +969,6 @@ footer {
 .badge--success { background: var(--success); color: #fff; }
 .badge--muted { background: var(--muted); color: #fff; }
 
-/* --- Large sparkline (duel detail) --- */
-.sparkline-lg { padding: 0.4rem 0; }
-.sparkline-lg .sparkline__week { width: 14px; height: 14px; border-radius: 3px; }
-.sparkline-lg .sparkline__day { width: 10px; height: 10px; }
-.sparkline-lg .sparkline__sep { height: 18px; margin: 0 6px; }
-
 /* --- Duel participants --- */
 .duel-participants {
   display: flex;
@@ -979,6 +1064,11 @@ footer {
 .table--users .col-posts,
 .table--users .col-first-seen,
 .table--users .col-last-seen { display: none; }
+/* Tempo strip goes on its own full-width line (spec §7: drops to its own line
+ * when it can't fit inline), so it never adds an inline cell beyond the grid
+ * track count. Mirrors the .table--duels .col-spark pattern. */
+.table--users .table-row .col-tempo { grid-column: 1 / -1; padding-top: 0.25rem; }
+.table--users .table-header .col-tempo { display: none; }
 
 .table--users .col-streak { text-align: end; }
 .streak-num {
