@@ -1085,3 +1085,91 @@ footer {
     font-weight: 500;
   }
 }
+
+/* --- Forum profile link (user modal) --- */
+.forum-profile-link {
+  display: inline-block;
+  font-size: 0.85rem;
+  color: var(--primary);
+  text-decoration: none;
+  opacity: 0.85;
+  transition: opacity 0.15s;
+}
+.forum-profile-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* --- Post excerpt cards (duel modal) --- */
+.post-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.post-card:last-child { margin-bottom: 0; }
+
+.post-card--start {
+  border-left: 3px solid var(--success);
+}
+.post-card--end {
+  border-left: 3px solid var(--muted);
+}
+
+.post-card--empty {
+  border-left: 3px solid var(--border);
+  border-style: dashed;
+  border-left-style: solid;
+}
+
+.post-card__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.post-card__author {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+}
+.post-card__author:hover { text-decoration: underline; }
+.post-card__date {
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.post-card__body {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--fg);
+}
+
+.post-card__footer {
+  display: flex;
+  justify-content: flex-end;
+}
+.post-card__link {
+  font-size: 0.78rem;
+  color: var(--primary);
+  text-decoration: none;
+  opacity: 0.8;
+}
+.post-card__link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.post-card__placeholder {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-style: italic;
+}

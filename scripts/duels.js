@@ -1,10 +1,52 @@
 #!/usr/bin/env node
 'use strict';
 
+// ===== Constants =====
+
+const THREAD_PERMALINK_BASE = 'https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-';
+
 // ===== Helpers =====
 
 function norm(s) {
   return s.replace(/[\u2018\u2019\u201B]/g, "'");
+}
+
+function buildPostRef(post) {
+  if (!post) return null;
+  return {
+    text: post.body,
+    author: post.author,
+    postId: post.id,
+    postNumber: post.number,
+    permalink: THREAD_PERMALINK_BASE + post.id,
+    timestamp: post.timestamp,
+  };
+}
+
+function findLastPostBy(sorted, userIdx, duel) {
+  // Find the chronologically-last post by userIdx that falls within duel's time range
+  let last = null;
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const p = sorted[i];
+    if (p.author !== userIdx) continue;
+    if (p.epoch < duel.startEpoch) continue;
+    last = p;
+    break;
+  }
+  return last;
+}
+
+function findLastPostInDuel(sorted, duel) {
+  // Find the chronologically-last post by either participant within duel's time range
+  let last = null;
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const p = sorted[i];
+    if (!duel.participants.includes(p.author)) continue;
+    if (p.epoch < duel.startEpoch) continue;
+    last = p;
+    break;
+  }
+  return last;
 }
 
 function stripAtMentions(text) {
@@ -505,6 +547,7 @@ function computeDuels(posts) {
               existing.outcome = 'no-contest';
               existing.endDate = post.timestamp;
               existing.winner = null;
+              existing.endPost = buildPostRef(findLastPostInDuel(sorted, existing));
               delete userActiveDuel[p];
               const idx = activeDuels.indexOf(existing);
               if (idx !== -1) activeDuels.splice(idx, 1);
@@ -533,6 +576,8 @@ function computeDuels(posts) {
           lastCheckInByUser: { [p1]: null, [p2]: null },
           lastCheckInEpochByUser: { [p1]: null, [p2]: null },
           detectionMethod: 'start-detected',
+          startPost: buildPostRef(post),
+          endPost: null,
         };
 
         duels.push(duel);
@@ -569,6 +614,7 @@ function computeDuels(posts) {
             duel.winner = winner;
             duel.endDate = post.timestamp;
             duel.endEpoch = post.epoch;
+            duel.endPost = buildPostRef(post);
             for (const p of duel.participants) delete userActiveDuel[p];
             const aidx = activeDuels.indexOf(duel);
             if (aidx !== -1) activeDuels.splice(aidx, 1);
@@ -583,6 +629,7 @@ function computeDuels(posts) {
             duel.winner = null;
             duel.endDate = post.timestamp;
             duel.endEpoch = post.epoch;
+            duel.endPost = buildPostRef(post);
             for (const p of duel.participants) delete userActiveDuel[p];
             { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
             break;
@@ -593,6 +640,7 @@ function computeDuels(posts) {
             duel.winner = w || duel.participants[0];
             duel.endDate = post.timestamp;
             duel.endEpoch = post.epoch;
+            duel.endPost = buildPostRef(post);
             for (const p of duel.participants) delete userActiveDuel[p];
             { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
             break;
@@ -603,6 +651,7 @@ function computeDuels(posts) {
             duel.winner = dw || duel.participants[0];
             duel.endDate = post.timestamp;
             duel.endEpoch = post.epoch;
+            duel.endPost = buildPostRef(post);
             for (const p of duel.participants) delete userActiveDuel[p];
             { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
             break;
@@ -614,6 +663,7 @@ function computeDuels(posts) {
               duel.winner = uw;
               duel.endDate = post.timestamp;
               duel.endEpoch = post.epoch;
+              duel.endPost = buildPostRef(post);
               for (const p of duel.participants) delete userActiveDuel[p];
               { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
             }
@@ -643,6 +693,7 @@ function computeDuels(posts) {
           duel.winner = winner;
           duel.endDate = post.timestamp;
           duel.endEpoch = post.epoch;
+          duel.endPost = buildPostRef(post);
           for (const p of duel.participants) delete userActiveDuel[p];
           { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
           continue;
@@ -677,6 +728,7 @@ function computeDuels(posts) {
       duel.winner = null;
       duel.endDate = sorted[sorted.length - 1].timestamp;
       duel.endEpoch = lastEpoch;
+      duel.endPost = buildPostRef(findLastPostInDuel(sorted, duel));
     } else if (days1 > 7 && days2 <= 7) {
       duel.status = 'ended';
       duel.outcome = 'win';
@@ -684,6 +736,7 @@ function computeDuels(posts) {
       duel.endDate = sorted[sorted.length - 1].timestamp;
       duel.endEpoch = lastEpoch;
       duel.detectionMethod = 'one-sided-silence';
+      duel.endPost = buildPostRef(findLastPostBy(sorted, p2, duel));
     } else if (days2 > 7 && days1 <= 7) {
       duel.status = 'ended';
       duel.outcome = 'win';
@@ -691,6 +744,7 @@ function computeDuels(posts) {
       duel.endDate = sorted[sorted.length - 1].timestamp;
       duel.endEpoch = lastEpoch;
       duel.detectionMethod = 'one-sided-silence';
+      duel.endPost = buildPostRef(findLastPostBy(sorted, p1, duel));
     } else {
       const maxSilence = Math.max(days1, days2);
       duel.status = maxSilence > 7 ? 'stale' : 'active';
@@ -861,4 +915,6 @@ module.exports = {
   classifyEnd,
   computeDuelStats,
   computeSparklineFromPosts,
+  buildPostRef,
+  THREAD_PERMALINK_BASE,
 };

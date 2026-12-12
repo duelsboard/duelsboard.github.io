@@ -16,6 +16,10 @@ function computeUsers(posts) {
     if (!userMap[author]) {
       userMap[author] = {
         username: author,
+        userId: post.userId,
+        forumProfileUrl: (post.userId && post.userId !== 0)
+          ? 'https://forum.nofap.com/members/.' + post.userId + '/'
+          : null,
         checkIns: 0,
         totalPosts: 0,
         firstSeen: post.timestamp,
