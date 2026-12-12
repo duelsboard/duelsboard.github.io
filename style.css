@@ -460,3 +460,281 @@ footer {
 .sparkline__day--filled {
   background: var(--success);
 }
+
+/* ============================================================
+ * Ticket 04: Table controls, sorting, pagination, badges,
+ * outcome colors, and the responsive "All Duels" grid.
+ * All rules below are additive; existing rules are untouched.
+ * ============================================================ */
+
+/* --- Controls bar (search + sort) --- */
+.table-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.table-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.table-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.table-search:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.table-search-clear {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.3rem;
+  border-radius: 4px;
+}
+
+.table-search-clear:hover {
+  color: var(--fg);
+  background: var(--card-bg);
+}
+
+.table-count-chip {
+  font-size: 0.72rem;
+  white-space: nowrap;
+  color: var(--muted);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.12rem 0.5rem;
+}
+
+.table-sort-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.table-sort-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.table-sort-select,
+.page-size-select {
+  font-size: 0.85rem;
+  font-family: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.35rem 0.5rem;
+}
+
+.table-sort-dir {
+  min-width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.table-sort-dir:hover {
+  background: var(--card-bg);
+}
+
+/* --- Sortable headers + direction indicator --- */
+.table-head-cell.is-sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.table-head-cell.is-sortable:hover {
+  color: var(--fg);
+}
+
+.table-head-cell.is-sorted {
+  color: var(--primary);
+}
+
+.sort-indicator {
+  margin-left: 0.25rem;
+  font-size: 0.65rem;
+}
+
+/* --- Pagination --- */
+.table-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.page-btn {
+  min-width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.page-btn:hover:not(:disabled) {
+  background: var(--card-bg);
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.page-info {
+  font-size: 0.85rem;
+  color: var(--muted);
+  min-width: 6.5rem;
+  text-align: center;
+}
+
+/* --- Empty / no-match state inside a table --- */
+.table-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* --- Status badges (colored pills) --- */
+.status-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+}
+
+.status-badge--active { background: var(--success); color: #fff; }
+.status-badge--stale  { background: var(--warning); color: #1a1a2e; }
+.status-badge--ended  { background: var(--muted); color: #fff; }
+
+/* --- Outcome text colors --- */
+.outcome {
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: capitalize;
+}
+.outcome--win        { color: var(--success); }
+.outcome--loss       { color: var(--danger); }
+.outcome--draw       { color: var(--primary); }
+.outcome--no-contest { color: var(--muted); }
+.outcome--both-loss  { color: var(--danger); }
+
+.dash { color: var(--muted); }
+
+/* --- Duel cell links / muted numerics --- */
+.duel-link {
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.duel-link:hover { text-decoration: underline; }
+
+.duel-user {
+  color: var(--primary);
+  text-decoration: none;
+}
+.duel-user:hover { text-decoration: underline; }
+
+.col-duel-id { color: var(--muted); }
+.col-duration,
+.col-duel-checkins {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.table--duels .col-spark { overflow: hidden; }
+
+/* --- All Duels responsive grid (mobile-first) ---
+ * Base = phone (<520): id, participants, status, outcome;
+ * sparkline wraps to its own full-width line.
+ */
+.table--duels .table-header,
+.table--duels .table-row {
+  grid-template-columns: 2.25rem minmax(6rem, 1fr) 4.25rem 4.75rem;
+  gap: 0.4rem;
+  padding: 0.5rem 0.5rem;
+}
+
+.table--duels .col-winner,
+.table--duels .col-start,
+.table--duels .col-duration,
+.table--duels .col-duel-checkins {
+  display: none;
+}
+
+.table--duels .table-row .col-spark {
+  grid-column: 1 / -1;
+  padding-top: 0.25rem;
+}
+
+.table--duels .table-header .col-spark {
+  display: none;
+}
+
+/* Mid (520–779): add duration, check-ins, sparkline inline.
+   Winner + start stay hidden. */
+@container (min-width: 520px) {
+  .table--duels .table-header,
+  .table--duels .table-row {
+    grid-template-columns:
+      2.5rem minmax(7rem, 1.5fr) 4.5rem 5rem 3.25rem 4.25rem 7.5rem;
+  }
+  .table--duels .col-duration,
+  .table--duels .col-duel-checkins { display: revert; }
+  .table--duels .table-row .col-spark { grid-column: auto; }
+  .table--duels .table-header .col-spark { display: revert; }
+}
+
+/* Full (≥780): all columns inline. */
+@container (min-width: 780px) {
+  .table--duels .table-header,
+  .table--duels .table-row {
+    grid-template-columns:
+      2.5rem minmax(8rem, 1.5fr) 4.75rem 5.25rem minmax(5rem, 0.9fr) 6.75rem 3.25rem 4.25rem 8rem;
+  }
+  .table--duels .col-winner,
+  .table--duels .col-start { display: revert; }
+}
