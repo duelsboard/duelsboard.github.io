@@ -229,9 +229,21 @@ footer {
 }
 
 /* Participants table */
+/* Desktop scroll model: the header + rows get a min-width floor (per variant,
+ * below). When the window is narrower than that floor the table scrolls
+ * horizontally instead of squeezing columns unreadable. The <520px accordion is
+ * a separate mode (rows become display:block) and never hits this. */
 .table {
   container-type: inline-size;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
 }
+/* Equal-track hero grid on mobile: --hero-n = number of hero (always-visible)
+ * columns per table, so every row uses the same track layout and the Nth
+ * labeled cell lines up vertically across rows. See the <520px accordion. */
+.table--users { --hero-n: 7; }
+.table--duels { --hero-n: 5; }
 
 .table-header,
 .table-row {
@@ -762,6 +774,15 @@ footer {
 .duel-user:hover { text-decoration: underline; }
 
 .col-duel-id { color: var(--muted); }
+/* Participants wrap so the column can stay narrow without pushing the others.
+ * The two @user links break onto a second line at the " vs " separator (both
+ * stay clickable); overflow-wrap breaks an unusually long single username. */
+.table--duels .col-participants {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
 .col-duration,
 .col-duel-checkins {
   font-variant-numeric: tabular-nums;
@@ -780,20 +801,28 @@ footer {
 
 /* --- All Duels responsive grid (mobile-first) ---
  * Column order (DOM = array order): id, participants, outcome, winner, days,
- * status, start, checks, spark. Leading heroes (id, participants, outcome,
+ * status, start, end, checks, spark. Leading heroes (id, participants, outcome,
  * winner, days) are always visible on desktop AND mobile, in this same order
- * (per-cell style.order pin). start folds out at >=780. The spark/tempo column
- * is last, on its own full-width line (grid-column: 1 / -1), always visible.
+ * (per-cell style.order pin). ALL non-tempo columns stay inline at every width
+ * >=520 (no intermediate hiding): the header + rows carry a min-width floor, so
+ * a narrow window scrolls horizontally (see .table overflow-x) instead of
+ * squeezing. The spark/tempo column is last, on its own full-width line
+ * (grid-column: 1 / -1), always visible. The <520px accordion is separate.
  */
 .table--duels .table-header,
 .table--duels .table-row {
   grid-template-columns:
-    4rem minmax(6.5rem, 1.6fr) 4.5rem 4.75rem 3.25rem 4.5rem 3.5rem;
+    4rem minmax(5rem, 1.6fr) 4.5rem minmax(4.75rem, 0.9fr) 3.25rem 4.75rem 6.5rem 6.5rem 3.5rem;
   gap: 0.4rem;
   padding: 0.5rem 0.5rem;
 }
 
-.table--duels .col-start { display: none; }
+/* Desktop (>=520): min floor wider than the tracks' own minimums so columns
+ * never squeeze; below this the .table scrolls horizontally. */
+@container (min-width: 520px) {
+  .table--duels .table-header,
+  .table--duels .table-row { min-width: 46rem; }
+}
 
 /* Tempo always on its own full-width line (never adds an inline track). */
 .table--duels .table-row .col-spark {
@@ -802,14 +831,13 @@ footer {
 }
 .table--duels .table-header .col-spark { display: none; }
 
-/* Full (>=780): add start inline (order: ...status, start, checks). */
+/* Full (>=780): same 9 inline tracks, just wider participants + date columns. */
 @container (min-width: 780px) {
   .table--duels .table-header,
   .table--duels .table-row {
     grid-template-columns:
-      4rem minmax(7rem, 1.6fr) 4.5rem minmax(4.75rem, 0.9fr) 3.25rem 4.75rem 6.75rem 3.5rem;
+      4rem minmax(7rem, 1.6fr) 4.5rem minmax(4.75rem, 0.9fr) 3.25rem 4.75rem 6.75rem 6.75rem 4rem;
   }
-  .table--duels .col-start { display: revert; }
 }
 
 /* ============================================================
@@ -1004,17 +1032,23 @@ footer {
  * Column order (DOM = array order): rank, user, points, W, L, D, posts,
  * streak, checkins, lastSeen, firstSeen, tempo.
  * Leading heroes (rank, user, points, W, L, D, posts) are always visible on
- * desktop AND mobile in this same order (per-cell style.order pin). streak +
- * checkins fold out at >=520 (already inline here at the 520 base); the two
- * date columns add at >=780. tempo is on its own full-width scrollable line.
+ * desktop AND mobile in this same order (per-cell style.order pin). ALL non-tempo
+ * columns stay inline at every width >=520 (no intermediate hiding): the header +
+ * rows carry a min-width floor, so a narrow window scrolls horizontally (see
+ * .table overflow-x) instead of squeezing. tempo is on its own full-width line.
  */
 .table--users .table-header,
 .table--users .table-row {
   grid-template-columns:
-    2rem minmax(5rem, 1fr) 3.5rem 2.25rem 2.25rem 2.25rem 3.25rem 3.25rem 3.5rem;
+    2rem minmax(5.5rem, 1.4fr) 3.5rem 2.25rem 2.25rem 2.25rem 3.25rem 3.25rem 3.75rem 5.5rem 5.5rem;
 }
-.table--users .col-last-seen,
-.table--users .col-first-seen { display: none; }
+
+/* Desktop (>=520): min floor wider than the tracks' own minimums so columns
+ * never squeeze; below this the .table scrolls horizontally. */
+@container (min-width: 520px) {
+  .table--users .table-header,
+  .table--users .table-row { min-width: 46rem; }
+}
 /* Tempo strip goes on its own full-width line, so it never adds an inline cell
  * beyond the grid track count. Mirrors the .table--duels .col-spark pattern. */
 .table--users .table-row .col-tempo { grid-column: 1 / -1; padding-top: 0.25rem; }
@@ -1045,16 +1079,13 @@ footer {
   font-weight: 600;
 }
 
-/* Full (>=780): add last-seen + first-seen inline (order: ...checkins, lastSeen,
- * firstSeen). */
+/* Full (>=780): same 11 inline tracks, just wider user + date columns. */
 @container (min-width: 780px) {
   .table--users .table-header,
   .table--users .table-row {
     grid-template-columns:
-      2rem minmax(5rem, 1fr) 3.75rem 2.25rem 2.25rem 2.25rem 3.75rem 3.5rem 4rem 6.5rem 6.5rem;
+      2rem minmax(6rem, 1.4fr) 3.75rem 2.25rem 2.25rem 2.25rem 3.75rem 3.5rem 4rem 6.5rem 6.5rem;
   }
-  .table--users .col-last-seen,
-  .table--users .col-first-seen { display: revert; }
 }
 
 /* --- Desktop flatten: summary + hero participate in the row grid --- */
@@ -1104,11 +1135,15 @@ footer {
     min-height: 36px;
     cursor: pointer;
   }
+  /* Shared equal-track grid: every row uses the SAME repeat(--hero-n) track
+   * layout, so the Nth labeled hero cell starts at the same x in every row and
+   * values line up vertically down the table. minmax(0,1fr) keeps long content
+   * (participants, usernames) inside its equal track instead of widening it. */
   .table.js-expandable .row-hero {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.2rem 0.7rem;
+    display: grid;
+    grid-template-columns: repeat(var(--hero-n, 2), minmax(0, 1fr));
+    align-items: start;
+    gap: 0.35rem 0.5rem;
     min-width: 0;
   }
   /* Each visible hero cell: column NAME above its value (no chips). */

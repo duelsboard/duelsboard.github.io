@@ -234,5 +234,16 @@ test('tempo is an always-visible full-width band (.row-tempo), not a hero/inline
   assert.ok(!/row-chip/.test(CSS), 'no .row-chip / .row-chips CSS rules remain');
 });
 
+test('desktop scroll model: .table scrolls + header/rows carry a min-width floor', () => {
+  // The container scrolls horizontally when a narrow window can't fit the grid.
+  assert.ok(/\.table\s*\{[^}]*overflow-x:\s*auto/.test(CSS),
+    '.table container has overflow-x: auto (scrolls instead of squeezing)');
+  // Each variant's header + rows have a min-width floor so columns never squeeze.
+  assert.ok(/\.table--users[^{}]*\.table-row[^{}]*\{[^}]*min-width:/.test(CSS),
+    '.table--users header/rows declare a min-width');
+  assert.ok(/\.table--duels[^{}]*\.table-row[^{}]*\{[^}]*min-width:/.test(CSS),
+    '.table--duels header/rows declare a min-width');
+});
+
 console.log(`\n  ${passed} passed, ${failed} failed\n`);
 process.exit(failed > 0 ? 1 : 0);

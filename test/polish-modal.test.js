@@ -78,7 +78,7 @@ test('user-modal past-duels table is expandable (.row-summary present)', () => {
 
 // ================= 2. column order (shared builder) =================
 const DUELS_ORDER = ['ID', 'Participants', 'Outcome', 'Winner', 'Days',
-  'Status', 'Start', 'Checks', 'Tempo'];
+  'Status', 'Start', 'End', 'Checks', 'Tempo'];
 
 test('all-duels table headers lead with ID, Participants, Outcome (shared order)', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
