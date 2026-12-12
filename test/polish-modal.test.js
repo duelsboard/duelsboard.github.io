@@ -76,30 +76,32 @@ test('user-modal past-duels table is expandable (.row-summary present)', () => {
   assert.ok(first.querySelector('.row-hero'), 'summary has a hero');
 });
 
-// ================= 2. column reorder =================
-test('all-duels table headers start with Outcome, Winner, Days', () => {
+// ================= 2. column order (shared builder) =================
+const DUELS_ORDER = ['ID', 'Participants', 'Outcome', 'Winner', 'Days',
+  'Status', 'Start', 'Checks', 'Tempo'];
+
+test('all-duels table headers lead with ID, Participants, Outcome (shared order)', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
   app.renderAllDuels(FIXTURE_DUELS);
   const header = document.querySelector('#all-duels-container .table-header');
   assert.ok(header, 'all-duels header rendered');
   const labels = headLabels(header);
-  assert.deepStrictEqual(labels.slice(0, 3), ['Outcome', 'Winner', 'Days'],
-    'first three columns are Outcome, Winner, Days (got ' + labels.join(', ') + ')');
+  assert.deepStrictEqual(labels.slice(0, 3), ['ID', 'Participants', 'Outcome'],
+    'first three columns are ID, Participants, Outcome (got ' + labels.join(', ') + ')');
   // full expected order for the all-duels table
-  assert.deepStrictEqual(labels,
-    ['Outcome', 'Winner', 'Days', 'ID', 'Participants', 'Status', 'Start', 'Checks', 'Tempo'],
-    'complete column order matches the reorder spec');
+  assert.deepStrictEqual(labels, DUELS_ORDER,
+    'complete column order matches the shared duels spec');
 });
 
-test('user-modal past-duels headers start with Outcome, Winner, Days (no Participants)', () => {
+test('user-modal past-duels headers equal the shared duels order (incl. Participants)', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
   const el = modals.buildUserModal(USER, FIXTURE_DUELS);
   const header = el.querySelector('.past-duels .table-header');
   assert.ok(header, 'past-duels header rendered');
   const labels = headLabels(header);
-  assert.deepStrictEqual(labels.slice(0, 3), ['Outcome', 'Winner', 'Days'],
-    'past-duels lead columns are Outcome, Winner, Days (got ' + labels.join(', ') + ')');
-  assert.ok(!labels.includes('Participants'), 'participants column dropped from user modal');
+  assert.deepStrictEqual(labels, DUELS_ORDER,
+    'past-duels reuse the identical shared column set (got ' + labels.join(', ') + ')');
+  assert.ok(labels.includes('Participants'), 'participants column kept in the modal too');
   assert.ok(labels.includes('ID'), 'ID column kept (routing links depend on it)');
 });
 
