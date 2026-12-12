@@ -1,7 +1,7 @@
 async function init() {
   const footer = document.getElementById('last-updated');
   try {
-    const res = await fetch('data/views.json');
+    const res = await fetch('data/views.json?t=' + Date.now(), { cache: 'no-store' });
     const data = await res.json();
     if (data.meta && data.meta.lastUpdated) {
       const ts = new Date(data.meta.lastUpdated);
