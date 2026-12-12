@@ -97,6 +97,22 @@ test('expandable rows produce .row-summary + .row-detail siblings', () => {
   }
 });
 
+test('chevron is the FIRST child of .row-summary, before .row-hero (DOM order)', () => {
+  const t = mountExpandable(makeData(2));
+  for (const row of t.getRowEls()) {
+    const summary = row.querySelector('.row-summary');
+    const kids = Array.from(summary.children);
+    const ci = kids.findIndex(k => k.classList.contains('row-chevron'));
+    const hi = kids.findIndex(k => k.classList.contains('row-hero'));
+    assert.ok(ci !== -1, 'chevron present in summary');
+    assert.ok(hi !== -1, 'hero present in summary');
+    assert.strictEqual(ci, 0, 'chevron is the first child of .row-summary');
+    assert.ok(ci < hi, 'chevron precedes .row-hero in DOM order');
+    // Glyph (▸ / ▾) is swapped via CSS ::before, so the element itself is empty.
+    assert.strictEqual(kids[ci].textContent, '', 'chevron glyph comes from CSS, not text');
+  }
+});
+
 test('detail lists every column as label + value', () => {
   const t = mountExpandable(makeData(1));
   const detail = t.getRowEls()[0].querySelector('.row-detail');

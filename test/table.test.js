@@ -90,6 +90,17 @@ test('createTable renders controls, header cells, rows and pagination', () => {
   assert.ok(t.pagination.querySelector('.page-info'), 'has page info');
 });
 
+test('default page size is 10 (with 10 as first/selected selector option)', () => {
+  const t = mount(makeData(25));                       // no pageSize passed
+  assert.strictEqual(t.state.pageSize, 10, 'state defaults to 10');
+  assert.strictEqual(t.getRowEls().length, 10, 'first page shows 10 rows');
+  const sel = t.pagination.querySelector('.page-size-select');
+  const values = Array.from(sel.options).map(o => o.value);
+  assert.deepStrictEqual(values, ['10', '25', '50', 'all'], 'options lead with 10');
+  const selected = Array.from(sel.options).find(o => o.selected);
+  assert.ok(selected && selected.value === '10', '10 is the default selected option');
+});
+
 // ================= Default sort =================
 test('default sort orders descending and rank matches position', () => {
   const t = mount(makeData(25), { pageSize: 10, defaultSort: { key: 'score', dir: 'desc' } });
