@@ -300,3 +300,163 @@ footer {
     display: none;
   }
 }
+
+/* --- Active Duels Grid --- */
+#active-duels-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 520px) {
+  #active-duels-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 780px) {
+  #active-duels-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* --- Duel Card --- */
+.duel-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.duel-card--stale {
+  border-color: var(--warning);
+}
+
+.duel-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.duel-card__id {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.duel-card__id:hover {
+  text-decoration: underline;
+}
+
+.duel-card__status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.duel-card__status-dot--active {
+  background: var(--success);
+}
+
+.duel-card__status-dot--stale {
+  background: var(--warning);
+}
+
+.duel-card__restart {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.duel-card__pair {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.duel-card__user {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.duel-card__user:hover {
+  text-decoration: underline;
+}
+
+.duel-card__day {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.duel-card__day-num {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.duel-card__day-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.duel-card__last {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* --- Sparkline --- */
+.sparkline {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0.25rem 0;
+}
+
+.sparkline__weeks {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.sparkline__week {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.sparkline__week--filled {
+  background: var(--success);
+}
+
+.sparkline__sep {
+  width: 1px;
+  height: 12px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+.sparkline__days {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.sparkline__day {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.sparkline__day--filled {
+  background: var(--success);
+}

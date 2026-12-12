@@ -1,0 +1,864 @@
+#!/usr/bin/env node
+'use strict';
+
+// ===== Helpers =====
+
+function norm(s) {
+  return s.replace(/[\u2018\u2019\u201B]/g, "'");
+}
+
+function stripAtMentions(text) {
+  return text.replace(/@[\w.+-]+\s*[,;:!?.\s]*[-–—:]?\s*/gi, '').trim();
+}
+
+function firstLine(body) {
+  return body.split('\n')[0].trim();
+}
+
+function parseMentionsFromBody(body) {
+  const matches = body.match(/@([\w.+-]+)/g);
+  if (!matches) return [];
+  return matches.map(m => m.slice(1));
+}
+
+function editDistance(a, b) {
+  const m = a.length, n = b.length;
+  if (Math.abs(m - n) > 2) return 99;
+  const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+    }
+  }
+  return dp[m][n];
+}
+
+// ===== Check-in Detection (Method C) =====
+
+function isCheckIn(post) {
+  const stripped = stripAtMentions(firstLine(post.body));
+  if (/^(Re)?\s*[Cc]heck(\s?-?\s*(in|ing(\s+in)?))\b/i.test(stripped)) return true;
+
+  const body = post.body.trim();
+  if (body.length < 100 && /\bcheck[\s-]*in\b/i.test(body)) return true;
+  if (/^day\s*\d+/i.test(stripped) && body.length < 200) return true;
+
+  if (/^day\s*\d+\b/i.test(stripped)) return true;
+  if (body.length < 300 && /\bchecking?\s+in\b.*\bday\s*\d+/i.test(body)) return true;
+
+  const lines = body.split('\n').map(l => l.trim()).filter(Boolean);
+  if (lines.length <= 3 && lines.some(l => /^day\s*\d+\b/i.test(stripAtMentions(l)))) return true;
+
+  if (body.length < 200 && /\b(checking\s+in|check[\s-]*in)\b/i.test(body)) {
+    if (/will\s+be\s+checking|going\s+to\s+check|check\s+in\s+(if|whether|how|when)/i.test(body)) return false;
+    return true;
+  }
+
+  return false;
+}
+
+// ===== Start Detection (Method C) =====
+
+function isStart(post, idx, posts) {
+  // stA: organizer commission
+  if (post.author === 'ZenMode' && post.number !== 1 && post.number !== 1683) {
+    const body = post.body;
+    if (/commissioned/i.test(body) ||
+        /\bvs\b.{0,30}\b(begins|start|match|officially)/i.test(body) ||
+        /game\s+on\b/i.test(body) ||
+        /\bcan\s+duel\s+@\w+/i.test(body)) {
+      return true;
+    }
+  }
+
+  // stB: explicit acceptance phrases
+  const bodyN = norm(post.body.trim());
+  const patterns = [
+    /\bI\s+accept\s+(the\s+)?challenge\b/i,
+    /\bchallenge\s+accepted\b/i,
+    /\bI\s+accept\b/i,
+    /\bYes[.]?\s*Let'?s\s+(do\s+it|duel|start|begin)/i,
+    /\bI\s+would\s+be\s+happy\s+to\s+duel\b/i,
+    /\bour\s+duel\s+(has\s+)?(begun|started)/i,
+  ];
+  if (patterns.some(re => re.test(bodyN))) return true;
+
+  // stC: context acceptance
+  if (/\bI'?m\s+(in[.!?\b]|ready|up\s+for\s+it|down)/i.test(bodyN) && bodyN.length < 150) {
+    if (/I'?m\s+in\s+(a|an|the|this|more)/i.test(bodyN)) {
+      if (!/I'?m\s+in[.!]/i.test(bodyN)) return false;
+    }
+    const recent = posts.slice(Math.max(0, idx - 5), idx);
+    if (recent.some(p => /duel|challenge|match|fight|partner/i.test(p.body) && p.author !== post.author)) return true;
+  }
+
+  if (/\blet'?s\s+(do\s+(it|this)|duel|fight)\b/i.test(bodyN) && bodyN.length < 150) {
+    const recent = posts.slice(Math.max(0, idx - 4), idx);
+    const proposals = recent.filter(p =>
+      /duel|challenge|fight|match|partner|ready|available/i.test(p.body) && p.author !== post.author
+    );
+    if (proposals.length > 0) {
+      const prevSame = recent.filter(p => p.author === post.author);
+      if (prevSame.length === 0 || !prevSame.some(p => /let'?s\s+do/i.test(p.body))) {
+        return true;
+      }
+    }
+  }
+
+  // stD: broader patterns
+  if (/\blet'?s\s+duel\b/i.test(bodyN) && post.mentions && post.mentions.length > 0) return true;
+  if (/\bI'?ll\s+duel\s+(him|her|you|@)/i.test(bodyN)) return true;
+  if (/\b(start|begin|commenc)\w*\s+(my\s+)?(first\s+)?duel\b/i.test(bodyN)) return true;
+  if (post.author === 'ZenMode' && /\blet'?s\s+duel\b/i.test(bodyN)) return true;
+
+  return false;
+}
+
+// ===== End Detection (Method C + D) =====
+
+function isEnd(post, idx, posts) {
+  if (post.number === 1) return false;
+  const body = norm(post.body.trim());
+
+  // Negation guards
+  const negations = [
+    /\b(not|never|don'?t|won'?t|didn'?t|no\s+intention)\b.{0,25}(let|going\s+to\s+let|make|make\s+sure)\b.{0,25}\b(win|winning)\b/i,
+    /\bno\s+(intention|plans?|desire|way)\b.{0,30}\bwin/i,
+    /suppose\s+to\s+relapse\s+to\s+lose/i,
+    /\bbelieve\b.{0,40}\bwin\b/i,
+    /\bthink\b.{0,40}\bwin\b/i,
+    /\bwon'?t\s+(really\s+)?(create|make|bring)\b/i,
+    /\bI\s+lost\s+my\s+(fire|hope|way|weight|mind|faith|touch|inner)\b/i,
+    /\byou\s+(win|won)\b.{0,30}(and\s+(agree|decided|chose)|wasn'?t|right\?|right\s*\?)/i,
+    /\bI\s+guess\s+you\s+are\s+the\s+winner\b.{0,30}(history|longest|one\s+of)/i,
+  ];
+  if (negations.some(re => re.test(body))) return false;
+
+  // endA core
+  if (/\byou\s+(win|won|take)\b/i.test(body) ||
+      /\byou\s+are\s+the\s+winner\b/i.test(body) ||
+      /\byou'?ve\s+(won|taken)\b/i.test(body) ||
+      /\bi(?:'ve)?\s+(lose|lost|forfeit|concede)\b/i.test(body) ||
+      /\bforfeit\b/i.test(body) ||
+      /\bi\s+admit\s+my\s+(first\s+)?defeat\b/i.test(body) ||
+      /\bvictory\s+is\s+yours\b/i.test(body)) {
+    return true;
+  }
+
+  // endB
+  if (/\b(no\s*contest|call\s+it\s+a\s+draw|rule\s+it\s+a\s+(draw|no\s*contest)|it\s+(was|is)\s+a\s+draw)/i.test(body) ||
+      /\bI\s+give\s+you\s+(this\s+)?(first\s+)?(win|victory)\b/i.test(body) ||
+      /\bthis\s+(round|duel)\s+goes\s+to\s+you\b/i.test(body) ||
+      /\bI'?m\s+out\s+of\s+the\s+duel\b/i.test(body) ||
+      /\bYou\s+take\s+the\s+win\b/i.test(body) ||
+      /\bI\s+cannot\s+take\s+this\s+win\b/i.test(body) ||
+      /\bI\s+lose\s+the\s+duel\b/i.test(body) ||
+      /\bI\s*(?:'ve)?\s+lost\s+the\s+duel\b/i.test(body) ||
+      /\bending\s+of\s+the\s+duel\b/i.test(body)) {
+    return true;
+  }
+
+  // endC: contextual relapse
+  if (/relaps/i.test(body) && body.length < 250) {
+    if (/within\s*(3|three)\s*days|grace\s*period|last\s*chance|continue|restart|not\s*(yet\s*)?over/i.test(body)) return false;
+    if (/(since|after|before|my\s*last|the\s*last)\s*relaps/i.test(body)) return false;
+    if (/want\s+to\s+start|looking\s+for|any(one)?\s*(up|want|wish)/i.test(body)) return false;
+    if (/is\s+it\s+a\s+relapse|what\s+happened.*relapse/i.test(body)) return false;
+    if (/no\s+relap/i.test(body)) return false;
+    if (/suppose\s+to\s+relapse/i.test(body)) return false;
+    if (/we\s+can\s+(run|continue)\s*(it)?\s*(again)?/i.test(body) && !/sorry.*(duel|weak)/i.test(body)) return false;
+    if (/lets?\s+(go\s+on|keep|continue)/i.test(body)) return false;
+    if (body.length < 30 && !/you|win|rematch|re-?match|lose|lost|duel|round|draw/i.test(body)) return false;
+
+    if (/rematch|re-?match|another\s*(round|go)|again|next\s*(challenge|fight|duel)/i.test(body)) return true;
+    if (/lose|lost|this\s*(one|round|duel)\s*goes|the\s*winner|winner\s+of\s+this/i.test(body)) return true;
+    if (/sorry.*(weak|short|end).*duel|sorry.*the\s*duel/i.test(body)) return true;
+    if (/it'?s\s+over/i.test(body)) return true;
+  }
+
+  if (/\bi\s+(reset|relapsed?)\b/i.test(body) && /good\s*luck.*next\s*(fight|duel|challenge)/i.test(body)) return true;
+  if (/win\s+(the\s+)?duel\s+by\s+default|Do\s+I\s+win/i.test(body)) return true;
+  if (/\bdraw\b/i.test(body) && body.length < 200 && /(it'?s|was|we|shall|guess|call|rule)/i.test(body)) return true;
+
+  // endD
+  if (/\byou\s+(win|won)\b/i.test(body) && body.length < 300) {
+    if (/\bnot\b.*\bwin\b/i.test(body)) return false;
+    if (/\bcan\b.*\bwin\b/i.test(body)) return false;
+    if (/\bno\s+(intention|way)\b/i.test(body)) return false;
+    if (/\bbelieve\b|\bthink\b|\bhope\b/i.test(body)) return false;
+    if (/suppose\s+to.*lose/i.test(body)) return false;
+    if (/\bguess\s+you\s+are\s+the\s+winner\b.{0,30}(history|longest)/i.test(body)) return false;
+    return true;
+  }
+
+  return false;
+}
+
+// ===== Draw Detection =====
+
+function isDraw(post) {
+  const body = norm(post.body.trim());
+  return /\bcall\s+it\s+a\s+draw/i.test(body) ||
+    /\brule\s+it\s+a\s+(draw|no\s*contest)/i.test(body) ||
+    /\bit'?s\s+(a\s+)?draw/i.test(body) ||
+    /\bno\s*contest\b/i.test(body) ||
+    /\b(both|we\s+both)\s+(relapsed|lost|failed)/i.test(body) ||
+    /\bshall\s+we\s+(call\s+it\s+)?a\s+draw/i.test(body) ||
+    /\bit\s+(was|is)\s+a\s+draw/i.test(body);
+}
+
+// ===== Grace Period Confession =====
+
+function isConfession(post) {
+  const body = norm(post.body.trim());
+  if (body.length > 250) return false;
+  if (!/\b(relaps|reset|slipped|broke\s+my\s+streak|failed)\w*/i.test(body)) return false;
+  if (/\b(you\s+win|I\s+forfeit|I\s+concede|admit\s+my\s+defeat)\b/i.test(body)) return false;
+  return true;
+}
+
+// ===== Participant Extraction =====
+
+function extractParticipants(post, idx, posts) {
+  const author = post.author;
+  const body = norm(post.body);
+
+  // Build author lookup (cached)
+  if (!posts._authorLowerMap) {
+    posts._authorLowerMap = new Map();
+    const allAuthors = [...new Set(posts.map(p => p.author))];
+    for (const a of allAuthors) {
+      posts._authorLowerMap.set(a.toLowerCase(), a);
+      posts._authorLowerMap.set(a.toLowerCase().replace(/\s+/g, ''), a);
+      posts._authorLowerMap.set(a.toLowerCase().replace(/(\w)\s+(\d)/g, '$1$2'), a);
+    }
+    posts._authorList = allAuthors;
+  }
+  const authorLowerMap = posts._authorLowerMap;
+  const authorList = posts._authorList;
+
+  const resolveName = (name) => {
+    if (!name) return null;
+    const cleaned = name.trim().replace(/^@/, '').replace(/[.!?:;]+$/, '').trim();
+    const lower = cleaned.toLowerCase();
+    if (authorLowerMap.has(lower)) return authorLowerMap.get(lower);
+    const noSpace = lower.replace(/\s+/g, '');
+    if (authorLowerMap.has(noSpace)) return authorLowerMap.get(noSpace);
+    const compact = lower.replace(/(\w)\s+(\d)/g, '$1$2');
+    if (authorLowerMap.has(compact)) return authorLowerMap.get(compact);
+
+    // Fuzzy: edit distance ≤ 2 on no-space form
+    if (noSpace.length >= 4) {
+      for (const a of authorList) {
+        const aNoSpace = a.toLowerCase().replace(/\s+/g, '');
+        if (Math.abs(aNoSpace.length - noSpace.length) <= 2 && editDistance(noSpace, aNoSpace) <= 2) return a;
+        const aCompact = a.toLowerCase().replace(/(\w)\s+(\d)/g, '$1$2').replace(/\s+/g, '');
+        if (aCompact !== aNoSpace && Math.abs(aCompact.length - compact.length) <= 2 && editDistance(compact, aCompact) <= 2) return a;
+      }
+    }
+    return null;
+  };
+
+  // Pattern 1: "X vs Y" in text
+  const vsRegex = /\bvs\b\.?/i;
+  const vsMatch = body.match(vsRegex);
+  if (vsMatch) {
+    const vsPos = body.toLowerCase().indexOf(vsMatch[0].toLowerCase());
+    const left = body.substring(0, vsPos);
+    const right = body.substring(vsPos + vsMatch[0].length);
+
+    const leftWords = left.split(/\s+/).filter(w => w.length >= 1);
+    const rightWords = right.split(/\s+/).filter(w => w.length >= 1);
+
+    let p1 = null, p2 = null;
+    for (const span of [3, 2, 1]) {
+      if (p1) break;
+      if (leftWords.length >= span) p1 = resolveName(leftWords.slice(-span).join(' '));
+    }
+    for (const span of [3, 2, 1]) {
+      if (p2) break;
+      if (rightWords.length >= span) p2 = resolveName(rightWords.slice(0, span).join(' '));
+    }
+
+    if (p1 && p2 && p1 !== p2) return [p1, p2];
+    if (p1 && !p2) {
+      // Prefer raw @mention on the right side over the post author
+      const rawRight = rightWords[0] && rightWords[0].startsWith('@') ? rightWords[0].slice(1) : null;
+      if (rawRight && rawRight !== p1) return [p1, rawRight];
+      const r = resolveName(author);
+      if (r && r !== p1) return [p1, r];
+    }
+    if (p2 && !p1) {
+      // Prefer raw @mention on the left side over the post author
+      const rawLeft = leftWords[leftWords.length - 1] && leftWords[leftWords.length - 1].startsWith('@') ? leftWords[leftWords.length - 1].slice(1) : null;
+      if (rawLeft && rawLeft !== p2) return [p2, rawLeft];
+      const r = resolveName(author);
+      if (r && r !== p2) return [p2, r];
+    }
+    // If neither resolves but both sides look like @mentions, use them directly
+    if (!p1 && !p2 && leftWords.length > 0 && rightWords.length > 0) {
+      const rawL = leftWords[leftWords.length - 1];
+      const rawR = rightWords[0];
+      if (rawL.startsWith('@') && rawR.startsWith('@')) {
+        const nameL = rawL.slice(1);
+        const nameR = rawR.slice(1);
+        if (nameL && nameR && nameL !== nameR) return [nameL, nameR];
+      }
+    }
+  }
+
+  // Pattern 2: mentions (metadata + parsed from body)
+  let mentionedUsers = [];
+  if (post.mentions && post.mentions.length > 0) {
+    mentionedUsers = post.mentions.map(m => m.name);
+  }
+  const bodyMentions = parseMentionsFromBody(post.body);
+  for (const bm of bodyMentions) {
+    const resolved = resolveName(bm);
+    if (resolved && !mentionedUsers.includes(resolved)) mentionedUsers.push(resolved);
+  }
+
+  const others = [...new Set(mentionedUsers)].filter(n => n !== author);
+  if (others.length === 1) return [author, others[0]];
+  if (others.length > 1) {
+    const nonOrg = others.filter(n => n !== 'ZenMode');
+    if (nonOrg.length === 1) return [author, nonOrg[0]];
+    if (author === 'ZenMode' && nonOrg.length > 0) return [author, nonOrg[0]];
+  }
+
+  // Filter out deleted/inactive accounts
+  const isDeleted = (name) => /^Deleted (Account|member)/i.test(name);
+  if (isDeleted(author)) return null;
+
+  // Pattern 3: Context - recent posts with duel language
+  const recent = posts.slice(Math.max(0, idx - 6), idx);
+  for (let i = recent.length - 1; i >= 0; i--) {
+    const p = recent[i];
+    if (p.author === author) continue;
+
+    // Direct: they mentioned us + duel language
+    const mentionsAuthor = (p.mentions || []).some(m => m.name === author) ||
+                           parseMentionsFromBody(p.body).some(m => resolveName(m) === author);
+    if (mentionsAuthor && /duel|challenge|fight|match|partner|ready|want/i.test(p.body)) {
+      return [author, p.author];
+    }
+
+    // Indirect: within last 4 posts, "challenge/duel you" pattern
+    if (i >= recent.length - 4 && /(?:challenge|duel|fight)\s+(you|@)/i.test(p.body)) {
+      return [author, p.author];
+    }
+
+    // Last 3 posts: different user with duel language (not organizer unless we are organizer)
+    if (i >= recent.length - 3 && /duel|challenge|fight|match|partner/i.test(p.body)) {
+      if (p.author !== 'ZenMode' || author === 'ZenMode') {
+        return [author, p.author];
+      }
+    }
+  }
+
+  // Pattern 4: Author's own recent mentions to active user
+  for (let i = recent.length - 1; i >= 0; i--) {
+    const p = recent[i];
+    if (p.author !== author) continue;
+    const pMentions = [...new Set([
+      ...(p.mentions || []).map(m => m.name),
+      ...parseMentionsFromBody(p.body).map(m => resolveName(m)).filter(Boolean)
+    ])];
+    const targets = pMentions.filter(n => n !== author && n !== 'ZenMode');
+    if (targets.length > 0) {
+      const opponent = targets[0];
+      if (recent.some(p2 => p2.author === opponent)) return [author, opponent];
+    }
+  }
+
+  return null;
+}
+
+// ===== End Type Classification =====
+
+function classifyEnd(post) {
+  const body = norm(post.body.trim());
+
+  if (/\bcall\s+it\s+a\s+draw/i.test(body) ||
+      /\brule\s+it\s+a\s+(draw|no\s*contest)/i.test(body) ||
+      /\bit'?s\s+(a\s+)?draw/i.test(body) ||
+      /\bno\s*contest\b/i.test(body) ||
+      /\b(both|we\s+both)\s+(relapsed|lost|failed)/i.test(body) ||
+      /\bshall\s+we\s+(call\s+it\s+)?a\s+draw/i.test(body) ||
+      /\bit\s+(was|is)\s+a\s+draw/i.test(body)) {
+    return 'draw';
+  }
+
+  if (/\bi(?:'ve)?\s+(lose|lost|forfeit|concede)\b/i.test(body) ||
+      /\bforfeit\b/i.test(body) ||
+      /\bi\s+admit\s+my\s+(first\s+)?defeat\b/i.test(body) ||
+      /\bI\s+lose\s+the\s+duel\b/i.test(body) ||
+      /\bI\s+give\s+you\s+(this\s+)?(first\s+)?(win|victory)\b/i.test(body) ||
+      /\bthis\s+(round|duel)\s+goes\s+to\s+you\b/i.test(body) ||
+      /\bI'?m\s+out\s+of\s+the\s+duel\b/i.test(body) ||
+      /\bI\s+cannot\s+take\s+this\s+win\b/i.test(body)) {
+    return 'concession';
+  }
+
+  if (/\byou\s+(win|won|take)\b/i.test(body) ||
+      /\byou\s+are\s+the\s+winner\b/i.test(body) ||
+      /\byou'?ve\s+(won|taken)\b/i.test(body) ||
+      /\bvictory\s+is\s+yours\b/i.test(body) ||
+      /\bYou\s+take\s+the\s+win\b/i.test(body)) {
+    return 'concession';
+  }
+
+  if (/relaps/i.test(body) && body.length < 250) {
+    if (/rematch|re-?match|another\s*(round|go)|again|next\s*(challenge|fight|duel)/i.test(body) ||
+        /lose|lost|this\s*(one|round|duel)\s*goes|the\s*winner|winner\s+of\s+this/i.test(body) ||
+        /sorry.*(weak|short|end).*duel|sorry.*the\s*duel/i.test(body) ||
+        /it'?s\s+over/i.test(body)) {
+      return 'concession';
+    }
+  }
+
+  if (/\bi\s+(reset|relapsed?)\b/i.test(body) && /good\s*luck.*next\s*(fight|duel|challenge)/i.test(body)) return 'concession';
+  if (/win\s+(the\s+)?duel\s+by\s+default|Do\s+I\s+win/i.test(body)) return 'default-win';
+
+  return 'unknown';
+}
+
+// ===== Duel Context Matching =====
+
+function findDuelForPost(post, activeDuels) {
+  const matches = [];
+  for (const duel of activeDuels) {
+    const [p1, p2] = duel.participants;
+    if (post.author === p1 || post.author === p2) {
+      matches.push(duel);
+      continue;
+    }
+    if (post.mentions) {
+      if (post.mentions.some(m => m.name === p1 || m.name === p2)) {
+        matches.push(duel);
+      }
+    }
+  }
+  if (matches.length === 0) return null;
+  if (matches.length === 1) return matches[0];
+  return matches.sort((a, b) => new Date(b.startDate) - new Date(a.startDate))[0];
+}
+
+// ===== Main State Machine =====
+
+function computeDuels(posts) {
+  const sorted = [...posts].sort((a, b) => a.epoch - b.epoch);
+
+  // Phase 1: Label all posts
+  const labels = sorted.map((post, idx) => ({
+    isCheckIn: isCheckIn(post),
+    isStart: isStart(post, idx, sorted),
+    isEnd: isEnd(post, idx, sorted),
+  }));
+
+  // Phase 2: Process chronologically
+  const duels = [];
+  const activeDuels = [];
+  const userActiveDuel = {}; // username → duel
+  let nextId = 1;
+
+  for (let i = 0; i < sorted.length; i++) {
+    const post = sorted[i];
+    const label = labels[i];
+
+    // --- Start detection ---
+    if (label.isStart) {
+      const participants = extractParticipants(post, i, sorted);
+      if (participants) {
+        const [p1, p2] = participants;
+        if (p1 === p2) continue;
+        // Skip deleted/inactive accounts
+        if (/^Deleted (Account|member)/i.test(p1) || /^Deleted (Account|member)/i.test(p2)) continue;
+
+        // Skip if pair already has an active duel (duplicate detection)
+        const existingPair = activeDuels.find(d =>
+          (d.participants[0] === p1 && d.participants[1] === p2) ||
+          (d.participants[0] === p2 && d.participants[1] === p1)
+        );
+        if (existingPair) continue;
+
+        // For weaker detection methods (context-based), require both users
+        // to be free of active duels. This prevents FP from cancelling real duels.
+        const weakDetection = !/\bvs\b/i.test(post.body) && !(post.mentions && post.mentions.length > 0) &&
+                             !parseMentionsFromBody(post.body).length &&
+                             post.author !== 'ZenMode';
+        if (weakDetection) {
+          // Only create if neither participant has an active duel
+          if (userActiveDuel[p1] || userActiveDuel[p2]) continue;
+        } else {
+          // Strong detection (organizer, mentions, vs): auto-cancel old duels
+          for (const p of [p1, p2]) {
+            const existing = userActiveDuel[p];
+            if (existing && existing.status !== 'ended') {
+              existing.status = 'ended';
+              existing.outcome = 'no-contest';
+              existing.endDate = post.timestamp;
+              existing.winner = null;
+              delete userActiveDuel[p];
+              const idx = activeDuels.indexOf(existing);
+              if (idx !== -1) activeDuels.splice(idx, 1);
+            }
+          }
+        }
+
+        const duel = {
+          id: nextId++,
+          participants: [p1, p2],
+          status: 'active',
+          outcome: null,
+          winner: null,
+          startDate: post.timestamp,
+          startEpoch: post.epoch,
+          endDate: null,
+          endEpoch: null,
+          duration: 0,
+          checkInCount: 0,
+          checkInsByUser: { [p1]: 0, [p2]: 0 },
+          checkInDates: { [p1]: [], [p2]: [] },
+          restarts: 0,
+          lastCheckIn: null,
+          lastCheckInEpoch: null,
+          lastCheckInBy: null,
+          lastCheckInByUser: { [p1]: null, [p2]: null },
+          lastCheckInEpochByUser: { [p1]: null, [p2]: null },
+          detectionMethod: 'start-detected',
+        };
+
+        duels.push(duel);
+        activeDuels.push(duel);
+        userActiveDuel[p1] = duel;
+        userActiveDuel[p2] = duel;
+
+        if (label.isCheckIn && post.author !== 'ZenMode') {
+          recordCheckIn(duel, post);
+        }
+        continue;
+      }
+    }
+
+    // --- End detection ---
+    if (label.isEnd) {
+      const duel = findDuelForPost(post, activeDuels);
+      if (duel) {
+        const endType = classifyEnd(post);
+
+        // Grace-period restart check
+        if (endType === 'concession' && isConfession(post)) {
+          const daysSinceStart = (post.epoch - duel.startEpoch) / 86400;
+          if (daysSinceStart <= 3 && duel.restarts < 2) {
+            duel.restarts++;
+            duel.startEpoch = post.epoch;
+            duel.startDate = post.timestamp;
+            continue;
+          } else if (duel.restarts >= 2 && daysSinceStart <= 3) {
+            // 3rd grace confession → the confessor loses
+            const winner = duel.participants.find(p => p !== post.author);
+            duel.status = 'ended';
+            duel.outcome = 'win';
+            duel.winner = winner;
+            duel.endDate = post.timestamp;
+            duel.endEpoch = post.epoch;
+            for (const p of duel.participants) delete userActiveDuel[p];
+            const aidx = activeDuels.indexOf(duel);
+            if (aidx !== -1) activeDuels.splice(aidx, 1);
+            continue;
+          }
+        }
+
+        switch (endType) {
+          case 'draw':
+            duel.status = 'ended';
+            duel.outcome = 'draw';
+            duel.winner = null;
+            duel.endDate = post.timestamp;
+            duel.endEpoch = post.epoch;
+            for (const p of duel.participants) delete userActiveDuel[p];
+            { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
+            break;
+          case 'concession':
+            const w = duel.participants.find(p => p !== post.author);
+            duel.status = 'ended';
+            duel.outcome = 'win';
+            duel.winner = w || duel.participants[0];
+            duel.endDate = post.timestamp;
+            duel.endEpoch = post.epoch;
+            for (const p of duel.participants) delete userActiveDuel[p];
+            { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
+            break;
+          case 'default-win':
+            const dw = duel.participants.find(p => p !== post.author);
+            duel.status = 'ended';
+            duel.outcome = 'win';
+            duel.winner = dw || duel.participants[0];
+            duel.endDate = post.timestamp;
+            duel.endEpoch = post.epoch;
+            for (const p of duel.participants) delete userActiveDuel[p];
+            { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
+            break;
+          default:
+            if (duel.participants.includes(post.author)) {
+              const uw = duel.participants.find(p => p !== post.author);
+              duel.status = 'ended';
+              duel.outcome = 'win';
+              duel.winner = uw;
+              duel.endDate = post.timestamp;
+              duel.endEpoch = post.epoch;
+              for (const p of duel.participants) delete userActiveDuel[p];
+              { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
+            }
+            break;
+        }
+        continue;
+      }
+    }
+
+    // --- Grace-period confession (independent of end detection) ---
+    // A confession that was NOT caught by end detection (excluded by "grace period"/"continue" guards)
+    // can still trigger a grace-period restart if within 3 days of start.
+    if (!label.isEnd && !label.isStart && isConfession(post)) {
+      const duel = findDuelForPost(post, activeDuels);
+      if (duel && duel.participants.includes(post.author)) {
+        const daysSinceStart = (post.epoch - duel.startEpoch) / 86400;
+        if (daysSinceStart <= 3 && duel.restarts < 2) {
+          duel.restarts++;
+          duel.startEpoch = post.epoch;
+          duel.startDate = post.timestamp;
+          continue;
+        } else if (duel.restarts >= 2 && daysSinceStart <= 3) {
+          // 3rd grace confession → confessor loses
+          const winner = duel.participants.find(p => p !== post.author);
+          duel.status = 'ended';
+          duel.outcome = 'win';
+          duel.winner = winner;
+          duel.endDate = post.timestamp;
+          duel.endEpoch = post.epoch;
+          for (const p of duel.participants) delete userActiveDuel[p];
+          { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
+          continue;
+        }
+      }
+    }
+
+    // --- Check-ins ---
+    if (label.isCheckIn) {
+      const duel = findDuelForPost(post, activeDuels);
+      if (duel && duel.participants.includes(post.author)) {
+        recordCheckIn(duel, post);
+      }
+    }
+  }
+
+  // Phase 3: Evaluate ongoing duels at last post time
+  const lastEpoch = sorted.length > 0 ? sorted[sorted.length - 1].epoch : Date.now() / 1000;
+
+  for (const duel of activeDuels) {
+    if (duel.status === 'ended') continue;
+    const [p1, p2] = duel.participants;
+    const lastCI1 = duel.lastCheckInEpochByUser[p1];
+    const lastCI2 = duel.lastCheckInEpochByUser[p2];
+
+    const days1 = lastCI1 != null ? (lastEpoch - lastCI1) / 86400 : (lastEpoch - duel.startEpoch) / 86400;
+    const days2 = lastCI2 != null ? (lastEpoch - lastCI2) / 86400 : (lastEpoch - duel.startEpoch) / 86400;
+
+    if (days1 > 14 && days2 > 14) {
+      duel.status = 'ended';
+      duel.outcome = 'both-loss';
+      duel.winner = null;
+      duel.endDate = sorted[sorted.length - 1].timestamp;
+      duel.endEpoch = lastEpoch;
+    } else if (days1 > 7 && days2 <= 7) {
+      duel.status = 'ended';
+      duel.outcome = 'win';
+      duel.winner = p2;
+      duel.endDate = sorted[sorted.length - 1].timestamp;
+      duel.endEpoch = lastEpoch;
+      duel.detectionMethod = 'one-sided-silence';
+    } else if (days2 > 7 && days1 <= 7) {
+      duel.status = 'ended';
+      duel.outcome = 'win';
+      duel.winner = p1;
+      duel.endDate = sorted[sorted.length - 1].timestamp;
+      duel.endEpoch = lastEpoch;
+      duel.detectionMethod = 'one-sided-silence';
+    } else {
+      const maxSilence = Math.max(days1, days2);
+      duel.status = maxSilence > 7 ? 'stale' : 'active';
+    }
+  }
+
+  // Phase 4: Finalize durations
+  for (const duel of duels) {
+    const endEpoch = duel.endEpoch || lastEpoch;
+    duel.duration = Math.floor((endEpoch - duel.startEpoch) / 86400);
+  }
+
+  // Sort chronologically and assign final IDs
+  duels.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+  duels.forEach((d, i) => { d.id = i + 1; });
+
+  return duels;
+}
+
+function recordCheckIn(duel, post) {
+  const author = post.author;
+  duel.checkInCount++;
+  duel.checkInsByUser[author] = (duel.checkInsByUser[author] || 0) + 1;
+  if (duel.checkInDates[author]) duel.checkInDates[author].push(post.epoch);
+  duel.lastCheckIn = post.timestamp;
+  duel.lastCheckInEpoch = post.epoch;
+  duel.lastCheckInBy = author;
+  duel.lastCheckInByUser[author] = post.timestamp;
+  duel.lastCheckInEpochByUser[author] = post.epoch;
+}
+
+// ===== Sparkline =====
+
+function computeSparklineFromPosts(duel, posts, refEpoch) {
+  const DAY = 86400;
+  const duelStart = duel.startEpoch || new Date(duel.startDate).getTime() / 1000;
+  const duelEnd = duel.endEpoch || (duel.endDate ? new Date(duel.endDate).getTime() / 1000 : refEpoch);
+
+  const checkInEpochs = [];
+  for (const post of posts) {
+    if (post.epoch < duelStart) continue;
+    if (post.epoch > duelEnd + DAY) continue;
+    if (!duel.participants.includes(post.author)) continue;
+    if (!isCheckIn(post)) continue;
+    checkInEpochs.push(post.epoch);
+  }
+
+  if (checkInEpochs.length === 0) return { weeks: [], recentDays: [] };
+
+  const recentDays = [];
+  for (let d = 6; d >= 0; d--) {
+    const dayStart = refEpoch - d * DAY;
+    const has = checkInEpochs.some(e => e >= dayStart && e < dayStart + DAY);
+    recentDays.push(has ? 1 : 0);
+  }
+
+  const weeks = [];
+  const maxWeeks = Math.min(Math.floor((duelEnd - duelStart) / (7 * DAY)), 20);
+  for (let w = maxWeeks; w >= 1; w--) {
+    const weekEnd = refEpoch - 7 * DAY - (w - 1) * 7 * DAY;
+    const weekStart = weekEnd - 7 * DAY;
+    const has = checkInEpochs.some(e => e >= weekStart && e < weekEnd);
+    weeks.push(has ? 1 : 0);
+  }
+
+  return { weeks, recentDays };
+}
+
+// ===== User Stats =====
+
+function computeDuelStats(duels, users) {
+  const DAY_MS = 86400000;
+  const lastEpoch = Date.now() / 1000;
+
+  const stats = {};
+  for (const user of users) {
+    stats[user.username] = { wins: 0, losses: 0, draws: 0, points: 0, currentStreak: 0, longestDuelDuration: 0, activeDuelId: null };
+  }
+
+  for (const duel of duels) {
+    const [p1, p2] = duel.participants;
+    if (!stats[p1]) stats[p1] = { wins: 0, losses: 0, draws: 0, points: 0, currentStreak: 0, longestDuelDuration: 0, activeDuelId: null };
+    if (!stats[p2]) stats[p2] = { wins: 0, losses: 0, draws: 0, points: 0, currentStreak: 0, longestDuelDuration: 0, activeDuelId: null };
+
+    if (duel.duration > stats[p1].longestDuelDuration) stats[p1].longestDuelDuration = duel.duration;
+    if (duel.duration > stats[p2].longestDuelDuration) stats[p2].longestDuelDuration = duel.duration;
+
+    const weeks = Math.floor(duel.duration / 7);
+
+    if (duel.status === 'active' || duel.status === 'stale') {
+      stats[p1].activeDuelId = duel.id;
+      stats[p2].activeDuelId = duel.id;
+      const daysSince = Math.floor((lastEpoch * 1000 - new Date(duel.startDate).getTime()) / DAY_MS);
+      if (daysSince > stats[p1].currentStreak) stats[p1].currentStreak = daysSince;
+      if (daysSince > stats[p2].currentStreak) stats[p2].currentStreak = daysSince;
+      stats[p1].points += weeks;
+      stats[p2].points += weeks;
+      continue;
+    }
+
+    // Ended duels
+    if (duel.outcome === 'draw') {
+      stats[p1].draws++; stats[p2].draws++;
+      stats[p1].points += 1; stats[p2].points += 1;
+    } else if (duel.outcome === 'no-contest') {
+      // 0 points
+    } else if (duel.outcome === 'both-loss') {
+      stats[p1].losses++; stats[p2].losses++;
+      stats[p1].points -= 1; stats[p2].points -= 1;
+    } else if ((duel.outcome === 'win' || duel.outcome === 'loss') && duel.winner) {
+      const loser = duel.participants.find(p => p !== duel.winner);
+      if (stats[duel.winner]) { stats[duel.winner].wins++; stats[duel.winner].points += 3; }
+      if (loser && stats[loser]) { stats[loser].losses++; stats[loser].points -= 1; }
+    }
+
+    // Weekly accrual for ended duels
+    stats[p1].points += weeks;
+    stats[p2].points += weeks;
+  }
+
+  return stats;
+}
+
+// ===== Public API =====
+
+function processDuels(posts, users) {
+  const duels = computeDuels(posts);
+  const lastEpoch = posts.length > 0 ? Math.max(...posts.map(p => p.epoch)) : Date.now() / 1000;
+
+  const duelStats = computeDuelStats(duels, users);
+  const userStatsMap = new Map(Object.entries(duelStats));
+
+  for (const user of users) {
+    const s = userStatsMap.get(user.username) || { wins: 0, losses: 0, draws: 0, points: 0, currentStreak: 0, longestDuelDuration: 0, activeDuelId: null };
+    user.wins = s.wins;
+    user.losses = s.losses;
+    user.draws = s.draws;
+    user.points = s.points;
+    user.currentStreak = s.currentStreak;
+    user.longestDuelDuration = s.longestDuelDuration;
+    user.activeDuelId = s.activeDuelId;
+  }
+
+  // Compute sparklines, then strip internal fields
+  for (const duel of duels) {
+    duel.sparkline = computeSparklineFromPosts(duel, posts, lastEpoch);
+    // Strip internal fields from output
+    delete duel.startEpoch;
+    delete duel.endEpoch;
+    delete duel.checkInDates;
+    delete duel.lastCheckInEpoch;
+    delete duel.lastCheckInEpochByUser;
+  }
+
+  const activeDuels = duels.filter(d => d.status === 'active' || d.status === 'stale');
+  return { duels, activeDuels };
+}
+
+module.exports = {
+  computeDuels,
+  processDuels,
+  isCheckIn,
+  isStart,
+  isEnd,
+  isDraw,
+  isConfession,
+  extractParticipants,
+  classifyEnd,
+  computeDuelStats,
+  computeSparklineFromPosts,
+};

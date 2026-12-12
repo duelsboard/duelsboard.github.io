@@ -1,7 +1,7 @@
 {
   "meta": {
-    "lastUpdated": "2026-12-12T01:03:36.689Z",
-    "schemaVersion": 1,
+    "lastUpdated": "2026-12-12T01:10:37.048Z",
+    "schemaVersion": 2,
     "totalPosts": 2068,
     "totalUsers": 49
   },
@@ -11,345 +11,1822 @@
       "checkIns": 458,
       "totalPosts": 484,
       "firstSeen": "2024-07-18T16:08:09-0400",
-      "lastSeen": "2026-11-24T17:28:00-0500"
+      "lastSeen": "2026-11-24T17:28:00-0500",
+      "wins": 2,
+      "losses": 1,
+      "draws": 0,
+      "points": 231,
+      "currentStreak": 0,
+      "longestDuelDuration": 729,
+      "activeDuelId": null
     },
     {
       "username": "Chrispl",
       "checkIns": 257,
       "totalPosts": 292,
       "firstSeen": "2024-11-05T18:19:18-0500",
-      "lastSeen": "2026-12-06T22:49:44-0500"
+      "lastSeen": "2026-12-06T22:49:44-0500",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 104,
+      "currentStreak": 0,
+      "longestDuelDuration": 729,
+      "activeDuelId": null
     },
     {
       "username": "Toni7",
       "checkIns": 159,
       "totalPosts": 262,
       "firstSeen": "2024-05-04T11:54:10-0400",
-      "lastSeen": "2026-11-24T01:32:25-0500"
+      "lastSeen": "2026-11-24T01:32:25-0500",
+      "wins": 4,
+      "losses": 3,
+      "draws": 0,
+      "points": 91,
+      "currentStreak": 0,
+      "longestDuelDuration": 486,
+      "activeDuelId": null
     },
     {
       "username": "Simorgh",
       "checkIns": 118,
       "totalPosts": 161,
       "firstSeen": "2024-04-28T18:19:31-0400",
-      "lastSeen": "2026-08-13T10:59:59-0400"
+      "lastSeen": "2026-08-13T10:59:59-0400",
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "points": -1,
+      "currentStreak": 0,
+      "longestDuelDuration": 6,
+      "activeDuelId": null
     },
     {
       "username": "Reghu",
       "checkIns": 89,
       "totalPosts": 103,
       "firstSeen": "2025-04-05T05:24:44-0400",
-      "lastSeen": "2026-02-28T21:46:58-0500"
+      "lastSeen": "2026-02-28T21:46:58-0500",
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "points": 5,
+      "currentStreak": 0,
+      "longestDuelDuration": 44,
+      "activeDuelId": null
     },
     {
       "username": "KingPiece",
       "checkIns": 45,
       "totalPosts": 50,
       "firstSeen": "2024-05-06T01:41:40-0400",
-      "lastSeen": "2026-03-26T23:37:05-0400"
+      "lastSeen": "2026-03-26T23:37:05-0400",
+      "wins": 3,
+      "losses": 0,
+      "draws": 0,
+      "points": 14,
+      "currentStreak": 0,
+      "longestDuelDuration": 31,
+      "activeDuelId": null
     },
     {
       "username": "timonk",
       "checkIns": 44,
       "totalPosts": 86,
       "firstSeen": "2024-04-29T02:09:31-0400",
-      "lastSeen": "2026-12-08T19:55:01-0500"
+      "lastSeen": "2026-12-08T19:55:01-0500",
+      "wins": 1,
+      "losses": 2,
+      "draws": 0,
+      "points": 129,
+      "currentStreak": 0,
+      "longestDuelDuration": 876,
+      "activeDuelId": null
     },
     {
       "username": "luxtorpeda",
       "checkIns": 36,
       "totalPosts": 45,
       "firstSeen": "2025-02-10T17:32:41-0500",
-      "lastSeen": "2026-12-11T08:00:59-0500"
+      "lastSeen": "2026-12-11T08:00:59-0500",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 1,
+      "currentStreak": 0,
+      "longestDuelDuration": 12,
+      "activeDuelId": null
     },
     {
       "username": "bluedragon9",
       "checkIns": 29,
       "totalPosts": 97,
       "firstSeen": "2024-05-26T02:43:59-0400",
-      "lastSeen": "2026-12-11T06:57:50-0500"
+      "lastSeen": "2026-12-11T06:57:50-0500",
+      "wins": 4,
+      "losses": 6,
+      "draws": 0,
+      "points": 21,
+      "currentStreak": 0,
+      "longestDuelDuration": 69,
+      "activeDuelId": null
     },
     {
       "username": "ZenMode",
       "checkIns": 23,
       "totalPosts": 81,
       "firstSeen": "2024-04-28T13:52:55-0400",
-      "lastSeen": "2026-12-02T13:24:24-0500"
+      "lastSeen": "2026-12-02T13:24:24-0500",
+      "wins": 5,
+      "losses": 1,
+      "draws": 0,
+      "points": 159,
+      "currentStreak": 0,
+      "longestDuelDuration": 928,
+      "activeDuelId": null
     },
     {
       "username": "devsMind",
       "checkIns": 21,
       "totalPosts": 36,
       "firstSeen": "2025-12-25T16:27:14-0500",
-      "lastSeen": "2026-02-01T08:25:25-0500"
+      "lastSeen": "2026-02-01T08:25:25-0500",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "gummy3434",
       "checkIns": 20,
       "totalPosts": 30,
       "firstSeen": "2025-12-01T07:46:04-0500",
-      "lastSeen": "2026-01-13T06:30:19-0500"
+      "lastSeen": "2026-01-13T06:30:19-0500",
+      "wins": 0,
+      "losses": 2,
+      "draws": 0,
+      "points": 48,
+      "currentStreak": 0,
+      "longestDuelDuration": 331,
+      "activeDuelId": null
     },
     {
       "username": "ImFighter",
       "checkIns": 19,
       "totalPosts": 26,
       "firstSeen": "2025-12-19T21:19:24-0500",
-      "lastSeen": "2026-04-03T21:23:25-0400"
+      "lastSeen": "2026-04-03T21:23:25-0400",
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "points": 6,
+      "currentStreak": 0,
+      "longestDuelDuration": 22,
+      "activeDuelId": null
     },
     {
       "username": "Eric++;",
       "checkIns": 17,
       "totalPosts": 26,
       "firstSeen": "2025-02-09T06:56:18-0500",
-      "lastSeen": "2025-03-02T15:42:02-0500"
+      "lastSeen": "2025-03-02T15:42:02-0500",
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 9,
+      "activeDuelId": null
     },
     {
       "username": "BeBetter42",
       "checkIns": 17,
       "totalPosts": 26,
       "firstSeen": "2025-06-07T18:05:18-0400",
-      "lastSeen": "2025-07-08T12:20:55-0400"
+      "lastSeen": "2025-07-08T12:20:55-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "Deleted member 548426",
       "checkIns": 15,
       "totalPosts": 23,
       "firstSeen": "2024-04-30T00:27:51-0400",
-      "lastSeen": "2024-06-02T08:38:01-0400"
+      "lastSeen": "2024-06-02T08:38:01-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "RobertNesta",
       "checkIns": 13,
       "totalPosts": 20,
       "firstSeen": "2025-12-28T03:52:03-0500",
-      "lastSeen": "2026-01-21T02:38:32-0500"
+      "lastSeen": "2026-01-21T02:38:32-0500",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "samsamsam92100",
       "checkIns": 8,
       "totalPosts": 12,
       "firstSeen": "2025-11-28T10:33:07-0500",
-      "lastSeen": "2025-12-07T04:23:57-0500"
+      "lastSeen": "2025-12-07T04:23:57-0500",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "cucumber22",
       "checkIns": 8,
       "totalPosts": 10,
       "firstSeen": "2025-02-11T05:26:20-0500",
-      "lastSeen": "2025-03-02T12:17:16-0500"
+      "lastSeen": "2025-03-02T12:17:16-0500",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "Ūruz",
       "checkIns": 8,
       "totalPosts": 8,
       "firstSeen": "2024-04-29T01:11:26-0400",
-      "lastSeen": "2024-05-07T01:04:01-0400"
+      "lastSeen": "2024-05-07T01:04:01-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "cynthia1947",
       "checkIns": 7,
       "totalPosts": 9,
       "firstSeen": "2025-11-29T13:43:03-0500",
-      "lastSeen": "2025-12-07T02:36:05-0500"
+      "lastSeen": "2025-12-07T02:36:05-0500",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "LiquidLight",
       "checkIns": 5,
       "totalPosts": 13,
       "firstSeen": "2025-03-08T12:37:19-0500",
-      "lastSeen": "2025-04-12T10:31:57-0400"
+      "lastSeen": "2025-04-12T10:31:57-0400",
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "points": -1,
+      "currentStreak": 0,
+      "longestDuelDuration": 6,
+      "activeDuelId": null
     },
     {
       "username": "Joe112233",
       "checkIns": 5,
       "totalPosts": 13,
       "firstSeen": "2025-10-01T06:13:03-0400",
-      "lastSeen": "2025-12-28T15:23:03-0500"
+      "lastSeen": "2025-12-28T15:23:03-0500",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "Polemistes",
       "checkIns": 5,
       "totalPosts": 11,
       "firstSeen": "2024-05-06T09:04:57-0400",
-      "lastSeen": "2026-06-20T22:48:17-0400"
+      "lastSeen": "2026-06-20T22:48:17-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "Mad Scientist",
       "checkIns": 5,
       "totalPosts": 7,
       "firstSeen": "2024-11-10T23:39:07-0500",
-      "lastSeen": "2024-11-18T10:43:47-0500"
+      "lastSeen": "2024-11-18T10:43:47-0500",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "Deleted member 520853",
       "checkIns": 3,
       "totalPosts": 7,
       "firstSeen": "2024-05-01T01:32:19-0400",
-      "lastSeen": "2024-05-17T03:58:15-0400"
+      "lastSeen": "2024-05-17T03:58:15-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "Deleted Account",
       "checkIns": 2,
       "totalPosts": 10,
       "firstSeen": "2024-05-04T01:58:10-0400",
-      "lastSeen": "2024-05-17T07:34:34-0400"
+      "lastSeen": "2024-05-17T07:34:34-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "Still Balling",
       "checkIns": 1,
       "totalPosts": 41,
       "firstSeen": "2024-04-29T06:40:55-0400",
-      "lastSeen": "2024-09-30T11:08:17-0400"
+      "lastSeen": "2024-09-30T11:08:17-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 132,
+      "currentStreak": 0,
+      "longestDuelDuration": 928,
+      "activeDuelId": null
     },
     {
       "username": "WonderingKid21",
       "checkIns": 1,
       "totalPosts": 15,
       "firstSeen": "2024-06-10T08:10:55-0400",
-      "lastSeen": "2024-07-23T14:21:34-0400"
+      "lastSeen": "2024-07-23T14:21:34-0400",
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "points": 124,
+      "currentStreak": 0,
+      "longestDuelDuration": 876,
+      "activeDuelId": null
     },
     {
       "username": "Talz",
       "checkIns": 1,
       "totalPosts": 8,
       "firstSeen": "2024-04-28T19:10:47-0400",
-      "lastSeen": "2026-06-06T20:35:58-0400"
+      "lastSeen": "2026-06-06T20:35:58-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "Solid Snake 582",
       "checkIns": 1,
       "totalPosts": 7,
       "firstSeen": "2024-06-04T03:16:12-0400",
-      "lastSeen": "2024-07-22T00:53:10-0400"
+      "lastSeen": "2024-07-22T00:53:10-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 1,
+      "points": 1,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "voltex",
       "checkIns": 1,
       "totalPosts": 4,
       "firstSeen": "2024-04-30T19:13:34-0400",
-      "lastSeen": "2024-05-15T21:09:42-0400"
+      "lastSeen": "2024-05-15T21:09:42-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "Aryangor",
       "checkIns": 1,
       "totalPosts": 4,
       "firstSeen": "2024-06-10T04:59:26-0400",
-      "lastSeen": "2024-06-16T00:25:53-0400"
+      "lastSeen": "2024-06-16T00:25:53-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "Deleted member 560351",
       "checkIns": 1,
       "totalPosts": 4,
       "firstSeen": "2024-11-30T08:15:39-0500",
-      "lastSeen": "2024-12-03T00:27:35-0500"
+      "lastSeen": "2024-12-03T00:27:35-0500",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "Baki Hanma",
       "checkIns": 1,
       "totalPosts": 2,
       "firstSeen": "2024-09-12T10:47:34-0400",
-      "lastSeen": "2024-09-13T13:25:44-0400"
+      "lastSeen": "2024-09-13T13:25:44-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "Ohio 2e",
       "checkIns": 1,
       "totalPosts": 1,
       "firstSeen": "2025-10-12T17:28:26-0400",
-      "lastSeen": "2025-10-12T17:28:26-0400"
+      "lastSeen": "2025-10-12T17:28:26-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "KOmega",
       "checkIns": 0,
       "totalPosts": 9,
       "firstSeen": "2024-05-02T02:00:35-0400",
-      "lastSeen": "2024-06-13T03:46:02-0400"
+      "lastSeen": "2024-06-13T03:46:02-0400",
+      "wins": 0,
+      "losses": 2,
+      "draws": 1,
+      "points": 2,
+      "currentStreak": 0,
+      "longestDuelDuration": 18,
+      "activeDuelId": null
     },
     {
       "username": "Nemezis",
       "checkIns": 0,
       "totalPosts": 5,
       "firstSeen": "2024-06-12T07:32:50-0400",
-      "lastSeen": "2024-06-26T14:00:28-0400"
+      "lastSeen": "2024-06-26T14:00:28-0400",
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 9,
+      "activeDuelId": null
     },
     {
       "username": "Indiginy",
       "checkIns": 0,
       "totalPosts": 4,
       "firstSeen": "2024-10-23T11:31:13-0400",
-      "lastSeen": "2024-10-26T23:44:37-0400"
+      "lastSeen": "2024-10-26T23:44:37-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "OnionChopper123",
       "checkIns": 0,
       "totalPosts": 3,
       "firstSeen": "2024-07-09T04:33:44-0400",
-      "lastSeen": "2024-07-13T05:28:00-0400"
+      "lastSeen": "2024-07-13T05:28:00-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "sisifus",
       "checkIns": 0,
       "totalPosts": 3,
       "firstSeen": "2026-09-19T13:39:21-0400",
-      "lastSeen": "2026-09-24T06:40:39-0400"
+      "lastSeen": "2026-09-24T06:40:39-0400",
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "points": 4,
+      "currentStreak": 0,
+      "longestDuelDuration": 7,
+      "activeDuelId": null
     },
     {
       "username": "Deleted member 576876",
       "checkIns": 0,
       "totalPosts": 2,
       "firstSeen": "2025-03-09T16:29:14-0400",
-      "lastSeen": "2025-03-09T20:26:03-0400"
+      "lastSeen": "2025-03-09T20:26:03-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "control-man",
       "checkIns": 0,
       "totalPosts": 2,
       "firstSeen": "2025-12-16T07:18:20-0500",
-      "lastSeen": "2025-12-16T07:18:58-0500"
+      "lastSeen": "2025-12-16T07:18:58-0500",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "sleepy.hope3386",
       "checkIns": 0,
       "totalPosts": 1,
       "firstSeen": "2024-05-16T18:17:49-0400",
-      "lastSeen": "2024-05-16T18:17:49-0400"
+      "lastSeen": "2024-05-16T18:17:49-0400",
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "points": 5,
+      "currentStreak": 0,
+      "longestDuelDuration": 18,
+      "activeDuelId": null
     },
     {
       "username": "astarstudent",
       "checkIns": 0,
       "totalPosts": 1,
       "firstSeen": "2024-09-18T08:17:08-0400",
-      "lastSeen": "2024-09-18T08:17:08-0400"
+      "lastSeen": "2024-09-18T08:17:08-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "ConquerorOfMyGoals",
       "checkIns": 0,
       "totalPosts": 1,
       "firstSeen": "2025-02-14T17:45:26-0500",
-      "lastSeen": "2025-02-14T17:45:26-0500"
+      "lastSeen": "2025-02-14T17:45:26-0500",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "Solvictus",
       "checkIns": 0,
       "totalPosts": 1,
       "firstSeen": "2025-10-07T18:21:09-0400",
-      "lastSeen": "2025-10-07T18:21:09-0400"
+      "lastSeen": "2025-10-07T18:21:09-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "LOLAY",
       "checkIns": 0,
       "totalPosts": 1,
       "firstSeen": "2025-10-20T18:16:53-0400",
-      "lastSeen": "2025-10-20T18:16:53-0400"
+      "lastSeen": "2025-10-20T18:16:53-0400",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     },
     {
       "username": "AlphaMalePower",
       "checkIns": 0,
       "totalPosts": 1,
       "firstSeen": "2025-11-25T19:18:50-0500",
-      "lastSeen": "2025-11-25T19:18:50-0500"
+      "lastSeen": "2025-11-25T19:18:50-0500",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "currentStreak": 0,
+      "longestDuelDuration": 0,
+      "activeDuelId": null
     }
   ],
-  "duels": [],
+  "duels": [
+    {
+      "id": 1,
+      "participants": [
+        "KOmega",
+        "timonk"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "timonk",
+      "startDate": "2024-05-03T07:53:35-0400",
+      "endDate": "2024-05-16T17:32:12-0400",
+      "duration": 13,
+      "checkInCount": 1,
+      "checkInsByUser": {
+        "KOmega": 0,
+        "timonk": 1
+      },
+      "restarts": 0,
+      "lastCheckIn": "2024-05-11T06:05:43-0400",
+      "lastCheckInBy": "timonk",
+      "lastCheckInByUser": {
+        "KOmega": null,
+        "timonk": "2024-05-11T06:05:43-0400"
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "participants": [
+        "KingPiece",
+        "Asklepios"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "KingPiece",
+      "startDate": "2024-05-06T12:15:22-0400",
+      "endDate": "2024-06-07T01:57:00-0400",
+      "duration": 31,
+      "checkInCount": 4,
+      "checkInsByUser": {
+        "KingPiece": 4,
+        "Asklepios": 0
+      },
+      "restarts": 0,
+      "lastCheckIn": "2024-06-04T01:53:47-0400",
+      "lastCheckInBy": "KingPiece",
+      "lastCheckInByUser": {
+        "KingPiece": "2024-06-04T01:53:47-0400",
+        "Asklepios": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "participants": [
+        "Toni7",
+        "ZenMode"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "ZenMode",
+      "startDate": "2024-05-10T00:51:05-0400",
+      "endDate": "2024-05-10T08:39:04-0400",
+      "duration": 0,
+      "checkInCount": 2,
+      "checkInsByUser": {
+        "Toni7": 2,
+        "ZenMode": 0
+      },
+      "restarts": 2,
+      "lastCheckIn": "2024-05-07T14:00:38-0400",
+      "lastCheckInBy": "Toni7",
+      "lastCheckInByUser": {
+        "Toni7": "2024-05-07T14:00:38-0400",
+        "ZenMode": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [],
+        "recentDays": []
+      }
+    },
+    {
+      "id": 4,
+      "participants": [
+        "KOmega",
+        "sleepy.hope3386"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "sleepy.hope3386",
+      "startDate": "2024-05-25T06:11:09-0400",
+      "endDate": "2024-06-12T18:14:38-0400",
+      "duration": 18,
+      "checkInCount": 0,
+      "checkInsByUser": {
+        "KOmega": 0,
+        "sleepy.hope3386": 0
+      },
+      "restarts": 0,
+      "lastCheckIn": null,
+      "lastCheckInBy": null,
+      "lastCheckInByUser": {
+        "KOmega": null,
+        "sleepy.hope3386": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [],
+        "recentDays": []
+      }
+    },
+    {
+      "id": 5,
+      "participants": [
+        "ZenMode",
+        "Still Balling"
+      ],
+      "status": "ended",
+      "outcome": "no-contest",
+      "winner": null,
+      "startDate": "2024-05-26T18:20:55-0400",
+      "endDate": "2024-06-04T18:49:25-0400",
+      "duration": 928,
+      "checkInCount": 1,
+      "checkInsByUser": {
+        "ZenMode": 1,
+        "Still Balling": 0
+      },
+      "restarts": 1,
+      "lastCheckIn": "2024-05-26T08:25:47-0400",
+      "lastCheckInBy": "ZenMode",
+      "lastCheckInByUser": {
+        "ZenMode": "2024-05-26T08:25:47-0400",
+        "Still Balling": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [],
+        "recentDays": []
+      }
+    },
+    {
+      "id": 6,
+      "participants": [
+        "Toni7",
+        "ZenMode"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "ZenMode",
+      "startDate": "2024-06-04T18:49:25-0400",
+      "endDate": "2024-06-12T05:29:01-0400",
+      "duration": 7,
+      "checkInCount": 0,
+      "checkInsByUser": {
+        "Toni7": 0,
+        "ZenMode": 0
+      },
+      "restarts": 0,
+      "lastCheckIn": null,
+      "lastCheckInBy": null,
+      "lastCheckInByUser": {
+        "Toni7": null,
+        "ZenMode": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [],
+        "recentDays": []
+      }
+    },
+    {
+      "id": 7,
+      "participants": [
+        "ZenMode",
+        "Nemezis"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "ZenMode",
+      "startDate": "2024-06-12T09:30:10-0400",
+      "endDate": "2024-06-21T16:10:49-0400",
+      "duration": 9,
+      "checkInCount": 0,
+      "checkInsByUser": {
+        "ZenMode": 0,
+        "Nemezis": 0
+      },
+      "restarts": 0,
+      "lastCheckIn": null,
+      "lastCheckInBy": null,
+      "lastCheckInByUser": {
+        "ZenMode": null,
+        "Nemezis": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [],
+        "recentDays": []
+      }
+    },
+    {
+      "id": 8,
+      "participants": [
+        "KOmega",
+        "Solid Snake 582"
+      ],
+      "status": "ended",
+      "outcome": "draw",
+      "winner": null,
+      "startDate": "2024-06-13T03:46:02-0400",
+      "endDate": "2024-06-13T12:34:22-0400",
+      "duration": 0,
+      "checkInCount": 0,
+      "checkInsByUser": {
+        "KOmega": 0,
+        "Solid Snake 582": 0
+      },
+      "restarts": 0,
+      "lastCheckIn": null,
+      "lastCheckInBy": null,
+      "lastCheckInByUser": {
+        "KOmega": null,
+        "Solid Snake 582": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [],
+        "recentDays": []
+      }
+    },
+    {
+      "id": 9,
+      "participants": [
+        "Toni7",
+        "timonk"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Toni7",
+      "startDate": "2024-06-13T15:32:41-0400",
+      "endDate": "2024-06-27T10:37:30-0400",
+      "duration": 13,
+      "checkInCount": 2,
+      "checkInsByUser": {
+        "Toni7": 1,
+        "timonk": 1
+      },
+      "restarts": 0,
+      "lastCheckIn": "2024-06-22T05:54:24-0400",
+      "lastCheckInBy": "Toni7",
+      "lastCheckInByUser": {
+        "Toni7": "2024-06-22T05:54:24-0400",
+        "timonk": "2024-06-14T05:43:54-0400"
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "participants": [
+        "bluedragon9",
+        "KingPiece"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "KingPiece",
+      "startDate": "2024-06-16T02:06:12-0400",
+      "endDate": "2024-06-26T12:37:04-0400",
+      "duration": 10,
+      "checkInCount": 2,
+      "checkInsByUser": {
+        "bluedragon9": 1,
+        "KingPiece": 1
+      },
+      "restarts": 0,
+      "lastCheckIn": "2024-06-22T06:08:03-0400",
+      "lastCheckInBy": "KingPiece",
+      "lastCheckInByUser": {
+        "bluedragon9": "2024-06-22T00:02:21-0400",
+        "KingPiece": "2024-06-22T06:08:03-0400"
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "participants": [
+        "WonderingKid21",
+        "timonk"
+      ],
+      "status": "ended",
+      "outcome": "no-contest",
+      "winner": null,
+      "startDate": "2024-07-18T03:49:04-0400",
+      "endDate": "2024-07-20T10:25:56-0400",
+      "duration": 876,
+      "checkInCount": 0,
+      "checkInsByUser": {
+        "WonderingKid21": 0,
+        "timonk": 0
+      },
+      "restarts": 1,
+      "lastCheckIn": null,
+      "lastCheckInBy": null,
+      "lastCheckInByUser": {
+        "WonderingKid21": null,
+        "timonk": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [],
+        "recentDays": []
+      }
+    },
+    {
+      "id": 12,
+      "participants": [
+        "blue-sky-900",
+        "ZenMode"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "blue-sky-900",
+      "startDate": "2024-07-19T13:09:55-0400",
+      "endDate": "2024-08-25T05:43:13-0400",
+      "duration": 36,
+      "checkInCount": 25,
+      "checkInsByUser": {
+        "blue-sky-900": 25,
+        "ZenMode": 0
+      },
+      "restarts": 0,
+      "lastCheckIn": "2024-08-24T18:35:37-0400",
+      "lastCheckInBy": "blue-sky-900",
+      "lastCheckInByUser": {
+        "blue-sky-900": "2024-08-24T18:35:37-0400",
+        "ZenMode": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "participants": [
+        "WonderingKid21",
+        "Toni7"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Toni7",
+      "startDate": "2024-07-20T10:25:56-0400",
+      "endDate": "2024-07-23T14:21:34-0400",
+      "duration": 3,
+      "checkInCount": 0,
+      "checkInsByUser": {
+        "WonderingKid21": 0,
+        "Toni7": 0
+      },
+      "restarts": 0,
+      "lastCheckIn": null,
+      "lastCheckInBy": null,
+      "lastCheckInByUser": {
+        "WonderingKid21": null,
+        "Toni7": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [],
+        "recentDays": []
+      }
+    },
+    {
+      "id": 14,
+      "participants": [
+        "bluedragon9",
+        "timonk"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "bluedragon9",
+      "startDate": "2024-08-22T00:33:56-0400",
+      "endDate": "2024-08-30T04:06:03-0400",
+      "duration": 8,
+      "checkInCount": 4,
+      "checkInsByUser": {
+        "bluedragon9": 1,
+        "timonk": 3
+      },
+      "restarts": 0,
+      "lastCheckIn": "2024-08-29T04:46:39-0400",
+      "lastCheckInBy": "timonk",
+      "lastCheckInByUser": {
+        "bluedragon9": "2024-08-24T08:10:00-0400",
+        "timonk": "2024-08-29T04:46:39-0400"
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "participants": [
+        "Toni7",
+        "bluedragon9"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Toni7",
+      "startDate": "2024-09-10T04:55:28-0400",
+      "endDate": "2024-11-18T10:43:47-0500",
+      "duration": 69,
+      "checkInCount": 4,
+      "checkInsByUser": {
+        "Toni7": 0,
+        "bluedragon9": 4
+      },
+      "restarts": 0,
+      "lastCheckIn": "2024-11-15T23:26:39-0500",
+      "lastCheckInBy": "bluedragon9",
+      "lastCheckInByUser": {
+        "Toni7": null,
+        "bluedragon9": "2024-11-15T23:26:39-0500"
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "participants": [
+        "blue-sky-900",
+        "Toni7"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "blue-sky-900",
+      "startDate": "2024-11-18T16:12:46-0500",
+      "endDate": "2024-11-30T11:52:32-0500",
+      "duration": 11,
+      "checkInCount": 20,
+      "checkInsByUser": {
+        "blue-sky-900": 13,
+        "Toni7": 7
+      },
+      "restarts": 0,
+      "lastCheckIn": "2024-11-30T10:17:04-0500",
+      "lastCheckInBy": "blue-sky-900",
+      "lastCheckInByUser": {
+        "blue-sky-900": "2024-11-30T10:17:04-0500",
+        "Toni7": "2024-11-29T11:34:20-0500"
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "participants": [
+        "blue-sky-900",
+        "Chrispl"
+      ],
+      "status": "ended",
+      "outcome": "no-contest",
+      "winner": null,
+      "startDate": "2024-12-11T09:26:41-0500",
+      "endDate": "2025-08-11T17:27:54-0400",
+      "duration": 729,
+      "checkInCount": 373,
+      "checkInsByUser": {
+        "blue-sky-900": 215,
+        "Chrispl": 158
+      },
+      "restarts": 0,
+      "lastCheckIn": "2025-08-08T19:26:08-0400",
+      "lastCheckInBy": "blue-sky-900",
+      "lastCheckInByUser": {
+        "blue-sky-900": "2025-08-08T19:26:08-0400",
+        "Chrispl": "2025-06-05T22:26:44-0400"
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 18,
+      "participants": [
+        "Toni7",
+        "bluedragon9"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Toni7",
+      "startDate": "2024-12-28T21:05:36-0500",
+      "endDate": "2025-01-08T09:33:25-0500",
+      "duration": 10,
+      "checkInCount": 2,
+      "checkInsByUser": {
+        "Toni7": 1,
+        "bluedragon9": 1
+      },
+      "restarts": 0,
+      "lastCheckIn": "2025-01-01T10:01:59-0500",
+      "lastCheckInBy": "Toni7",
+      "lastCheckInByUser": {
+        "Toni7": "2025-01-01T10:01:59-0500",
+        "bluedragon9": "2024-12-29T10:19:27-0500"
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "participants": [
+        "Eric++;",
+        "bluedragon9"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "bluedragon9",
+      "startDate": "2025-02-09T07:56:41-0500",
+      "endDate": "2025-02-19T06:20:15-0500",
+      "duration": 9,
+      "checkInCount": 7,
+      "checkInsByUser": {
+        "Eric++;": 7,
+        "bluedragon9": 0
+      },
+      "restarts": 0,
+      "lastCheckIn": "2025-02-19T01:17:35-0500",
+      "lastCheckInBy": "Eric++;",
+      "lastCheckInByUser": {
+        "Eric++;": "2025-02-19T01:17:35-0500",
+        "bluedragon9": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "participants": [
+        "LiquidLight",
+        "bluedragon9"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "bluedragon9",
+      "startDate": "2025-03-08T12:37:19-0500",
+      "endDate": "2025-03-15T09:58:08-0400",
+      "duration": 6,
+      "checkInCount": 3,
+      "checkInsByUser": {
+        "LiquidLight": 2,
+        "bluedragon9": 1
+      },
+      "restarts": 0,
+      "lastCheckIn": "2025-03-14T09:49:01-0400",
+      "lastCheckInBy": "LiquidLight",
+      "lastCheckInByUser": {
+        "LiquidLight": "2025-03-14T09:49:01-0400",
+        "bluedragon9": "2025-03-13T10:54:31-0400"
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "participants": [
+        "blue-sky-900",
+        "Toni7"
+      ],
+      "status": "ended",
+      "outcome": "no-contest",
+      "winner": null,
+      "startDate": "2025-08-11T17:27:54-0400",
+      "endDate": "2026-01-13T11:35:20-0500",
+      "duration": 486,
+      "checkInCount": 117,
+      "checkInsByUser": {
+        "blue-sky-900": 71,
+        "Toni7": 46
+      },
+      "restarts": 0,
+      "lastCheckIn": "2026-01-11T14:48:05-0500",
+      "lastCheckInBy": "blue-sky-900",
+      "lastCheckInByUser": {
+        "blue-sky-900": "2026-01-11T14:48:05-0500",
+        "Toni7": "2026-01-09T09:21:41-0500"
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "participants": [
+        "ImFighter",
+        "gummy3434"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "ImFighter",
+      "startDate": "2025-12-21T09:53:09-0500",
+      "endDate": "2026-01-13T06:30:19-0500",
+      "duration": 22,
+      "checkInCount": 30,
+      "checkInsByUser": {
+        "ImFighter": 16,
+        "gummy3434": 14
+      },
+      "restarts": 0,
+      "lastCheckIn": "2026-01-12T10:19:26-0500",
+      "lastCheckInBy": "ImFighter",
+      "lastCheckInByUser": {
+        "ImFighter": "2026-01-12T10:19:26-0500",
+        "gummy3434": "2026-01-08T15:03:42-0500"
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0,
+          0,
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 23,
+      "participants": [
+        "blue-sky-900",
+        "gummy3434"
+      ],
+      "status": "ended",
+      "outcome": "both-loss",
+      "winner": null,
+      "startDate": "2026-01-13T11:35:20-0500",
+      "endDate": "2026-12-11T08:00:59-0500",
+      "duration": 331,
+      "checkInCount": 52,
+      "checkInsByUser": {
+        "blue-sky-900": 52,
+        "gummy3434": 0
+      },
+      "restarts": 0,
+      "lastCheckIn": "2026-11-24T17:28:00-0500",
+      "lastCheckInBy": "blue-sky-900",
+      "lastCheckInByUser": {
+        "blue-sky-900": "2026-11-24T17:28:00-0500",
+        "gummy3434": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "participants": [
+        "ZenMode",
+        "Reghu"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "ZenMode",
+      "startDate": "2026-01-15T16:51:08-0500",
+      "endDate": "2026-02-28T21:46:58-0500",
+      "duration": 44,
+      "checkInCount": 37,
+      "checkInsByUser": {
+        "ZenMode": 6,
+        "Reghu": 31
+      },
+      "restarts": 0,
+      "lastCheckIn": "2026-02-28T15:14:56-0500",
+      "lastCheckInBy": "ZenMode",
+      "lastCheckInByUser": {
+        "ZenMode": "2026-02-28T15:14:56-0500",
+        "Reghu": "2026-02-26T20:37:10-0500"
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 25,
+      "participants": [
+        "bluedragon9",
+        "KingPiece"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "KingPiece",
+      "startDate": "2026-03-22T01:49:30-0400",
+      "endDate": "2026-03-28T19:11:10-0400",
+      "duration": 6,
+      "checkInCount": 5,
+      "checkInsByUser": {
+        "bluedragon9": 2,
+        "KingPiece": 3
+      },
+      "restarts": 0,
+      "lastCheckIn": "2026-03-26T23:37:05-0400",
+      "lastCheckInBy": "KingPiece",
+      "lastCheckInByUser": {
+        "bluedragon9": "2026-03-23T12:32:01-0400",
+        "KingPiece": "2026-03-26T23:37:05-0400"
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 26,
+      "participants": [
+        "bluedragon9",
+        "Simorgh"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "bluedragon9",
+      "startDate": "2026-08-06T12:45:22-0400",
+      "endDate": "2026-08-13T10:59:59-0400",
+      "duration": 6,
+      "checkInCount": 0,
+      "checkInsByUser": {
+        "bluedragon9": 0,
+        "Simorgh": 0
+      },
+      "restarts": 0,
+      "lastCheckIn": null,
+      "lastCheckInBy": null,
+      "lastCheckInByUser": {
+        "bluedragon9": null,
+        "Simorgh": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [],
+        "recentDays": []
+      }
+    },
+    {
+      "id": 27,
+      "participants": [
+        "sisifus",
+        "bluedragon9"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "sisifus",
+      "startDate": "2026-09-20T13:19:43-0400",
+      "endDate": "2026-09-28T11:44:20-0400",
+      "duration": 7,
+      "checkInCount": 1,
+      "checkInsByUser": {
+        "sisifus": 0,
+        "bluedragon9": 1
+      },
+      "restarts": 0,
+      "lastCheckIn": "2026-09-23T12:29:54-0400",
+      "lastCheckInBy": "bluedragon9",
+      "lastCheckInByUser": {
+        "sisifus": null,
+        "bluedragon9": "2026-09-23T12:29:54-0400"
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [
+          0
+        ],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 28,
+      "participants": [
+        "luxtorpeda",
+        "bluedragon9"
+      ],
+      "status": "ended",
+      "outcome": "no-contest",
+      "winner": null,
+      "startDate": "2026-11-28T18:34:48-0500",
+      "endDate": "2026-11-29T18:05:41-0500",
+      "duration": 12,
+      "checkInCount": 1,
+      "checkInsByUser": {
+        "luxtorpeda": 1,
+        "bluedragon9": 0
+      },
+      "restarts": 0,
+      "lastCheckIn": "2026-11-29T12:15:01-0500",
+      "lastCheckInBy": "luxtorpeda",
+      "lastCheckInByUser": {
+        "luxtorpeda": "2026-11-29T12:15:01-0500",
+        "bluedragon9": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [],
+        "recentDays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 29,
+      "participants": [
+        "ZenMode",
+        "bluedragon9"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "ZenMode",
+      "startDate": "2026-11-29T18:05:41-0500",
+      "endDate": "2026-12-01T18:32:00-0500",
+      "duration": 2,
+      "checkInCount": 0,
+      "checkInsByUser": {
+        "ZenMode": 0,
+        "bluedragon9": 0
+      },
+      "restarts": 0,
+      "lastCheckIn": null,
+      "lastCheckInBy": null,
+      "lastCheckInByUser": {
+        "ZenMode": null,
+        "bluedragon9": null
+      },
+      "detectionMethod": "start-detected",
+      "sparkline": {
+        "weeks": [],
+        "recentDays": []
+      }
+    }
+  ],
   "activeDuels": []
 }
