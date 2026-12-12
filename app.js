@@ -483,6 +483,7 @@ function createTable(container, columns, data, options) {
   function renderHeader() {
     header.innerHTML = '';
     columns.forEach(col => {
+      if (col.cellless) return; // sort/search-only column: no header cell in any mode
       const cell = h('span', (col.cls ? col.cls + ' ' : '') + 'table-head-cell');
       cell.innerHTML = escapeHtml(col.label);
       if (col.sortable !== false) {
@@ -537,6 +538,7 @@ function createTable(container, columns, data, options) {
 
       if (!expandable) {
         columns.forEach(col => {
+          if (col.cellless) return; // sort/search-only column: no row cell
           const cell = h('span', col.cls || '');
           cell.innerHTML = cellHtml(col, row, ctx);
           rowEl.appendChild(cell);
@@ -556,7 +558,7 @@ function createTable(container, columns, data, options) {
       // the value (.cell-value). No chips.
       const hero = h('div', 'row-hero');
       columns.forEach((col, idx) => {
-        if (!col.hero || col.band) return;
+        if (!col.hero || col.band || col.cellless) return;
         const cell = h('span', col.cls || '');
         cell.style.order = idx; // pin grid position to column-array order (display:contents flattens hero before aux on desktop)
         cell.innerHTML =
@@ -573,7 +575,7 @@ function createTable(container, columns, data, options) {
       summary.appendChild(chevron);
       summary.appendChild(hero);
       columns.forEach((col, idx) => {
-        if (col.hero || col.band) return;
+        if (col.hero || col.band || col.cellless) return;
         const cell = h('span', col.cls || '');
         cell.classList.add('cell-aux');
         cell.style.order = idx; // pin grid position to column-array order (display:contents flattens hero before aux on desktop)
@@ -594,7 +596,7 @@ function createTable(container, columns, data, options) {
 
       const detail = h('div', 'row-detail');
       columns.forEach(col => {
-        if (col.band) return; // tempo shows in the always-visible band, not the detail
+        if (col.band || col.cellless) return; // tempo shows in the band; cellless columns render nothing (sort/search only)
         const item = h('div', 'detail-item');
         const lab = h('span', 'detail-label');
         lab.textContent = col.label || '';
@@ -748,7 +750,7 @@ function createTable(container, columns, data, options) {
 /* ---------- Participants table ----------
  * Column order (leading heroes first, always visible incl. mobile; the rest
  * fold into the mobile accordion detail but stay inline on desktop):
- *   rank, username, points, wins, losses, draws, posts | currentStreak,
+ *   rank, username, points, wld (W-L-D), posts | currentStreak,
  *   checkIns, lastSeen, firstSeen, tempo (tempo spans its own full-width line).
  * Desktop and mobile render the leading columns in this same left→right order
  * (per-cell style.order pin in createTable). */
@@ -763,12 +765,9 @@ function renderParticipants(users) {
     { key: 'points', label: 'Points', cls: 'col-points', hero: true,
       value: u => u.points || 0,
       render: u => `<span class="points-num">${u.points || 0}</span>` },
-    { key: 'wins', label: 'W', cls: 'col-w', hero: true,
-      value: u => u.wins || 0 },
-    { key: 'losses', label: 'L', cls: 'col-l', hero: true,
-      value: u => u.losses || 0 },
-    { key: 'draws', label: 'D', cls: 'col-d', hero: true,
-      value: u => u.draws || 0 },
+    { key: 'wld', label: 'W-L-D', cls: 'col-wld', hero: true,
+      value: u => u.wins || 0, // sort by wins (dominant stat); desc shows best
+      render: u => `${u.wins || 0}-${u.losses || 0}-${u.draws || 0}` },
     { key: 'totalPosts', label: 'Posts', cls: 'col-posts', hero: true,
       value: u => u.totalPosts },
     // ---- rest: expandable on mobile, inline on desktop ----
@@ -819,16 +818,24 @@ function mountDuelsTable(container, rows, optionsOverride) {
       sortValue: d => d.participants[0] || '',
       render: d => d.participants.map(p =>
         `<a href="#user/${encodeURIComponent(p)}" class="duel-user">@${escapeHtml(p)}</a>`).join(' vs ') },
-    { key: 'outcome', label: 'Outcome', cls: 'col-outcome', hero: true,
-      value: d => d.outcome || '',
-      render: d => d.outcome
-        ? `<span class="outcome outcome--${escapeHtml(d.outcome)}">${escapeHtml(d.outcome)}</span>`
-        : '<span class="dash">\u2014</span>' },
-    { key: 'winner', label: 'Winner', cls: 'col-winner', hero: true,
-      value: d => d.winner || '',
-      render: d => d.winner
-        ? `<a href="#user/${encodeURIComponent(d.winner)}" class="duel-user">@${escapeHtml(d.winner)}</a>`
-        : '<span class="dash">\u2014</span>' },
+    { key: 'result', label: 'Result', cls: 'col-result', hero: true,
+      value: d => d.outcome || '', // sort by outcome
+      searchText: d => (d.outcome || '') + ' ' + (d.winner || ''),
+      render: d => {
+        const out = d.outcome
+          ? `<span class="outcome outcome--${escapeHtml(d.outcome)}">${escapeHtml(d.outcome)}</span>`
+          : '';
+        const win = d.winner
+          ? ` <a href="#user/${encodeURIComponent(d.winner)}" class="duel-user">@${escapeHtml(d.winner)}</a>`
+          : '';
+        return (out + win) || '<span class="dash">\u2014</span>';
+      } },
+    // outcome + winner are cellless: they render NO header cell / row cell in any
+    // mode and live ONLY as sort-dropdown + search sources for the merged Result.
+    { key: 'outcome', label: 'Outcome', cls: 'col-outcome', cellless: true,
+      value: d => d.outcome || '' },
+    { key: 'winner', label: 'Winner', cls: 'col-winner', cellless: true,
+      value: d => d.winner || '' },
     { key: 'duration', label: 'Days', cls: 'col-duration', hero: true,
       value: d => d.duration },
     // ---- rest: expandable on mobile, inline on desktop ----

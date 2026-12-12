@@ -242,8 +242,8 @@ footer {
 /* Equal-track hero grid on mobile: --hero-n = number of hero (always-visible)
  * columns per table, so every row uses the same track layout and the Nth
  * labeled cell lines up vertically across rows. See the <520px accordion. */
-.table--users { --hero-n: 7; }
-.table--duels { --hero-n: 5; }
+.table--users { --hero-n: 5; }
+.table--duels { --hero-n: 4; }
 
 .table-header,
 .table-row {
@@ -775,12 +775,24 @@ footer {
 
 .col-duel-id { color: var(--muted); }
 /* Participants wrap so the column can stay narrow without pushing the others.
- * The two @user links break onto a second line at the " vs " separator (both
- * stay clickable); overflow-wrap breaks an unusually long single username. */
+ * Wrapping happens ONLY at spaces (white-space:normal + normal overflow-wrap/
+ * word-break + hyphens:none), so every @username stays a whole word and is never
+ * broken mid-token. An unusually long single username may overflow its track —
+ * full-word wrapping is the explicit requirement and is preferred over breaks. */
 .table--duels .col-participants {
   white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+  min-width: 0;
+}
+/* Result (merged outcome + winner): like participants, wrap only at spaces so the
+ * @winner link stays a full word; outcome badge + winner break onto a second line. */
+.table--duels .col-result {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
   min-width: 0;
 }
 .col-duration,
@@ -800,19 +812,20 @@ footer {
 }
 
 /* --- All Duels responsive grid (mobile-first) ---
- * Column order (DOM = array order): id, participants, outcome, winner, days,
- * status, start, end, checks, spark. Leading heroes (id, participants, outcome,
- * winner, days) are always visible on desktop AND mobile, in this same order
- * (per-cell style.order pin). ALL non-tempo columns stay inline at every width
- * >=520 (no intermediate hiding): the header + rows carry a min-width floor, so
- * a narrow window scrolls horizontally (see .table overflow-x) instead of
- * squeezing. The spark/tempo column is last, on its own full-width line
- * (grid-column: 1 / -1), always visible. The <520px accordion is separate.
+ * Visible column order (DOM = array order): id, participants, result, days,
+ * status, start, end, checks, spark (the cellless outcome/winner add no track).
+ * Leading heroes (id, participants, result, days) are always visible on desktop
+ * AND mobile, in this same order (per-cell style.order pin). ALL visible non-tempo
+ * columns stay inline at every width >=520 (no intermediate hiding): the header +
+ * rows carry a min-width floor, so a narrow window scrolls horizontally (see
+ * .table overflow-x) instead of squeezing. The spark/tempo column is last, on its
+ * own full-width line (grid-column: 1 / -1), always visible. The <520px accordion
+ * is separate.
  */
 .table--duels .table-header,
 .table--duels .table-row {
   grid-template-columns:
-    4rem minmax(5rem, 1.6fr) 4.5rem minmax(4.75rem, 0.9fr) 3.25rem 4.75rem 6.5rem 6.5rem 3.5rem;
+    3rem minmax(5rem, 1.6fr) minmax(5.5rem, 1fr) 3.25rem 4.75rem 6.5rem 6.5rem 3.5rem;
   gap: 0.4rem;
   padding: 0.5rem 0.5rem;
 }
@@ -831,12 +844,12 @@ footer {
 }
 .table--duels .table-header .col-spark { display: none; }
 
-/* Full (>=780): same 9 inline tracks, just wider participants + date columns. */
+/* Full (>=780): same 8 inline tracks, just wider participants + date columns. */
 @container (min-width: 780px) {
   .table--duels .table-header,
   .table--duels .table-row {
     grid-template-columns:
-      4rem minmax(7rem, 1.6fr) 4.5rem minmax(4.75rem, 0.9fr) 3.25rem 4.75rem 6.75rem 6.75rem 4rem;
+      3rem minmax(7rem, 1.6fr) minmax(5.5rem, 1fr) 3.25rem 4.75rem 6.75rem 6.75rem 4rem;
   }
 }
 
@@ -1029,9 +1042,9 @@ footer {
  * ============================================================ */
 
 /* --- Participants responsive grid (mobile-first) ---
- * Column order (DOM = array order): rank, user, points, W, L, D, posts,
+ * Column order (DOM = array order): rank, user, points, wld (W-L-D), posts,
  * streak, checkins, lastSeen, firstSeen, tempo.
- * Leading heroes (rank, user, points, W, L, D, posts) are always visible on
+ * Leading heroes (rank, user, points, wld, posts) are always visible on
  * desktop AND mobile in this same order (per-cell style.order pin). ALL non-tempo
  * columns stay inline at every width >=520 (no intermediate hiding): the header +
  * rows carry a min-width floor, so a narrow window scrolls horizontally (see
@@ -1040,7 +1053,7 @@ footer {
 .table--users .table-header,
 .table--users .table-row {
   grid-template-columns:
-    2rem minmax(5.5rem, 1.4fr) 3.5rem 2.25rem 2.25rem 2.25rem 3.25rem 3.25rem 3.75rem 5.5rem 5.5rem;
+    1.6rem minmax(5.5rem, 1.4fr) 3.5rem 5rem 3.25rem 3.25rem 3.75rem 5.5rem 5.5rem;
 }
 
 /* Desktop (>=520): min floor wider than the tracks' own minimums so columns
@@ -1068,23 +1081,20 @@ footer {
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
-.table--users .col-w { color: var(--success); }
-.table--users .col-l { color: var(--danger); }
-.table--users .col-d { color: var(--muted); }
-.table--users .col-w,
-.table--users .col-l,
-.table--users .col-d {
+.table--users .col-wld {
   text-align: center;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
-/* Full (>=780): same 11 inline tracks, just wider user + date columns. */
+/* Full (>=780): same 9 inline tracks, just wider user + date columns. */
 @container (min-width: 780px) {
   .table--users .table-header,
   .table--users .table-row {
     grid-template-columns:
-      2rem minmax(6rem, 1.4fr) 3.75rem 2.25rem 2.25rem 2.25rem 3.75rem 3.5rem 4rem 6.5rem 6.5rem;
+      1.6rem minmax(6rem, 1.4fr) 3.75rem 5rem 3.75rem 3.5rem 4rem 6.5rem 6.5rem;
   }
 }
 
@@ -1130,8 +1140,8 @@ footer {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.45rem 0.6rem;
+    gap: 0.35rem;
+    padding: 0.45rem 0.4rem;
     min-height: 36px;
     cursor: pointer;
   }
@@ -1176,9 +1186,9 @@ footer {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 1.4rem;
+    min-width: 1rem;
     color: var(--muted);
-    font-size: 1.4rem;
+    font-size: 1.1rem;
     line-height: 1;
   }
   /* Glyph swap (no rotation): ▸ collapsed, ▾ expanded. */

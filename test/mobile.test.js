@@ -215,18 +215,36 @@ function heroLabelMap(row, classes) {
 
 test('users hero cells each carry a .cell-label matching the column label', () => {
   const row = renderParticipants([ACT_USER]).getRowEls()[0];
-  assert.deepStrictEqual(heroLabelMap(row, ['col-rank', 'col-name', 'col-points', 'col-w', 'col-l', 'col-d', 'col-posts']),
-    { 'col-rank': '#', 'col-name': 'User', 'col-points': 'Points', 'col-w': 'W',
-      'col-l': 'L', 'col-d': 'D', 'col-posts': 'Posts' },
+  assert.deepStrictEqual(heroLabelMap(row, ['col-rank', 'col-name', 'col-points', 'col-wld', 'col-posts']),
+    { 'col-rank': '#', 'col-name': 'User', 'col-points': 'Points', 'col-wld': 'W-L-D',
+      'col-posts': 'Posts' },
     'every visible (hero) users column is named');
 });
 
 test('duels hero cells each carry a .cell-label matching the column label', () => {
   const row = renderAllDuels([ACT_DUEL]).getRowEls()[0];
-  assert.deepStrictEqual(heroLabelMap(row, ['col-duel-id', 'col-participants', 'col-outcome', 'col-winner', 'col-duration']),
-    { 'col-duel-id': 'ID', 'col-participants': 'Participants', 'col-outcome': 'Outcome',
-      'col-winner': 'Winner', 'col-duration': 'Days' },
+  assert.deepStrictEqual(heroLabelMap(row, ['col-duel-id', 'col-participants', 'col-result', 'col-duration']),
+    { 'col-duel-id': 'ID', 'col-participants': 'Participants', 'col-result': 'Result',
+      'col-duration': 'Days' },
     'every visible (hero) duels column is named');
+});
+
+test('merged W-L-D hero renders "W-L-D" text and sorts by wins', () => {
+  const row = renderParticipants([ACT_USER]).getRowEls()[0];
+  const val = row.querySelector('.row-hero .col-wld .cell-value');
+  assert.ok(val, 'wld hero cell renders a value');
+  assert.strictEqual(val.textContent.trim(), '3-1-2', 'W-L-D shows wins-losses-draws');
+});
+
+test('cellless outcome/winner render nowhere (no hero, no detail)', () => {
+  const row = renderAllDuels([ACT_DUEL]).getRowEls()[0];
+  assert.strictEqual(row.querySelector('.col-outcome'), null, 'no outcome cell anywhere in the row');
+  assert.strictEqual(row.querySelector('.col-winner'), null, 'no winner cell anywhere in the row');
+  assert.strictEqual(row.querySelector('.row-detail .col-outcome'), null, 'outcome absent from detail');
+  assert.strictEqual(row.querySelector('.row-detail .col-winner'), null, 'winner absent from detail');
+  // The merged Result cell carries the outcome badge + winner link instead.
+  assert.ok(row.querySelector('.row-hero .col-result .outcome--win'), 'result hero carries the outcome badge');
+  assert.ok(row.querySelector('.row-hero .col-result .duel-user'), 'result hero carries the winner link');
 });
 
 // ================= always-visible full-width tempo band =================

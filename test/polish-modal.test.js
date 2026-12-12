@@ -77,20 +77,32 @@ test('user-modal past-duels table is expandable (.row-summary present)', () => {
 });
 
 // ================= 2. column order (shared builder) =================
-const DUELS_ORDER = ['ID', 'Participants', 'Outcome', 'Winner', 'Days',
+// Visible header order: the merged Result column replaces the old separate
+// Outcome + Winner header cells. outcome/winner are cellless — no header cell —
+// but remain sort options (checked separately below). Tempo stays a (CSS-hidden)
+// header cell, so it still appears in the DOM header label list.
+const DUELS_ORDER = ['ID', 'Participants', 'Result', 'Days',
   'Status', 'Start', 'End', 'Checks', 'Tempo'];
 
-test('all-duels table headers lead with ID, Participants, Outcome (shared order)', () => {
+test('all-duels table headers lead with ID, Participants, Result (shared order)', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
   app.renderAllDuels(FIXTURE_DUELS);
   const header = document.querySelector('#all-duels-container .table-header');
   assert.ok(header, 'all-duels header rendered');
   const labels = headLabels(header);
-  assert.deepStrictEqual(labels.slice(0, 3), ['ID', 'Participants', 'Outcome'],
-    'first three columns are ID, Participants, Outcome (got ' + labels.join(', ') + ')');
+  assert.deepStrictEqual(labels.slice(0, 3), ['ID', 'Participants', 'Result'],
+    'first three columns are ID, Participants, Result (got ' + labels.join(', ') + ')');
   // full expected order for the all-duels table
   assert.deepStrictEqual(labels, DUELS_ORDER,
     'complete column order matches the shared duels spec');
+  // outcome/winner no longer render as header cells...
+  assert.ok(!labels.includes('Outcome'), 'Outcome is no longer a visible header cell');
+  assert.ok(!labels.includes('Winner'), 'Winner is no longer a visible header cell');
+  // ...but they remain sort options in the dropdown.
+  const options = Array.from(document.querySelectorAll('#all-duels-container .table-sort-select option'))
+    .map(o => o.textContent);
+  assert.ok(options.includes('Outcome'), 'Outcome still a sort option');
+  assert.ok(options.includes('Winner'), 'Winner still a sort option');
 });
 
 test('user-modal past-duels headers equal the shared duels order (incl. Participants)', () => {

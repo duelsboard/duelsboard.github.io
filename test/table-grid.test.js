@@ -146,8 +146,14 @@ function checkVariant(variant, columns, bp) {
   reverted.forEach(c => { rowHidden.delete(c); headerHidden.delete(c); });
   unspanned.forEach(c => spanned.delete(c));
 
-  const rowInline = columns.filter(c => !rowHidden.has(c) && !spanned.has(c)).length;
-  const headerInline = columns.filter(c => !headerHidden.has(c)).length;
+  // A cellless column contributes NO inline cell in ANY mode (header/row/detail):
+  // createTable skips it everywhere. It is a sort/search source only, so it must
+  // not count against the grid track count — exactly like a full-width band adds
+  // no inline track (band is handled above via the grid-column: 1 / -1 span rule).
+  const visible = columns.filter(c => !c.cellless);
+
+  const rowInline = visible.filter(c => !rowHidden.has(c.cls) && !spanned.has(c.cls)).length;
+  const headerInline = visible.filter(c => !headerHidden.has(c.cls)).length;
 
   assert.ok(tracks > 0, `${variant} @${bp}px: no grid-template-columns found`);
   assert.strictEqual(rowInline, tracks,
@@ -158,18 +164,34 @@ function checkVariant(variant, columns, bp) {
     `(header-hidden=${[...headerHidden].join(',')||'-'})`);
 }
 
-// ---- pull column cls lists straight from source (catches new/renamed cols) ----
+// ---- pull column objects straight from source (catches new/renamed cols) ----
+// Returns [{ cls, cellless, band }] so the guard can skip cellless columns
+// (sort/search-only: they render NO header cell / row cell, like a band adds no
+// inline track) when counting inline cells against grid tracks.
 function colsFor(fnSrc, fromMarker, toMarker) {
   const a = fnSrc.indexOf(fromMarker);
   assert.ok(a >= 0, `marker not found: ${fromMarker}`);
   const b = fnSrc.indexOf(toMarker, a);
   assert.ok(b > a, `end marker not found after ${fromMarker}`);
   const slice = fnSrc.slice(a, b);
-  const cls = [];
-  const re = /cls:\s*'([^']+)'/g;
+  // Split into per-column chunks at each column-object start ({ key: '...' }).
+  const starts = [];
+  const re = /\{\s*key:/g;
   let m;
-  while ((m = re.exec(slice))) cls.push(m[1]);
-  return cls;
+  while ((m = re.exec(slice))) starts.push(m.index);
+  const cols = [];
+  for (let i = 0; i < starts.length; i++) {
+    const chunk = slice.slice(starts[i], i + 1 < starts.length ? starts[i + 1] : slice.length);
+    const cm = chunk.match(/cls:\s*'([^']+)'/);
+    cols.push({
+      cls: cm ? cm[1] : null,
+      cellless: /cellless:\s*true/.test(chunk),
+      band: /band:\s*true/.test(chunk),
+    });
+  }
+  // Drop any non-column `{ key: ... }` chunk (e.g. a defaultSort option inside the
+  // createTable call) — a real column object always carries a `cls`.
+  return cols.filter(c => c.cls);
 }
 
 const usersCols = colsFor(appSrc, 'function renderParticipants(', 'createTable(');
@@ -180,15 +202,67 @@ const duelsCols = colsFor(appSrc, 'function mountDuelsTable(', 'createTable(');
 console.log('\ntable grid alignment');
 
 test('users table (table--users): inline cells match tracks at 520 and 780', () => {
-  assert.ok(usersCols.includes('col-tempo'), 'tempo column present in users table');
+  assert.ok(usersCols.some(c => c.cls === 'col-tempo'), 'tempo column present in users table');
+  assert.ok(usersCols.some(c => c.cls === 'col-wld'), 'merged W-L-D column present in users table');
+  assert.ok(!usersCols.some(c => ['col-w', 'col-l', 'col-d'].includes(c.cls)),
+    'the separate W/L/D columns are gone');
   checkVariant('.table--users', usersCols, 520);
   checkVariant('.table--users', usersCols, 780);
 });
 
 test('duels table (table--duels): inline cells match tracks at 520 and 780', () => {
-  assert.ok(duelsCols.includes('col-spark'), 'spark column present in duels table');
+  assert.ok(duelsCols.some(c => c.cls === 'col-spark'), 'spark column present in duels table');
+  assert.ok(duelsCols.some(c => c.cls === 'col-result'), 'merged Result column present in duels table');
   checkVariant('.table--duels', duelsCols, 520);
   checkVariant('.table--duels', duelsCols, 780);
+});
+
+test('cellless duels columns (outcome, winner) are parsed and excluded from tracks', () => {
+  // They exist as sort/search sources but add NO inline grid track (like band).
+  const outcome = duelsCols.find(c => c.cls === 'col-outcome');
+  const winner = duelsCols.find(c => c.cls === 'col-winner');
+  assert.ok(outcome && outcome.cellless, 'outcome column is flagged cellless');
+  assert.ok(winner && winner.cellless, 'winner column is flagged cellless');
+  // Counting still lines up: 8 visible tracks at both breakpoints.
+  const visible = duelsCols.filter(c => !c.cellless && !c.band);
+  assert.strictEqual(visible.length, 8, '8 visible (non-band, non-cellless) duels columns');
+});
+
+test('hero-n matches the merged hero sets (users 5, duels 4)', () => {
+  assert.ok(/\.table--users\s*\{\s*--hero-n:\s*5\s*;?\s*\}/.test(CSS),
+    '.table--users --hero-n is 5 (rank, username, points, wld, posts)');
+  assert.ok(/\.table--duels\s*\{\s*--hero-n:\s*4\s*;?\s*\}/.test(CSS),
+    '.table--duels --hero-n is 4 (id, participants, result, days)');
+});
+
+test('expected visible track counts: users 9, duels 8 at both breakpoints', () => {
+  const gridTracks = (variant, cond) => {
+    const regions = ['base', 'c520', 'c780'].filter(r =>
+      r === 'base' ? true : (cond === 520 ? r === 'c520' : (r === 'c520' || r === 'c780')));
+    const rules = scanRules(CSS).filter(r => regions.includes(r.cond) && r.sel.includes(variant));
+    let t = 0;
+    rules.forEach(r => {
+      const m = r.body.replace(/\s+/g, ' ').match(/grid-template-columns:\s*([^}]+)/);
+      if (m) t = countTracks(m[1]);
+    });
+    return t;
+  };
+  assert.strictEqual(gridTracks('.table--users', 520), 9, 'users 9 tracks @520');
+  assert.strictEqual(gridTracks('.table--users', 780), 9, 'users 9 tracks @780');
+  assert.strictEqual(gridTracks('.table--duels', 520), 8, 'duels 8 tracks @520');
+  assert.strictEqual(gridTracks('.table--duels', 780), 8, 'duels 8 tracks @780');
+});
+
+test('duels participants wrap on full words only (no anywhere/break-word overflow)', () => {
+  // The .col-participants rule must NOT break words; wrap only at spaces.
+  const m = CSS.match(/\.table--duels\s+\.col-participants\s*\{[^}]*\}/);
+  assert.ok(m, '.table--duels .col-participants rule exists');
+  const block = m[0];
+  assert.ok(!/overflow-wrap:\s*anywhere/.test(block), 'no overflow-wrap: anywhere');
+  assert.ok(!/word-break:\s*break-word/.test(block), 'no word-break: break-word');
+  assert.ok(/overflow-wrap:\s*normal/.test(block), 'overflow-wrap: normal');
+  assert.ok(/word-break:\s*normal/.test(block), 'word-break: normal');
+  assert.ok(/hyphens:\s*none/.test(block), 'hyphens: none (never break a word)');
 });
 
 test('past-duels modal reuses the shared duels builder (cannot diverge)', () => {
@@ -208,7 +282,7 @@ test('past-duels modal reuses the shared duels builder (cannot diverge)', () => 
 test('sanity: the guard actually detects a misaligned column', () => {
   // A phantom extra inline column (no hide/span/track rule) must break mid.
   let threw = false;
-  try { checkVariant('.table--users', usersCols.concat(['col-phantom']), 520); }
+  try { checkVariant('.table--users', usersCols.concat([{ cls: 'col-phantom' }]), 520); }
   catch (e) { threw = true; }
   assert.ok(threw, 'guard fails when a column has no matching track/hide/span rule');
 });
