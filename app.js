@@ -15,7 +15,10 @@ async function init() {
     } else {
       footer.textContent = 'Data unavailable';
     }
-    // Empty states
+
+    if (data.users && data.users.length > 0) {
+      renderParticipants(data.users);
+    }
     renderEmptyStates(data);
   } catch (e) {
     footer.textContent = 'Failed to load data';
@@ -31,6 +34,55 @@ function renderEmptyStates(data) {
   if (allContainer && (!data.duels || data.duels.length === 0)) {
     allContainer.innerHTML = '<p class="empty-state">No duels recorded yet.</p>';
   }
+}
+
+function renderParticipants(users) {
+  const container = document.getElementById('participants-container');
+
+  const table = document.createElement('div');
+  table.className = 'table';
+
+  // Header
+  const header = document.createElement('div');
+  header.className = 'table-header';
+  header.innerHTML = `
+    <span class="col-rank">#</span>
+    <span class="col-name">User</span>
+    <span class="col-checkins">Check-ins</span>
+    <span class="col-posts">Posts</span>
+    <span class="col-first-seen">First seen</span>
+    <span class="col-last-seen">Last seen</span>
+  `;
+  table.appendChild(header);
+
+  // Rows
+  users.forEach((user, idx) => {
+    const row = document.createElement('div');
+    row.className = 'table-row';
+    row.innerHTML = `
+      <span class="col-rank">${idx + 1}</span>
+      <span class="col-name">${escapeHtml(user.username)}</span>
+      <span class="col-checkins">${user.checkIns}</span>
+      <span class="col-posts">${user.totalPosts}</span>
+      <span class="col-first-seen">${formatDate(user.firstSeen)}</span>
+      <span class="col-last-seen">${formatDate(user.lastSeen)}</span>
+    `;
+    table.appendChild(row);
+  });
+
+  container.appendChild(table);
+}
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
 }
 
 function timeAgo(date) {

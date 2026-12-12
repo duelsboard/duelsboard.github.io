@@ -219,3 +219,84 @@ footer {
   color: var(--muted);
   font-style: italic;
 }
+
+/* Participants table */
+.table {
+  container-type: inline-size;
+}
+
+.table-header,
+.table-row {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 5rem 4rem 7rem 7rem;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+}
+
+.table-header {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.table-row {
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.table-row:last-child {
+  border-bottom: none;
+}
+
+.table-row:hover {
+  background: var(--card-bg);
+}
+
+.col-rank {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.col-checkins,
+.col-posts {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.col-checkins {
+  font-weight: 600;
+}
+
+.col-first-seen,
+.col-last-seen {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Responsive: hide date columns on narrow containers */
+@container (max-width: 779px) {
+  .table-header,
+  .table-row {
+    grid-template-columns: 2.5rem 1fr 5rem 4rem;
+  }
+  .col-first-seen,
+  .col-last-seen {
+    display: none;
+  }
+}
+
+@container (max-width: 520px) {
+  .table-header,
+  .table-row {
+    grid-template-columns: 2.5rem 1fr 5rem;
+  }
+  .col-posts {
+    display: none;
+  }
+}

@@ -1,0 +1,49 @@
+name: Daily Scrape & Pipeline
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Scrape (incremental)
+        id: scrape
+        run: |
+          LAST_PAGE=""
+          if [ -f data/scrape-state.json ]; then
+            LAST_PAGE=$(node -e "const s=require('./data/scrape-state.json'); console.log(s.lastPage||'')")
+          fi
+          node scripts/scrape.js $LAST_PAGE
+
+      - name: Save scrape state
+        run: |
+          LAST=$(node -e "const p=require('./data/posts.json'); const nums=p.map(x=>x.number); const max=Math.max(...nums); console.log(JSON.stringify({lastPage: Math.ceil(max/20), lastPost: max, updatedAt: new Date().toISOString()}))")
+          echo "$LAST" > data/scrape-state.json
+
+      - name: Run pipeline
+        run: node scripts/pipeline.js data/posts.json data/views.json
+
+      - name: Commit results
+        run: |
+          git config user.name "duelsboard-bot"
+          git config user.email "bot@duelsboard.local"
+          git add data/posts.json data/views.json data/scrape-state.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "chore: update data $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push
