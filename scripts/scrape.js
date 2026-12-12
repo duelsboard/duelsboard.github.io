@@ -5,7 +5,8 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 
-const BASE_URL = 'https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/page';
+const THREAD_BASE = 'https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161';
+const USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 const DELAY_MS = 2000; // Politeness delay between requests
 const OUTPUT_PATH = path.join(__dirname, '..', 'data', 'posts.json');
 
@@ -13,10 +14,26 @@ function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-function fetchPage(page) {
-  const url = `${BASE_URL}/${page}`;
+// XenForo pagination is `/page-N` (hyphen). Page 1 redirects to the bare thread
+// URL, so request that directly. Follows up to 3 redirects for robustness.
+function fetchPage(page, redirectsLeft = 3) {
+  const url = page === 1 ? `${THREAD_BASE}/` : `${THREAD_BASE}/page-${page}`;
   return new Promise((resolve, reject) => {
-    https.get(url, { headers: { 'User-Agent': 'DuelsBoard/1.0 (data aggregation)' } }, res => {
+    https.get(url, { headers: { 'User-Agent': USER_AGENT } }, res => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirectsLeft > 0) {
+        res.resume();
+        const loc = res.headers.location;
+        const next = loc.startsWith('http') ? loc : `https://forum.nofap.com${loc}`;
+        https.get(next, { headers: { 'User-Agent': USER_AGENT } }, r2 => {
+          if (r2.statusCode === 404) { r2.resume(); resolve(null); return; }
+          if (r2.statusCode !== 200) { r2.resume(); reject(new Error(`HTTP ${r2.statusCode} for ${next}`)); return; }
+          let d = '';
+          r2.on('data', c => d += c);
+          r2.on('end', () => resolve(d));
+          r2.on('error', reject);
+        }).on('error', reject);
+        return;
+      }
       if (res.statusCode === 404) {
         resolve(null);
         return;
@@ -115,7 +132,9 @@ function stripHtml(html) {
 }
 
 async function scrape(lastPage) {
-  const startPage = lastPage ? lastPage + 1 : 1;
+  // Re-scrape the last page (it may be a partial page still receiving new
+  // posts) rather than skipping past it; dedup by post id handles overlap.
+  const startPage = lastPage ? lastPage : 1;
   let allPosts = [];
 
   // Load existing posts if incremental
