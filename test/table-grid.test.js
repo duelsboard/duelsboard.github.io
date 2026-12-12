@@ -213,5 +213,26 @@ test('sanity: the guard actually detects a misaligned column', () => {
   assert.ok(threw, 'guard fails when a column has no matching track/hide/span rule');
 });
 
+test('tempo is an always-visible full-width band (.row-tempo), not a hero/inline cell', () => {
+  // createTable builds a dedicated .row-tempo band appended to the row itself.
+  assert.ok(/h\(\s*'div'\s*,\s*'row-tempo'/.test(appSrc),
+    'createTable constructs a .row-tempo band element');
+  assert.ok(/bandCol[\s\S]{0,80}rowEl\.appendChild\(bandEl\)/.test(appSrc) ||
+    /rowEl\.appendChild\(bandEl\)/.test(appSrc),
+    'the band is appended directly to the row (not into summary/hero/detail)');
+  // Both tempo columns are flagged band and NOT hero.
+  assert.ok(/key:\s*'tempo'[\s\S]{0,120}band:\s*true/.test(appSrc),
+    'users tempo column is flagged band');
+  assert.ok(/key:\s*'sparkline'[\s\S]{0,120}band:\s*true/.test(appSrc),
+    'duels sparkline column is flagged band');
+  assert.ok(!/key:\s*'sparkline'[\s\S]{0,120}hero:\s*true/.test(appSrc),
+    'duels sparkline column is no longer hero');
+  // The band spans the grid on desktop (grid-column: 1 / -1).
+  assert.ok(/\.row-tempo\b[^}]*grid-column:\s*1\s*\/\s*-1/.test(CSS),
+    '.row-tempo spans the full grid width (grid-column: 1 / -1)');
+  // Chips are gone from CSS entirely.
+  assert.ok(!/row-chip/.test(CSS), 'no .row-chip / .row-chips CSS rules remain');
+});
+
 console.log(`\n  ${passed} passed, ${failed} failed\n`);
 process.exit(failed > 0 ? 1 : 0);
