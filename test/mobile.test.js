@@ -275,15 +275,18 @@ test('duels row shows a full-width .row-tempo band from sparkline (not in hero/d
 
 // ================= mobile hero columns align across rows =================
 // The collapsed row's labeled hero cells must line up VERTICALLY so values are
-// comparable down the table. The shared equal-track grid is a static CSS fact.
-test('mobile .row-hero uses a shared equal-width grid (columns align across rows)', () => {
+// comparable down the table. The grid uses a narrow fixed first track (the short
+// rank / #ID column) + equal 1fr tracks for the rest — a static CSS fact.
+test('mobile .row-hero uses a narrow first track + equal rest (columns align across rows)', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
   assert.ok(/\.row-hero\b[^{}]*\{[^{}]*display:\s*grid/.test(css),
     'mobile .row-hero is display: grid');
-  assert.ok(/\.row-hero\b[^{}]*\{[^{}]*grid-template-columns:\s*repeat\([^;}]*1fr/.test(css),
-    'mobile .row-hero uses repeat(N, 1fr) equal tracks (same layout every row)');
+  // First hero track is the narrow --hero-first var (rank / #ID hug their short
+  // content); the remaining hero cells stay equal 1fr so they align down the page.
+  assert.ok(/\.row-hero\b[^{}]*\{[^{}]*grid-template-columns:\s*var\(--hero-first[^{}]*repeat\([^;}]*minmax\(0,\s*1fr\)/.test(css),
+    'mobile .row-hero uses a narrow var(--hero-first) first track + repeat(...minmax(0,1fr)) equal rest');
   assert.ok(/--hero-n:\s*\d/.test(css),
-    'a per-table hero count (--hero-n) drives the equal grid');
+    'a per-table hero count (--hero-n) drives the equal rest of the grid');
 });
 
 // ================= endDate column renders in the duels detail =================
