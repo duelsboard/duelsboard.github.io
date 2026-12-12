@@ -232,7 +232,31 @@ test('renderAllDuels wires into #all-duels-container and renders badge/outcome',
   assert.ok(container.querySelector('.duel-user'), 'participant rendered as link');
 });
 
-// ================= expandable row grid alignment (regression) =================
+// ================= cellless columns (sort/search only) =================
+test('cellless outcome/winner render no header/row cell but stay as sort options', () => {
+  const fixtures = [
+    { id: 1, participants: ['Alice', 'Bob'], status: 'ended', outcome: 'win', winner: 'Alice',
+      startDate: '2024-05-03T07:53:35-0400', duration: 13, checkInCount: 4,
+      sparkline: { weeks: [1, 0], recentDays: [0, 1] } },
+  ];
+  const t = renderAllDuels(fixtures);
+  const container = document.getElementById('all-duels-container');
+  // No header cell and no row cell anywhere for the cellless columns...
+  assert.strictEqual(container.querySelectorAll('.col-outcome').length, 0,
+    'zero .col-outcome cells in the whole duels DOM (header + rows)');
+  assert.strictEqual(container.querySelectorAll('.col-winner').length, 0,
+    'zero .col-winner cells in the whole duels DOM');
+  // ...but the merged Result header cell IS present.
+  assert.ok(container.querySelector('.table-header .col-result'), 'Result header cell present');
+  // ...and outcome/winner remain selectable sort options in the dropdown.
+  const options = Array.from(container.querySelectorAll('.table-sort-select option'))
+    .map(o => o.textContent);
+  assert.ok(options.includes('Outcome'), 'Outcome still a sort option');
+  assert.ok(options.includes('Winner'), 'Winner still a sort option');
+  // Selecting a cellless sort key still sorts (they are real sort sources).
+  t.setSort('winner', 'asc');
+  assert.strictEqual(t.state.sortKey, 'winner', 'cellless winner is a sortable key');
+});
 // Row-builder appends hero cells before aux cells, but on desktop display:contents
 // flattens them into the grid; without an explicit `order` the flattened order
 // diverges from the header/columns-array order (the column-reorder bug).
