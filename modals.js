@@ -176,6 +176,10 @@
     var streakActive = (user.currentStreak || 0) > 0 || user.activeDuelId != null;
     var streakTone = streakActive ? 'badge--success' : 'badge--muted';
 
+    var profileLink = user.forumProfileUrl
+      ? '<div class="modal-section"><a href="' + user.forumProfileUrl + '" target="_blank" rel="noopener noreferrer" class="forum-profile-link">View forum profile \u2192</a></div>'
+      : '';
+
     var stats =
       '<div class="stat-grid">' +
         statCell('Current streak', user.currentStreak || 0, 'days',
@@ -200,6 +204,7 @@
           '<button class="modal-close" type="button" aria-label="Close">&times;</button>' +
         '</div>' +
         '<div class="modal-body">' +
+          profileLink +
           activeBlock +
           '<section class="modal-section"><h3>Stats</h3>' + stats + '</section>' +
           '<section class="modal-section"><h3>Past duels</h3><div class="past-duels"></div></section>' +
@@ -216,6 +221,29 @@
       '<div class="stat-value">' + value +
       (unit ? ' <span class="stat-unit">' + unit + '</span>' : '') +
       (extra ? ' ' + extra : '') + '</div></div>';
+  }
+
+  // Build a post excerpt card for the duel modal.
+  function postCardHTML(postRef, variant) {
+    var escapeHtml = dep('escapeHtml');
+    var timeAgoShort = dep('timeAgoShort');
+    if (!postRef) return '';
+
+    var dateStr = timeAgoShort ? timeAgoShort(new Date(postRef.timestamp)) : postRef.timestamp;
+    var MAX = 400;
+    var text = postRef.text || '';
+    var truncated = text.length > MAX ? escapeHtml(text.slice(0, MAX)) + '\u2026' : escapeHtml(text);
+
+    return '<div class="post-card post-card--' + variant + '">' +
+      '<div class="post-card__header">' +
+        '<a href="#user/' + encodeURIComponent(postRef.author) + '" class="post-card__author">@' + escapeHtml(postRef.author) + '</a>' +
+        '<span class="post-card__date">' + dateStr + '</span>' +
+      '</div>' +
+      '<div class="post-card__body">' + truncated + '</div>' +
+      '<div class="post-card__footer">' +
+        '<a href="' + postRef.permalink + '" target="_blank" rel="noopener noreferrer" class="post-card__link">View post #' + postRef.postNumber + ' \u2192</a>' +
+      '</div>' +
+    '</div>';
   }
 
   // Build a duel detail modal overlay element. Pure: data in, element out.
@@ -282,6 +310,10 @@
           '<section class="modal-section"><h3>Pair activity</h3>' +
             '<div class="sparkline-lg">' + (renderSparkline ? renderSparkline(duel.sparkline) : '') + '</div>' +
           '</section>' +
+          (duel.startPost || duel.endPost ? '<section class="modal-section"><h3>Messages</h3>' +
+            postCardHTML(duel.startPost, 'start') +
+            (duel.endPost ? postCardHTML(duel.endPost, 'end') : '<div class="post-card post-card--end post-card--empty"><div class="post-card__placeholder">No end message yet</div></div>') +
+          '</section>' : '') +
           endReason +
         '</div>' +
       '</div>';
