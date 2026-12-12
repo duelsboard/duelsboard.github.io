@@ -114,7 +114,8 @@
     '</div>';
   }
 
-  // Past-duels table: all-duels columns minus the participants column.
+  // Past-duels table: outcome-first columns, participants omitted (the user is
+  // always a participant). Expandable so mobile rows collapse to a summary.
   function userDuelsTable(el, duels) {
     var createTable = dep('createTable');
     var escapeHtml = dep('escapeHtml');
@@ -123,19 +124,29 @@
     var capitalize = dep('capitalize');
     var dateMs = dep('dateMs');
     var columns = [
-      { key: 'id', label: 'ID', cls: 'col-p-id',
+      { key: 'outcome', label: 'Outcome', cls: 'col-p-outcome',
+        value: function (d) { return d.outcome || ''; },
+        render: function (d) { return d.outcome
+          ? '<span class="outcome outcome--' + escapeHtml(d.outcome) + '">' + escapeHtml(d.outcome) + '</span>'
+          : '<span class="dash">\u2014</span>'; },
+        chip: function (d) { return d.outcome ? capitalize(d.outcome) : ''; } },
+      { key: 'winner', label: 'Winner', cls: 'col-p-winner',
+        value: function (d) { return d.winner || ''; },
+        render: function (d) { return d.winner
+          ? '<a href="#user/' + encodeURIComponent(d.winner) + '" class="duel-user">@' + escapeHtml(d.winner) + '</a>'
+          : '<span class="dash">\u2014</span>'; },
+        chip: function (d) { return d.winner ? '@' + d.winner : ''; } },
+      { key: 'duration', label: 'Days', cls: 'col-p-days',
+        value: function (d) { return d.duration; },
+        chip: function (d) { return d.duration + 'd'; } },
+      { key: 'id', label: 'ID', cls: 'col-p-id', hero: true,
         value: function (d) { return d.id; },
         searchText: function (d) { return '#' + d.id; },
         render: function (d) { return '<a href="#duel/' + d.id + '" class="duel-link">#' + d.id + '</a>'; } },
       { key: 'status', label: 'Status', cls: 'col-p-status',
         value: function (d) { return d.status; },
-        render: function (d) { return '<span class="status-badge status-badge--' + escapeHtml(d.status) + '">' + escapeHtml(capitalize(d.status)) + '</span>'; } },
-      { key: 'outcome', label: 'Outcome', cls: 'col-p-outcome',
-        value: function (d) { return d.outcome || ''; },
-        render: function (d) { return d.outcome
-          ? '<span class="outcome outcome--' + escapeHtml(d.outcome) + '">' + escapeHtml(d.outcome) + '</span>'
-          : '<span class="dash">\u2014</span>'; } },
-      { key: 'duration', label: 'Days', cls: 'col-p-days', value: function (d) { return d.duration; } },
+        render: function (d) { return '<span class="status-badge status-badge--' + escapeHtml(d.status) + '">' + escapeHtml(capitalize(d.status)) + '</span>'; },
+        chip: function (d) { return capitalize(d.status); } },
       { key: 'startDate', label: 'Start', cls: 'col-p-start',
         value: function (d) { return d.startDate; },
         sortValue: function (d) { return dateMs ? dateMs(d.startDate) : d.startDate; },
@@ -151,6 +162,7 @@
       searchable: ['id'],
       searchPlaceholder: 'Search #N\u2026',
       tableClass: 'table--past',
+      expandable: true,
       emptyText: 'No duels yet.',
     });
   }
@@ -223,18 +235,30 @@
       (extra ? ' ' + extra : '') + '</div></div>';
   }
 
-  // Build a post excerpt card for the duel modal.
-  function postCardHTML(postRef, variant) {
+  // Build a post excerpt card. opts = { kind, label, reason } adds a badge +
+  // reason row above the post body (used by the duel timeline).
+  function postCardHTML(postRef, variant, opts) {
     var escapeHtml = dep('escapeHtml');
     var timeAgoShort = dep('timeAgoShort');
     if (!postRef) return '';
+    opts = opts || {};
 
     var dateStr = timeAgoShort ? timeAgoShort(new Date(postRef.timestamp)) : postRef.timestamp;
     var MAX = 400;
     var text = postRef.text || '';
     var truncated = text.length > MAX ? escapeHtml(text.slice(0, MAX)) + '\u2026' : escapeHtml(text);
 
+    var top = '';
+    if (opts.label) {
+      var kind = opts.kind || variant;
+      top = '<div class="post-card__event">' +
+        '<span class="event-badge event-badge--' + escapeHtml(kind) + '">' + escapeHtml(opts.label) + '</span>' +
+        (opts.reason ? '<span class="event-reason">' + escapeHtml(opts.reason) + '</span>' : '') +
+      '</div>';
+    }
+
     return '<div class="post-card post-card--' + variant + '">' +
+      top +
       '<div class="post-card__header">' +
         '<a href="#user/' + encodeURIComponent(postRef.author) + '" class="post-card__author">@' + escapeHtml(postRef.author) + '</a>' +
         '<span class="post-card__date">' + dateStr + '</span>' +
@@ -244,6 +268,50 @@
         '<a href="' + postRef.permalink + '" target="_blank" rel="noopener noreferrer" class="post-card__link">View post #' + postRef.postNumber + ' \u2192</a>' +
       '</div>' +
     '</div>';
+  }
+
+  // Chronological timeline of a duel's lifecycle events (start, restarts, end).
+  // Falls back to legacy startPost/endPost when the event fields are absent.
+  function duelTimelineHTML(duel) {
+    var events = [];
+    if (duel.startEvent && duel.startEvent.post) events.push(duel.startEvent);
+    if (Array.isArray(duel.restartEvents)) {
+      duel.restartEvents.forEach(function (e) { if (e && e.post) events.push(e); });
+    }
+    if (duel.endEvent && duel.endEvent.post) events.push(duel.endEvent);
+
+    if (events.length === 0) {
+      if (duel.startPost) events.push({ kind: 'start', reason: '', post: duel.startPost });
+      if (duel.endPost) events.push({ kind: 'end', reason: duel.endReason || '', post: duel.endPost });
+    }
+    if (events.length === 0) return '';
+
+    var dateMsFn = dep('dateMs');
+    events.sort(function (a, b) {
+      var ta = dateMsFn ? (dateMsFn(a.post.timestamp) || 0) : 0;
+      var tb = dateMsFn ? (dateMsFn(b.post.timestamp) || 0) : 0;
+      return ta - tb;
+    });
+
+    var cards = events.map(function (e) {
+      var kind = e.kind;
+      var label = kind === 'start' ? 'Start'
+        : kind === 'restart' ? ('Restart #' + (e.restartNumber || ''))
+        : 'End';
+      var variant = kind === 'start' ? 'start'
+        : kind === 'restart' ? 'restart'
+        : endVariant(duel);
+      return postCardHTML(e.post, variant, { kind: kind, label: label, reason: e.reason });
+    }).join('');
+
+    return '<section class="modal-section"><h3>Duel timeline</h3>' + cards + '</section>';
+  }
+
+  // End card accent: decisive outcomes (win/loss/both-loss) read as danger-red,
+  // neutral outcomes (draw/no-contest) as muted-grey.
+  function endVariant(duel) {
+    var o = duel.outcome;
+    return (o === 'draw' || o === 'no-contest') ? 'end-neutral' : 'end-decisive';
   }
 
   // Build a duel detail modal overlay element. Pure: data in, element out.
@@ -275,10 +343,8 @@
     var winnerStat = ended && duel.winner
       ? statCell('Winner', '<a href="#user/' + encodeURIComponent(duel.winner) + '" class="duel-user">' + escapeHtml(duel.winner) + '</a>', '', '')
       : '';
-    var endReason = duel.endReason
-      ? '<section class="modal-section"><h3>End reason</h3><blockquote class="end-quote">' +
-        escapeHtml(duel.endReason) + '</blockquote></section>'
-      : '';
+
+    var timeline = duelTimelineHTML(duel);
 
     var overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
@@ -310,11 +376,7 @@
           '<section class="modal-section"><h3>Pair activity</h3>' +
             '<div class="sparkline-lg">' + (renderSparkline ? renderSparkline(duel.sparkline) : '') + '</div>' +
           '</section>' +
-          (duel.startPost || duel.endPost ? '<section class="modal-section"><h3>Messages</h3>' +
-            postCardHTML(duel.startPost, 'start') +
-            (duel.endPost ? postCardHTML(duel.endPost, 'end') : '<div class="post-card post-card--end post-card--empty"><div class="post-card__placeholder">No end message yet</div></div>') +
-          '</section>' : '') +
-          endReason +
+          timeline +
         '</div>' +
       '</div>';
 
@@ -450,6 +512,7 @@
       buildUserModal: buildUserModal,
       buildDuelModal: buildDuelModal,
       buildNotFoundModal: buildNotFoundModal,
+      duelTimelineHTML: duelTimelineHTML,
     };
   }
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this));

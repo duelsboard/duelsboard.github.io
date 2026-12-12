@@ -23,6 +23,70 @@ function buildPostRef(post) {
   };
 }
 
+// ===== Lifecycle event reason derivation =====
+
+// Derive a human-readable reason for how a duel started, from post text
+// heuristics. Detection branches in isStart() do not distinguish these, so we
+// classify from the body/mentions of the triggering post.
+function deriveStartReason(post) {
+  const body = norm(post.body);
+  const author = post.author;
+  const mentions = parseMentionsFromBody(post.body).filter(m => m !== author);
+
+  // Organizer commission: ZenMode posting a "X vs Y" or explicit commission.
+  if (author === 'ZenMode' &&
+      /(commission|game\s+on|begins|starts|officially|\bvs\b|can\s+duel)/i.test(body)) {
+    return 'Commissioned by @' + author;
+  }
+
+  // Acceptance of a pending challenge.
+  if (/\bi\s+accept\b|\bwe\s+accept\b|\bchallenge\s+accepted\b|\bi'?d\s+be\s+happy\s+to\s+duel\b/i.test(body)) {
+    const other = mentions[0];
+    return other ? 'Accepted challenge from @' + other : 'Accepted challenge';
+  }
+
+  // Any author commissioning a named matchup.
+  if (/\bcommission/i.test(body)) {
+    return 'Commissioned by @' + author;
+  }
+
+  // Challenge: a @mention plus duel/challenge vocabulary issued by the author.
+  if (mentions.length > 0 && /(duel|challenge|fight|match)/i.test(body)) {
+    return 'Challenge issued by @' + author;
+  }
+
+  return 'Duel started';
+}
+
+// Reason line for a grace-period restart event. `days` = days since (re)start,
+// `n` = which restart this is (1 or 2).
+function restartReason(post, days, n) {
+  const d = Math.max(0, Math.floor(days));
+  return '@' + post.author + ' confessed within grace period (day ' + d +
+    ' \u2264 3). Restart ' + n + ' of 2.';
+}
+
+// Push a restart event onto a duel and bump its restart counter.
+function applyGraceRestart(duel, post, days) {
+  duel.restarts++;
+  duel.startEpoch = post.epoch;
+  duel.startDate = post.timestamp;
+  duel.restartEvents.push({
+    kind: 'restart',
+    reason: restartReason(post, days, duel.restarts),
+    post: buildPostRef(post),
+    restartNumber: duel.restarts,
+  });
+}
+
+// End a duel, recording both the backward-compat endPost and the endEvent.
+// `post` is a raw post object (or null); it is converted to a post ref.
+function setDuelEnd(duel, reason, post) {
+  const ref = buildPostRef(post);
+  duel.endPost = ref;
+  duel.endEvent = { kind: 'end', reason, post: ref };
+}
+
 function findLastPostBy(sorted, userIdx, duel) {
   // Find the chronologically-last post by userIdx that falls within duel's time range
   let last = null;
@@ -547,7 +611,7 @@ function computeDuels(posts) {
               existing.outcome = 'no-contest';
               existing.endDate = post.timestamp;
               existing.winner = null;
-              existing.endPost = buildPostRef(findLastPostInDuel(sorted, existing));
+              setDuelEnd(existing, 'Superseded by a new duel for @' + p, findLastPostInDuel(sorted, existing));
               delete userActiveDuel[p];
               const idx = activeDuels.indexOf(existing);
               if (idx !== -1) activeDuels.splice(idx, 1);
@@ -578,6 +642,9 @@ function computeDuels(posts) {
           detectionMethod: 'start-detected',
           startPost: buildPostRef(post),
           endPost: null,
+          startEvent: { kind: 'start', reason: deriveStartReason(post), post: buildPostRef(post) },
+          endEvent: null,
+          restartEvents: [],
         };
 
         duels.push(duel);
@@ -602,9 +669,7 @@ function computeDuels(posts) {
         if (endType === 'concession' && isConfession(post)) {
           const daysSinceStart = (post.epoch - duel.startEpoch) / 86400;
           if (daysSinceStart <= 3 && duel.restarts < 2) {
-            duel.restarts++;
-            duel.startEpoch = post.epoch;
-            duel.startDate = post.timestamp;
+            applyGraceRestart(duel, post, daysSinceStart);
             continue;
           } else if (duel.restarts >= 2 && daysSinceStart <= 3) {
             // 3rd grace confession → the confessor loses
@@ -614,7 +679,7 @@ function computeDuels(posts) {
             duel.winner = winner;
             duel.endDate = post.timestamp;
             duel.endEpoch = post.epoch;
-            duel.endPost = buildPostRef(post);
+            setDuelEnd(duel, '@' + post.author + ' used all 2 grace restarts', post);
             for (const p of duel.participants) delete userActiveDuel[p];
             const aidx = activeDuels.indexOf(duel);
             if (aidx !== -1) activeDuels.splice(aidx, 1);
@@ -629,7 +694,7 @@ function computeDuels(posts) {
             duel.winner = null;
             duel.endDate = post.timestamp;
             duel.endEpoch = post.epoch;
-            duel.endPost = buildPostRef(post);
+            setDuelEnd(duel, 'Called a draw', post);
             for (const p of duel.participants) delete userActiveDuel[p];
             { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
             break;
@@ -640,7 +705,7 @@ function computeDuels(posts) {
             duel.winner = w || duel.participants[0];
             duel.endDate = post.timestamp;
             duel.endEpoch = post.epoch;
-            duel.endPost = buildPostRef(post);
+            setDuelEnd(duel, 'Concession by @' + post.author, post);
             for (const p of duel.participants) delete userActiveDuel[p];
             { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
             break;
@@ -651,7 +716,7 @@ function computeDuels(posts) {
             duel.winner = dw || duel.participants[0];
             duel.endDate = post.timestamp;
             duel.endEpoch = post.epoch;
-            duel.endPost = buildPostRef(post);
+            setDuelEnd(duel, 'Win by default for @' + (dw || duel.participants[0]), post);
             for (const p of duel.participants) delete userActiveDuel[p];
             { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
             break;
@@ -663,7 +728,7 @@ function computeDuels(posts) {
               duel.winner = uw;
               duel.endDate = post.timestamp;
               duel.endEpoch = post.epoch;
-              duel.endPost = buildPostRef(post);
+              setDuelEnd(duel, 'Concession by @' + post.author, post);
               for (const p of duel.participants) delete userActiveDuel[p];
               { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
             }
@@ -681,9 +746,7 @@ function computeDuels(posts) {
       if (duel && duel.participants.includes(post.author)) {
         const daysSinceStart = (post.epoch - duel.startEpoch) / 86400;
         if (daysSinceStart <= 3 && duel.restarts < 2) {
-          duel.restarts++;
-          duel.startEpoch = post.epoch;
-          duel.startDate = post.timestamp;
+          applyGraceRestart(duel, post, daysSinceStart);
           continue;
         } else if (duel.restarts >= 2 && daysSinceStart <= 3) {
           // 3rd grace confession → confessor loses
@@ -693,7 +756,7 @@ function computeDuels(posts) {
           duel.winner = winner;
           duel.endDate = post.timestamp;
           duel.endEpoch = post.epoch;
-          duel.endPost = buildPostRef(post);
+          setDuelEnd(duel, '@' + post.author + ' used all 2 grace restarts', post);
           for (const p of duel.participants) delete userActiveDuel[p];
           { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
           continue;
@@ -728,7 +791,7 @@ function computeDuels(posts) {
       duel.winner = null;
       duel.endDate = sorted[sorted.length - 1].timestamp;
       duel.endEpoch = lastEpoch;
-      duel.endPost = buildPostRef(findLastPostInDuel(sorted, duel));
+      setDuelEnd(duel, 'Both silent for 14+ days \u2014 duel ruled no contest for both', findLastPostInDuel(sorted, duel));
     } else if (days1 > 7 && days2 <= 7) {
       duel.status = 'ended';
       duel.outcome = 'win';
@@ -736,7 +799,7 @@ function computeDuels(posts) {
       duel.endDate = sorted[sorted.length - 1].timestamp;
       duel.endEpoch = lastEpoch;
       duel.detectionMethod = 'one-sided-silence';
-      duel.endPost = buildPostRef(findLastPostBy(sorted, p2, duel));
+      setDuelEnd(duel, '@' + p1 + ' silent for 7+ days \u2014 win by silence for @' + p2, findLastPostBy(sorted, p2, duel));
     } else if (days2 > 7 && days1 <= 7) {
       duel.status = 'ended';
       duel.outcome = 'win';
@@ -744,7 +807,7 @@ function computeDuels(posts) {
       duel.endDate = sorted[sorted.length - 1].timestamp;
       duel.endEpoch = lastEpoch;
       duel.detectionMethod = 'one-sided-silence';
-      duel.endPost = buildPostRef(findLastPostBy(sorted, p1, duel));
+      setDuelEnd(duel, '@' + p2 + ' silent for 7+ days \u2014 win by silence for @' + p1, findLastPostBy(sorted, p1, duel));
     } else {
       const maxSilence = Math.max(days1, days2);
       duel.status = maxSilence > 7 ? 'stale' : 'active';
@@ -916,5 +979,7 @@ module.exports = {
   computeDuelStats,
   computeSparklineFromPosts,
   buildPostRef,
+  deriveStartReason,
+  restartReason,
   THREAD_PERMALINK_BASE,
 };

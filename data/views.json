@@ -1,6 +1,6 @@
 {
   "meta": {
-    "lastUpdated": "2026-12-12T01:55:51.118Z",
+    "lastUpdated": "2026-12-12T02:17:39.635Z",
     "schemaVersion": 2,
     "totalPosts": 2068,
     "totalUsers": 49
@@ -833,6 +833,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3791522",
         "timestamp": "2024-05-16T17:32:12-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Commissioned by @ZenMode",
+        "post": {
+          "text": "yes sounds good. KOmega vs Timonk begins",
+          "author": "ZenMode",
+          "postId": 3784885,
+          "postNumber": 27,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3784885",
+          "timestamp": "2024-05-03T07:53:35-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @KOmega",
+        "post": {
+          "text": "Hi timonk. Sorry for the inactivity. I relapsed and lose the duel. Rematch?",
+          "author": "KOmega",
+          "postId": 3791522,
+          "postNumber": 99,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3791522",
+          "timestamp": "2024-05-16T17:32:12-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0
@@ -889,6 +914,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3802332",
         "timestamp": "2024-06-07T01:57:00-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Commissioned by @ZenMode",
+        "post": {
+          "text": "Thank you both for your participation. @KingPiece Vs @Asklepios is commissioned! Good luck both fighters.",
+          "author": "ZenMode",
+          "postId": 3786467,
+          "postNumber": 47,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3786467",
+          "timestamp": "2024-05-06T12:15:22-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @Polemistes",
+        "post": {
+          "text": "Sorry @KingPiece , I have relapsed unfortunately so this duel goes to you\n\nI would like a rematch though if you are a keen?",
+          "author": "Polemistes",
+          "postId": 3802332,
+          "postNumber": 178,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3802332",
+          "timestamp": "2024-06-07T01:57:00-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0,
@@ -948,6 +998,58 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3788496",
         "timestamp": "2024-05-10T08:39:04-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Commissioned by @ZenMode",
+        "post": {
+          "text": "Match commissioned!\n\n@Lou Bloom Vs @Toni7",
+          "author": "ZenMode",
+          "postId": 3785577,
+          "postNumber": 40,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3785577",
+          "timestamp": "2024-05-04T16:23:44-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "@Toni7 used all 2 grace restarts",
+        "post": {
+          "text": "Maybe you won becaouse I have relapsed yesterday.",
+          "author": "Toni7",
+          "postId": 3788496,
+          "postNumber": 62,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3788496",
+          "timestamp": "2024-05-10T08:39:04-0400"
+        }
+      },
+      "restartEvents": [
+        {
+          "kind": "restart",
+          "reason": "@ZenMode confessed within grace period (day 2 ≤ 3). Restart 1 of 2.",
+          "post": {
+            "text": "@Goodstreak I have relapsed, but it was under 3 days. We continue but I am on my last chance.",
+            "author": "ZenMode",
+            "postId": 3786847,
+            "postNumber": 51,
+            "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3786847",
+            "timestamp": "2024-05-07T03:34:00-0400"
+          },
+          "restartNumber": 1
+        },
+        {
+          "kind": "restart",
+          "reason": "@Deleted Account confessed within grace period (day 2 ≤ 3). Restart 2 of 2.",
+          "post": {
+            "text": "@Toni7 you won, mate. I relapsed.\n\nGonna take some time to recover. Will join the challenge again next week seeking a challenge. Stay strong, mates.",
+            "author": "Deleted Account",
+            "postId": 3788335,
+            "postNumber": 60,
+            "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3788335",
+            "timestamp": "2024-05-10T00:51:05-0400"
+          },
+          "restartNumber": 2
+        }
+      ],
       "sparkline": {
         "weeks": [],
         "recentDays": []
@@ -994,6 +1096,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3805083",
         "timestamp": "2024-06-12T18:14:38-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Accepted challenge",
+        "post": {
+          "text": "I accept, let's rematch. I want my win back. On day 5 currently",
+          "author": "KOmega",
+          "postId": 3795853,
+          "postNumber": 141,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3795853",
+          "timestamp": "2024-05-25T06:11:09-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @KOmega",
+        "post": {
+          "text": "@timonk I lose , full blown relapse. You take the win.\n\nI will wait for a new challenger",
+          "author": "KOmega",
+          "postId": 3805083,
+          "postNumber": 212,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3805083",
+          "timestamp": "2024-06-12T18:14:38-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [],
         "recentDays": []
@@ -1040,6 +1167,45 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4176805",
         "timestamp": "2026-12-02T13:24:24-0500"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Commissioned by @ZenMode",
+        "post": {
+          "text": "Welcome back bluedragon! You can duel @Still Balling  .will be a great match",
+          "author": "ZenMode",
+          "postId": 3796302,
+          "postNumber": 147,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3796302",
+          "timestamp": "2024-05-26T08:23:59-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Superseded by a new duel for @ZenMode",
+        "post": {
+          "text": "@luxtorpedayou want to duel me ?",
+          "author": "ZenMode",
+          "postId": 4176805,
+          "postNumber": 2049,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4176805",
+          "timestamp": "2026-12-02T13:24:24-0500"
+        }
+      },
+      "restartEvents": [
+        {
+          "kind": "restart",
+          "reason": "@ZenMode confessed within grace period (day 0 ≤ 3). Restart 1 of 2.",
+          "post": {
+            "text": "Dammit I relapsed @Toni7",
+            "author": "ZenMode",
+            "postId": 3796547,
+            "postNumber": 152,
+            "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3796547",
+            "timestamp": "2024-05-26T18:20:55-0400"
+          },
+          "restartNumber": 1
+        }
+      ],
       "sparkline": {
         "weeks": [],
         "recentDays": []
@@ -1086,6 +1252,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3804812",
         "timestamp": "2024-06-12T05:29:01-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Commissioned by @ZenMode",
+        "post": {
+          "text": "Toni 7 vs sold snake match commissioned",
+          "author": "ZenMode",
+          "postId": 3801248,
+          "postNumber": 174,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3801248",
+          "timestamp": "2024-06-04T18:49:25-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @Toni7",
+        "post": {
+          "text": "@Solid Snake 582 I have relapsed. You won this round.",
+          "author": "Toni7",
+          "postId": 3804812,
+          "postNumber": 205,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3804812",
+          "timestamp": "2024-06-12T05:29:01-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [],
         "recentDays": []
@@ -1132,6 +1323,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3808960",
         "timestamp": "2024-06-21T16:10:49-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "I can definitely challenge you and win ! Let's do it.",
+          "author": "ZenMode",
+          "postId": 3804883,
+          "postNumber": 210,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3804883",
+          "timestamp": "2024-06-12T09:30:10-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Win by default for @ZenMode",
+        "post": {
+          "text": "@ZenMode  As far as I can tell, @Goodstreak  has not posted since June 2nd. Do I win the duel by default?",
+          "author": "Simorgh",
+          "postId": 3808960,
+          "postNumber": 239,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3808960",
+          "timestamp": "2024-06-21T16:10:49-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [],
         "recentDays": []
@@ -1178,6 +1394,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3805400",
         "timestamp": "2024-06-13T12:34:22-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "Let's do it! Watch out for the V-Triggeerrrrr",
+          "author": "KOmega",
+          "postId": 3805227,
+          "postNumber": 214,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3805227",
+          "timestamp": "2024-06-13T03:46:02-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Called a draw",
+        "post": {
+          "text": "@KOmega Well, maybe it was a draw, because I played a game with some nude images for 4h today (no MO). I wanted to declare my defeat, but then I saw your post.\n\n@zenmod you decide whether that counts as a win or a draw.\n\nGood luck for your duel with Solid Snake. I'll wait for another opponent.\n\n@Toni7 , @Polemistes or @KingPiece . Is anyone interested in a duel?",
+          "author": "timonk",
+          "postId": 3805400,
+          "postNumber": 216,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3805400",
+          "timestamp": "2024-06-13T12:34:22-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [],
         "recentDays": []
@@ -1224,6 +1465,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3811825",
         "timestamp": "2024-06-27T10:37:30-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "Sure. Lets do it.",
+          "author": "Toni7",
+          "postId": 3805454,
+          "postNumber": 217,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3805454",
+          "timestamp": "2024-06-13T15:32:41-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @timonk",
+        "post": {
+          "text": "@Toni7 I've PMOed, you won this round. I will try to go back to my very strickt reset-rules. Do you want to continue or change dueling partners?\n\n( @ZenMode )",
+          "author": "timonk",
+          "postId": 3811825,
+          "postNumber": 252,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3811825",
+          "timestamp": "2024-06-27T10:37:30-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0
@@ -1280,6 +1546,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3811316",
         "timestamp": "2024-06-26T12:37:04-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Accepted challenge",
+        "post": {
+          "text": "I accept, you are on 200 days streak, that's great!",
+          "author": "bluedragon9",
+          "postId": 3806454,
+          "postNumber": 229,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3806454",
+          "timestamp": "2024-06-16T02:06:12-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @bluedragon9",
+        "post": {
+          "text": "Hey you win, I relapsed, and it was a hard relapse followed by chaser, I hope I will recover.",
+          "author": "bluedragon9",
+          "postId": 3811316,
+          "postNumber": 249,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3811316",
+          "timestamp": "2024-06-26T12:37:04-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0
@@ -1336,6 +1627,45 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4178610",
         "timestamp": "2026-12-08T19:55:01-0500"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "let's do it",
+          "author": "WonderingKid21",
+          "postId": 3821324,
+          "postNumber": 277,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3821324",
+          "timestamp": "2024-07-16T22:46:38-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Superseded by a new duel for @WonderingKid21",
+        "post": {
+          "text": "I worked 15h today and when I was in my hotel, room I PMOed. I had the thought that situation like this ended badly in the past, but I didn't made a plan to do something against it. I think this would have been doable, but I failed.",
+          "author": "timonk",
+          "postId": 4178610,
+          "postNumber": 2064,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4178610",
+          "timestamp": "2026-12-08T19:55:01-0500"
+        }
+      },
+      "restartEvents": [
+        {
+          "kind": "restart",
+          "reason": "@WonderingKid21 confessed within grace period (day 1 ≤ 3). Restart 1 of 2.",
+          "post": {
+            "text": "I relapsed on Tuesday .. in a day or so, i will be back to 3 days inshallah.. if u r available by then .. we can duel",
+            "author": "WonderingKid21",
+            "postId": 3821863,
+            "postNumber": 283,
+            "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3821863",
+            "timestamp": "2024-07-18T03:49:04-0400"
+          },
+          "restartNumber": 1
+        }
+      ],
       "sparkline": {
         "weeks": [],
         "recentDays": []
@@ -1382,6 +1712,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3839746",
         "timestamp": "2024-08-25T05:43:13-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "I'm ready\n\nLets do it!\n\n@ZenMode",
+          "author": "blue-sky-900",
+          "postId": 3822645,
+          "postNumber": 288,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3822645",
+          "timestamp": "2024-07-19T13:09:55-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @Toni7",
+        "post": {
+          "text": "I guees @ZenMode didn't check in for more then a week. By the rules you won.",
+          "author": "Toni7",
+          "postId": 3839746,
+          "postNumber": 377,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3839746",
+          "timestamp": "2024-08-25T05:43:13-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0,
@@ -1442,6 +1797,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3824611",
         "timestamp": "2024-07-23T14:21:34-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "@Toni7 let's do this",
+          "author": "WonderingKid21",
+          "postId": 3823003,
+          "postNumber": 289,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3823003",
+          "timestamp": "2024-07-20T10:25:56-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @WonderingKid21",
+        "post": {
+          "text": "you win my friend @Toni7\n\ngood luck in what is beyond",
+          "author": "WonderingKid21",
+          "postId": 3824611,
+          "postNumber": 297,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3824611",
+          "timestamp": "2024-07-23T14:21:34-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [],
         "recentDays": []
@@ -1488,6 +1868,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3842100",
         "timestamp": "2024-08-30T04:06:03-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "Lets do it",
+          "author": "bluedragon9",
+          "postId": 3838323,
+          "postNumber": 369,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3838323",
+          "timestamp": "2024-08-22T00:33:56-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @Simorgh",
+        "post": {
+          "text": "Honestly @timonk I did manage, but I relapsed last night. Which means that you won round 1! Up for a re-match?",
+          "author": "Simorgh",
+          "postId": 3842100,
+          "postNumber": 396,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3842100",
+          "timestamp": "2024-08-30T04:06:03-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0
@@ -1544,6 +1949,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3875688",
         "timestamp": "2024-11-18T10:43:47-0500"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "Okey. Awesome. Lets do it.",
+          "author": "Toni7",
+          "postId": 3846902,
+          "postNumber": 423,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3846902",
+          "timestamp": "2024-09-10T04:55:28-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @Mad Scientist",
+        "post": {
+          "text": "@bluedragon9\n\nJust relapsed today you win",
+          "author": "Mad Scientist",
+          "postId": 3875688,
+          "postNumber": 573,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3875688",
+          "timestamp": "2024-11-18T10:43:47-0500"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0,
@@ -1608,6 +2038,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3881696",
         "timestamp": "2024-11-30T11:52:32-0500"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "I'm ready",
+          "author": "blue-sky-900",
+          "postId": 3875840,
+          "postNumber": 574,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3875840",
+          "timestamp": "2024-11-18T16:12:46-0500"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @Toni7",
+        "post": {
+          "text": "I have lost my discipline. You win.",
+          "author": "Toni7",
+          "postId": 3881696,
+          "postNumber": 615,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3881696",
+          "timestamp": "2024-11-30T11:52:32-0500"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0
@@ -1664,6 +2119,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4178046",
         "timestamp": "2026-12-06T22:49:44-0500"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "I'm ready\n\nCheck in @Chrispl\n\nJust one more day",
+          "author": "blue-sky-900",
+          "postId": 3887153,
+          "postNumber": 654,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3887153",
+          "timestamp": "2024-12-11T09:26:41-0500"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Superseded by a new duel for @blue-sky-900",
+        "post": {
+          "text": "@timonk Checking in :)",
+          "author": "Chrispl",
+          "postId": 4178046,
+          "postNumber": 2060,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4178046",
+          "timestamp": "2026-12-06T22:49:44-0500"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0,
@@ -1739,6 +2219,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3901600",
         "timestamp": "2025-01-08T09:33:25-0500"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "Lets do it!",
+          "author": "Toni7",
+          "postId": 3895390,
+          "postNumber": 694,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3895390",
+          "timestamp": "2024-12-28T21:05:36-0500"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @bluedragon9",
+        "post": {
+          "text": "@Toni7 you won, its been few days already since I relapsed. Sorry I wasn't active online",
+          "author": "bluedragon9",
+          "postId": 3901600,
+          "postNumber": 711,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3901600",
+          "timestamp": "2025-01-08T09:33:25-0500"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0
@@ -1795,6 +2300,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3923840",
         "timestamp": "2025-02-19T06:20:15-0500"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Accepted challenge",
+        "post": {
+          "text": "Sorry I was confused. I misread the default rules as \"O not allowed\". I accept with no P and no M.",
+          "author": "Eric++;",
+          "postId": 3918972,
+          "postNumber": 783,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3918972",
+          "timestamp": "2025-02-09T07:56:41-0500"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @Eric++;",
+        "post": {
+          "text": "Relapsed\n\nYou win this one\n\n@cucumber22",
+          "author": "Eric++;",
+          "postId": 3923840,
+          "postNumber": 830,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3923840",
+          "timestamp": "2025-02-19T06:20:15-0500"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0
@@ -1851,6 +2381,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3935851",
         "timestamp": "2025-03-15T09:58:08-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "Let's do it. I'm on a day 3 as well.\n\n(No PMO) Do you agree to duel on no PMO or just no PM?",
+          "author": "LiquidLight",
+          "postId": 3932435,
+          "postNumber": 914,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3932435",
+          "timestamp": "2025-03-08T12:37:19-0500"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @LiquidLight",
+        "post": {
+          "text": "I got tempted and failed. Congratulations @bluedragon9 you won",
+          "author": "LiquidLight",
+          "postId": 3935851,
+          "postNumber": 944,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3935851",
+          "timestamp": "2025-03-15T09:58:08-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [],
         "recentDays": [
@@ -1905,6 +2460,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4174631",
         "timestamp": "2026-11-24T17:28:00-0500"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Commissioned by @ZenMode",
+        "post": {
+          "text": "ok blu-sky-900 vs toni 7 is officially the first match in the new season.",
+          "author": "ZenMode",
+          "postId": 4008735,
+          "postNumber": 1266,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4008735",
+          "timestamp": "2025-08-11T17:27:54-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Superseded by a new duel for @blue-sky-900",
+        "post": {
+          "text": "Check-in\n\n@Toni7\n\nJust one more day",
+          "author": "blue-sky-900",
+          "postId": 4174631,
+          "postNumber": 2025,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4174631",
+          "timestamp": "2026-11-24T17:28:00-0500"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0,
@@ -1980,6 +2560,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4073438",
         "timestamp": "2026-01-13T06:30:19-0500"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Accepted challenge from @gummy3434",
+        "post": {
+          "text": "@gummy3434 Yes, challenge accepted. Are there any specific rules to play this or just post daily?",
+          "author": "ImFighter",
+          "postId": 4064636,
+          "postNumber": 1540,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4064636",
+          "timestamp": "2025-12-21T09:53:09-0500"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @gummy3434",
+        "post": {
+          "text": "@ImFighter\n\nI relapsed, you won",
+          "author": "gummy3434",
+          "postId": 4073438,
+          "postNumber": 1696,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4073438",
+          "timestamp": "2026-01-13T06:30:19-0500"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0,
@@ -2038,6 +2643,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4174631",
         "timestamp": "2026-11-24T17:28:00-0500"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "Let's do it!",
+          "author": "blue-sky-900",
+          "postId": 4073538,
+          "postNumber": 1697,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4073538",
+          "timestamp": "2026-01-13T11:35:20-0500"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Both silent for 14+ days — duel ruled no contest for both",
+        "post": {
+          "text": "Check-in\n\n@Toni7\n\nJust one more day",
+          "author": "blue-sky-900",
+          "postId": 4174631,
+          "postNumber": 2025,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4174631",
+          "timestamp": "2026-11-24T17:28:00-0500"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           1,
@@ -2113,6 +2743,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4090263",
         "timestamp": "2026-02-28T21:46:58-0500"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "Sure let's duel day 1",
+          "author": "ZenMode",
+          "postId": 4074568,
+          "postNumber": 1712,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4074568",
+          "timestamp": "2026-01-15T16:51:08-0500"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @Reghu",
+        "post": {
+          "text": "@Chrispl\n\nI had a reset yesterday brother. Sorry to let this happen, but you win brother. Congratss.\n\nUp for a rematch/ anyone up for a duel?",
+          "author": "Reghu",
+          "postId": 4090263,
+          "postNumber": 1865,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4090263",
+          "timestamp": "2026-02-28T21:46:58-0500"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0,
@@ -2174,6 +2829,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4098950",
         "timestamp": "2026-03-28T19:11:10-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Challenge issued by @bluedragon9",
+        "post": {
+          "text": "Let's duel!!! @KingPiece check in",
+          "author": "bluedragon9",
+          "postId": 4096873,
+          "postNumber": 1900,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4096873",
+          "timestamp": "2026-03-22T01:49:30-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @bluedragon9",
+        "post": {
+          "text": "You win, I relapsed yesterday, sorry",
+          "author": "bluedragon9",
+          "postId": 4098950,
+          "postNumber": 1912,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4098950",
+          "timestamp": "2026-03-28T19:11:10-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [],
         "recentDays": [
@@ -2228,6 +2908,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4142021",
         "timestamp": "2026-08-13T10:59:59-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Duel started",
+        "post": {
+          "text": "Let's duel",
+          "author": "bluedragon9",
+          "postId": 4139632,
+          "postNumber": 1985,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4139632",
+          "timestamp": "2026-08-06T12:45:22-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @Simorgh",
+        "post": {
+          "text": "@bluedragon9 I relapsed yesterday. You won. Let's start over.",
+          "author": "Simorgh",
+          "postId": 4142021,
+          "postNumber": 1986,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4142021",
+          "timestamp": "2026-08-13T10:59:59-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [],
         "recentDays": []
@@ -2274,6 +2979,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4156135",
         "timestamp": "2026-09-28T11:44:20-0400"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Challenge issued by @sisifus",
+        "post": {
+          "text": "@bluedragon9\n\nlets duel\n\nReport\n\n&#8203;",
+          "author": "sisifus",
+          "postId": 4153438,
+          "postNumber": 1999,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4153438",
+          "timestamp": "2026-09-20T13:19:43-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @bluedragon9",
+        "post": {
+          "text": "I relapsed yesterday, you won. but since it's only been 3 days, want to continue a fresh battle?",
+          "author": "bluedragon9",
+          "postId": 4156135,
+          "postNumber": 2002,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4156135",
+          "timestamp": "2026-09-28T11:44:20-0400"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [
           0
@@ -2330,6 +3060,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4179312",
         "timestamp": "2026-12-11T08:00:59-0500"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Challenge issued by @luxtorpeda",
+        "post": {
+          "text": "@bluedragon9  I would be happy to duel you. I'm also back from a long break, with parts I'm not too proud of. Didn't plan this but heck, why not. If you're up for it,, I would like to do no PMO, I'll do my best to check in everyday to get a habit going, otherwise not longer than a week break unless I let you know I'll be away.\n\n@ZenMode I've dueled in the past and it's incredible you're still around. Thank you for this.",
+          "author": "luxtorpeda",
+          "postId": 4175692,
+          "postNumber": 2037,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4175692",
+          "timestamp": "2026-11-28T18:34:48-0500"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Superseded by a new duel for @bluedragon9",
+        "post": {
+          "text": "Yup, I do, @ZenMode has not been responding for a week, I didn't really agree with him on how often the check-ins should be but that feels long enough. I'm sorry if I misinterpreted it, ZenMode!\n\n@bluedragon9 what would be the max interval between check-ins you want to agree on?",
+          "author": "luxtorpeda",
+          "postId": 4179312,
+          "postNumber": 2068,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4179312",
+          "timestamp": "2026-12-11T08:00:59-0500"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [],
         "recentDays": [
@@ -2384,6 +3139,31 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4176587",
         "timestamp": "2026-12-01T18:32:00-0500"
       },
+      "startEvent": {
+        "kind": "start",
+        "reason": "Commissioned by @ZenMode",
+        "post": {
+          "text": "Cool if bluedragon accepts then its game on",
+          "author": "ZenMode",
+          "postId": 4175937,
+          "postNumber": 2042,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4175937",
+          "timestamp": "2026-11-29T18:05:41-0500"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "reason": "Concession by @timonk",
+        "post": {
+          "text": "@ZenMode, this round goes to you. As I'm sick at home again, I was awake at night and did PMO. The urges were pretty hard. I blocked the site where I relapsed.\n\nMy plan is that I'll try soft mode again, but also limit MO. I hope that is ok for the duels (if not, tell me)\n\nDose it make sense to match me up with Chrispl?",
+          "author": "timonk",
+          "postId": 4176587,
+          "postNumber": 2046,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4176587",
+          "timestamp": "2026-12-01T18:32:00-0500"
+        }
+      },
+      "restartEvents": [],
       "sparkline": {
         "weeks": [],
         "recentDays": []

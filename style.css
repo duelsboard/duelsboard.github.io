@@ -688,12 +688,14 @@ footer {
 .table--duels .col-spark { overflow: hidden; }
 
 /* --- All Duels responsive grid (mobile-first) ---
- * Base = phone (<520): id, participants, status, outcome;
- * sparkline wraps to its own full-width line.
+ * Column order (DOM): outcome, winner, days, id, participants, status,
+ * start, checks, spark.
+ * Base = phone (<520): outcome, id, participants, status; sparkline wraps
+ * to its own full-width line. (The mobile accordion also collapses rows.)
  */
 .table--duels .table-header,
 .table--duels .table-row {
-  grid-template-columns: 2.25rem minmax(6rem, 1fr) 4.25rem 4.75rem;
+  grid-template-columns: 4.75rem 2.5rem minmax(6rem, 1fr) 4.25rem;
   gap: 0.4rem;
   padding: 0.5rem 0.5rem;
 }
@@ -714,13 +716,13 @@ footer {
   display: none;
 }
 
-/* Mid (520–779): add duration, check-ins, sparkline inline.
-   Winner + start stay hidden. */
+/* Mid (520–779): add days + check-ins inline. Winner + start stay hidden.
+   Visible order: outcome, days, id, participants, status, checks, spark. */
 @container (min-width: 520px) {
   .table--duels .table-header,
   .table--duels .table-row {
     grid-template-columns:
-      2.5rem minmax(7rem, 1.5fr) 4.5rem 5rem 3.25rem 4.25rem 7.5rem;
+      4.75rem 3.25rem 2.5rem minmax(7rem, 1.5fr) 4.5rem 4.25rem 7.5rem;
   }
   .table--duels .col-duration,
   .table--duels .col-duel-checkins { display: revert; }
@@ -728,12 +730,12 @@ footer {
   .table--duels .table-header .col-spark { display: revert; }
 }
 
-/* Full (≥780): all columns inline. */
+/* Full (≥780): all columns inline, in the DOM order above. */
 @container (min-width: 780px) {
   .table--duels .table-header,
   .table--duels .table-row {
     grid-template-columns:
-      2.5rem minmax(8rem, 1.5fr) 4.75rem 5.25rem minmax(5rem, 0.9fr) 6.75rem 3.25rem 4.25rem 8rem;
+      4.75rem minmax(5rem, 0.9fr) 3.25rem 2.5rem minmax(8rem, 1.5fr) 4.75rem 6.75rem 4.25rem 8rem;
   }
   .table--duels .col-winner,
   .table--duels .col-start { display: revert; }
@@ -769,17 +771,27 @@ footer {
   border-radius: var(--radius);
   width: 100%;
   max-width: 560px;
-  max-height: 85vh;
+  /* Dynamic viewport height so mobile browser chrome is respected; never
+     overflows. Header is flex-shrink:0 and body is flex:1 overflow-y:auto. */
+  max-height: min(85dvh, 720px);
   display: flex;
   flex-direction: column;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
 }
 .modal--duel { max-width: 620px; }
 
-/* Mobile: near full-screen */
+/* Mobile: near full-screen, sized to the dynamic viewport (100dvh) so the
+   URL/address bar no longer pushes content off-screen. */
 @media (max-width: 519px) {
   .modal-overlay { padding: 0; }
-  .modal { max-width: 100%; max-height: 100vh; height: 100vh; border-radius: 0; }
+  .modal { max-width: 100%; max-height: 100dvh; height: 100dvh; border-radius: 0; }
+}
+
+/* Small screens: reclaim horizontal space with minimal outer padding. Let the
+   modal fit its content (height:auto) so the 0.25rem padding never overflows. */
+@media (max-width: 480px) {
+  .modal-overlay { padding: 0.25rem; }
+  .modal { height: auto; max-height: 100dvh; }
 }
 
 .modal-header {
@@ -907,33 +919,43 @@ footer {
   border-radius: 0 var(--radius) var(--radius) 0;
 }
 
-/* --- Past-duels table (inside user modal) --- */
+/* --- Past-duels table (inside user modal) ---
+ * Column order (DOM): outcome, winner, days, id, status, start, checks, spark.
+ * Participants omitted (the user is always a participant).
+ */
 .past-duels { container-type: inline-size; }
 .table--past .table-header,
 .table--past .table-row {
-  grid-template-columns: 2.25rem minmax(4.5rem, 1fr) 4.25rem 3rem;
+  grid-template-columns: 4.75rem 2.5rem 4.25rem;
   gap: 0.4rem;
   padding: 0.5rem;
 }
+.table--past .col-p-winner,
 .table--past .col-p-start,
-.table--past .col-p-checkins { display: none; }
+.table--past .col-p-checkins,
+.table--past .col-p-days { display: none; }
 .table--past .table-row .col-p-spark { grid-column: 1 / -1; padding-top: 0.25rem; }
 .table--past .table-header .col-p-spark { display: none; }
 
+/* Mid (520–779): add days + checks. Winner + start stay hidden. */
 @container (min-width: 520px) {
   .table--past .table-header,
   .table--past .table-row {
-    grid-template-columns: 2.5rem minmax(4.5rem, 1fr) 4.5rem 4rem 3.5rem 6rem;
+    grid-template-columns: 4.75rem 3.25rem 2.5rem 4.5rem 4.25rem 6.5rem;
   }
-  .table--past .col-p-checkins { display: revert; }
+  .table--past .col-p-checkins,
+  .table--past .col-p-days { display: revert; }
   .table--past .table-row .col-p-spark { grid-column: auto; }
   .table--past .table-header .col-p-spark { display: revert; }
 }
+/* Full (≥780): all columns inline. */
 @container (min-width: 780px) {
   .table--past .table-header,
   .table--past .table-row {
-    grid-template-columns: 2.5rem minmax(5rem, 1fr) 4.75rem 5rem 6.5rem 3.5rem 7rem;
+    grid-template-columns:
+      4.75rem minmax(4.5rem, 1fr) 3.25rem 2.5rem 4.75rem 6.5rem 4.25rem 7rem;
   }
+  .table--past .col-p-winner,
   .table--past .col-p-start { display: revert; }
 }
 
@@ -1172,4 +1194,40 @@ footer {
   font-size: 0.82rem;
   color: var(--muted);
   font-style: italic;
+}
+
+/* ============================================================
+ * Duel lifecycle timeline (start / restart / end events).
+ * Each event card reuses .post-card and adds a badge + reason row.
+ * Accent left-borders: start=green, restart=warning, end=decisive
+ * (danger) or neutral (muted, for draw / no-contest).
+ * ============================================================ */
+.post-card--restart { border-left: 3px solid var(--warning); }
+.post-card--end-decisive { border-left: 3px solid var(--danger); }
+.post-card--end-neutral  { border-left: 3px solid var(--muted); }
+
+.post-card__event {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.event-badge {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  white-space: nowrap;
+}
+.event-badge--start   { background: var(--success); color: #fff; }
+.event-badge--restart { background: var(--warning); color: #1a1a2e; }
+.event-badge--end     { background: var(--danger); color: #fff; }
+
+.event-reason {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--muted);
 }
