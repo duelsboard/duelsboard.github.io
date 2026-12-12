@@ -288,9 +288,23 @@ test('Sparkline is computed correctly', () => {
 
   const spark = duels[0].sparkline;
   assert.ok(spark, 'sparkline should exist');
-  assert.ok(Array.isArray(spark.recentDays), 'recentDays should be array');
-  assert.strictEqual(spark.recentDays.length, 7, 'recentDays should have 7 entries');
-  assert.ok(Array.isArray(spark.weeks), 'weeks should be array');
+  assert.ok(spark.recentDays && !Array.isArray(spark.recentDays),
+    'recentDays is a per-author map, not a flat array');
+  const authors = Object.keys(spark.recentDays);
+  assert.ok(authors.includes('Alice') && authors.includes('Bob'),
+    'recentDays is keyed by each participant');
+  for (const a of authors) {
+    assert.ok(Array.isArray(spark.recentDays[a]), `${a} recentDays is an array`);
+    assert.strictEqual(spark.recentDays[a].length, 7, `${a} recentDays has 7 day buckets`);
+  }
+  const total = authors.reduce((s, a) => s + spark.recentDays[a].reduce((x, y) => x + y, 0), 0);
+  assert.strictEqual(total, 4, 'the 4 check-ins are counted as integer per-author counts');
+  // If any week has data it must also be a per-author map of integer arrays.
+  if (spark.weeks) {
+    for (const a of Object.keys(spark.weeks)) {
+      assert.ok(Array.isArray(spark.weeks[a]), `${a} weeks is an array`);
+    }
+  }
 });
 
 test('Check-in detection: "Check in" at start', () => {

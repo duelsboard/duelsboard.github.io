@@ -839,41 +839,155 @@ function recordCheckIn(duel, post) {
   duel.lastCheckInEpochByUser[author] = post.epoch;
 }
 
-// ===== Sparkline =====
+// ===== Tempo cascade (bucketize into days / weeks / months / years) =====
 
+// Adaptive "cap-and-roll" cascade. Trailing windows, most-recent at the finest
+// scale; older time rolls up one level and is never dropped.
+//   days   : last 7 calendar days
+//   weeks  : last 4 full 7-day weeks before the day window
+//   months : last 12 calendar months before the week window
+//   years  : all remaining older calendar years
+//
+// `epochs` is an array of epoch MILLISECONDS. `refEpoch` is epoch SECONDS used
+// as "now". Returns right-aligned integer-count arrays (newest last). Coarser
+// scales (months/years) are omitted entirely when there is no data to fill them.
+//
+// Returns { recentDays, weeks, months, years, hasData }.
+function bucketizeEpochs(epochs, refEpoch) {
+  const DAY = 86400000;
+  const ref = new Date(refEpoch * 1000);
+  // Anchor to local midnight of the reference day so day/week bins are calendar-aligned.
+  const refDay = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate()).getTime();
+  const dayWindowStart = refDay - 6 * DAY;   // start of the last-7-days window
+  const weekWindowStart = dayWindowStart - 4 * 7 * DAY;
+
+  const days = new Array(7).fill(0);
+  const subDay = [];   // epochs older than the day window
+  for (const ms of epochs) {
+    if (ms >= dayWindowStart) {
+      const idx = Math.min(6, Math.max(0, Math.floor((ms - dayWindowStart) / DAY)));
+      days[idx]++;
+    } else {
+      subDay.push(ms);
+    }
+  }
+
+  // Weeks: 7-day slots tiled backwards, slot 0 = [dayWindowStart-7d, dayWindowStart).
+  const weekHist = {};        // slot -> count (slot 0..3)
+  const preWeek = [];         // epochs older than the week window (roll to months)
+  let maxWeekSlot = -1;
+  for (const ms of subDay) {
+    const slot = Math.floor((dayWindowStart - ms - 1) / (7 * DAY));
+    if (slot >= 0 && slot < 4) {
+      weekHist[slot] = (weekHist[slot] || 0) + 1;
+      if (slot > maxWeekSlot) maxWeekSlot = slot;
+    } else {
+      preWeek.push(ms);
+    }
+  }
+  // weeks array: length = oldest populated slot + 1 (trailing-leading-empty trim),
+  // right-aligned so index (len-1) is slot 0.
+  const weeks = [];
+  for (let s = maxWeekSlot; s >= 0; s--) weeks.push(weekHist[s] || 0);
+
+  // Months: calendar-month bins for epochs older than the week window, capped at
+  // 12 months back from the week-window boundary. Older rolls to years.
+  const regionEnd = new Date(weekWindowStart);
+  const regionMonthIdx = regionEnd.getFullYear() * 12 + regionEnd.getMonth();
+  const monthHist = {};       // back(0..) -> count
+  const preMonth = [];        // epochs older than the 12-month window (roll to years)
+  let maxMonthBack = -1;
+  for (const ms of preWeek) {
+    const d = new Date(ms);
+    const back = regionMonthIdx - (d.getFullYear() * 12 + d.getMonth());
+    if (back >= 0 && back < 12) {
+      monthHist[back] = (monthHist[back] || 0) + 1;
+      if (back > maxMonthBack) maxMonthBack = back;
+    } else {
+      preMonth.push(ms);
+    }
+  }
+  const months = [];
+  for (let b = maxMonthBack; b >= 0; b--) months.push(monthHist[b] || 0);
+
+  // Years: all remaining older calendar years.
+  const yearHist = {};
+  for (const ms of preMonth) {
+    const y = new Date(ms).getFullYear();
+    yearHist[y] = (yearHist[y] || 0) + 1;
+  }
+  const years = [];
+  if (preMonth.length) {
+    let minYear = Infinity;
+    for (const ms of preMonth) { const y = new Date(ms).getFullYear(); if (y < minYear) minYear = y; }
+    const maxYear = Math.max(...preMonth.map(ms => new Date(ms).getFullYear()));
+    for (let y = minYear; y <= maxYear; y++) years.push(yearHist[y] || 0);
+  }
+
+  const out = { recentDays: days };
+  if (weeks.length) out.weeks = weeks;
+  if (months.length) out.months = months;
+  if (years.length) out.years = years;
+  out.hasData = epochs.length > 0;
+  return out;
+}
+
+// Build the per-duel, per-author tempo schema (§8a): integer check-in counts
+// split by post.author, right-aligned trailing windows. Empty arrays for
+// authors with no check-ins so the compact view can sum element-wise.
 function computeSparklineFromPosts(duel, posts, refEpoch) {
   const DAY = 86400;
   const duelStart = duel.startEpoch || new Date(duel.startDate).getTime() / 1000;
   const duelEnd = duel.endEpoch || (duel.endDate ? new Date(duel.endDate).getTime() / 1000 : refEpoch);
 
-  const checkInEpochs = [];
+  const byAuthor = {};
+  for (const p of duel.participants) byAuthor[p] = [];
   for (const post of posts) {
     if (post.epoch < duelStart) continue;
     if (post.epoch > duelEnd + DAY) continue;
     if (!duel.participants.includes(post.author)) continue;
     if (!isCheckIn(post)) continue;
-    checkInEpochs.push(post.epoch);
+    if (!byAuthor[post.author]) byAuthor[post.author] = [];
+    byAuthor[post.author].push(post.epoch * 1000);
   }
 
-  if (checkInEpochs.length === 0) return { weeks: [], recentDays: [] };
+  const authors = duel.participants.slice();
+  for (const a of Object.keys(byAuthor)) if (!authors.includes(a)) authors.push(a);
 
-  const recentDays = [];
-  for (let d = 6; d >= 0; d--) {
-    const dayStart = refEpoch - d * DAY;
-    const has = checkInEpochs.some(e => e >= dayStart && e < dayStart + DAY);
-    recentDays.push(has ? 1 : 0);
+  const scales = ['weeks', 'months', 'years'];
+  const result = { recentDays: {}, weeks: {}, months: {}, years: {} };
+  for (const a of authors) {
+    const b = bucketizeEpochs(byAuthor[a] || [], refEpoch);
+    result.recentDays[a] = b.recentDays;
+    if (b.weeks) result.weeks[a] = b.weeks;
+    if (b.months) result.months[a] = b.months;
+    if (b.years) result.years[a] = b.years;
   }
+  // Drop scales no author has data for.
+  for (const s of scales) if (Object.keys(result[s]).length === 0) delete result[s];
 
-  const weeks = [];
-  const maxWeeks = Math.min(Math.floor((duelEnd - duelStart) / (7 * DAY)), 20);
-  for (let w = maxWeeks; w >= 1; w--) {
-    const weekEnd = refEpoch - 7 * DAY - (w - 1) * 7 * DAY;
-    const weekStart = weekEnd - 7 * DAY;
-    const has = checkInEpochs.some(e => e >= weekStart && e < weekEnd);
-    weeks.push(has ? 1 : 0);
+  return result;
+}
+
+// Build the per-user thread activity schema (§8b): that user's ALL posts in the
+// thread (not only check-ins) from their first post → now, bucketed by the same
+// cascade. Returns { firstPostDate, recentDays, weeks, months, years }.
+function computeUserActivity(username, posts, refEpoch) {
+  const epochs = [];
+  let first = null;
+  for (const post of posts) {
+    if (post.author !== username) continue;
+    if (first === null || post.epoch < first) first = post.epoch;
+    epochs.push(post.epoch * 1000);
   }
-
-  return { weeks, recentDays };
+  if (first === null) return null;
+  const b = bucketizeEpochs(epochs, refEpoch);
+  const activity = { firstPostDate: new Date(first * 1000).toISOString() };
+  activity.recentDays = b.recentDays;
+  if (b.weeks) activity.weeks = b.weeks;
+  if (b.months) activity.months = b.months;
+  if (b.years) activity.years = b.years;
+  return activity;
 }
 
 // ===== User Stats =====
@@ -978,6 +1092,8 @@ module.exports = {
   classifyEnd,
   computeDuelStats,
   computeSparklineFromPosts,
+  computeUserActivity,
+  bucketizeEpochs,
   buildPostRef,
   deriveStartReason,
   restartReason,

@@ -88,7 +88,7 @@
   // Compact duel card, mirroring the active-duels card markup from app.js.
   function duelCardHTML(duel) {
     var escapeHtml = dep('escapeHtml');
-    var renderSparkline = dep('renderSparkline');
+    var renderTempoStrip = dep('renderTempoStrip');
     var timeAgoShort = dep('timeAgoShort');
     var stale = duel.status === 'stale';
     var lastCI = duel.lastCheckIn && timeAgoShort
@@ -109,7 +109,7 @@
       '</div>' +
       '<div class="duel-card__day"><span class="duel-card__day-num">' + (duel.duration || 0) + '</span>' +
         '<span class="duel-card__day-label">' + (duel.duration === 1 ? 'day' : 'days') + '</span></div>' +
-      '<div class="duel-card__sparkline">' + (renderSparkline ? renderSparkline(duel.sparkline) : '') + '</div>' +
+      '<div class="duel-card__tempo">' + (renderTempoStrip ? renderTempoStrip(duel.sparkline, { variant: 'compact', unit: 'check-in', names: duel.participants }) : '') + '</div>' +
       '<div class="duel-card__last">Last check-in: ' + lastCI + '</div>' +
     '</div>';
   }
@@ -119,7 +119,7 @@
   function userDuelsTable(el, duels) {
     var createTable = dep('createTable');
     var escapeHtml = dep('escapeHtml');
-    var renderSparkline = dep('renderSparkline');
+    var renderTempoStrip = dep('renderTempoStrip');
     var formatDate = dep('formatDate');
     var capitalize = dep('capitalize');
     var dateMs = dep('dateMs');
@@ -154,7 +154,7 @@
       { key: 'checkInCount', label: 'Checks', cls: 'col-p-checkins',
         value: function (d) { return d.checkInCount; } },
       { key: 'sparkline', label: 'Tempo', cls: 'col-p-spark', sortable: false, searchable: false,
-        render: function (d) { return renderSparkline(d.sparkline); } },
+        render: function (d) { return renderTempoStrip(d.sparkline, { variant: 'compact', unit: 'check-in', names: d.participants }); } },
     ];
     createTable(el, columns, duels, {
       pageSize: 20,
@@ -171,6 +171,7 @@
   function buildUserModal(user, duels) {
     var escapeHtml = dep('escapeHtml');
     var formatDate = dep('formatDate');
+    var renderTempoStrip = dep('renderTempoStrip');
 
     var ownDuels = (duels || []).filter(function (d) {
       return d.participants && d.participants.indexOf(user.username) !== -1;
@@ -209,6 +210,16 @@
       ? '<section class="modal-section"><h3>Active duel</h3>' + duelCardHTML(activeDuel) + '</section>'
       : '';
 
+    var colorMap = {};
+    colorMap[user.username] = 'var(--tempo)';
+    var activityInner = renderTempoStrip
+      ? renderTempoStrip(user.activity, { variant: 'rich', unit: 'post', names: [user.username], colorMap: colorMap })
+      : '';
+    var activityBlock = activityInner
+      ? '<section class="modal-section"><h3>Thread activity</h3>' +
+        '<div class="tempo-modal">' + activityInner + '</div></section>'
+      : '';
+
     overlay.innerHTML =
       '<div class="modal modal--user">' +
         '<div class="modal-header">' +
@@ -219,6 +230,7 @@
           profileLink +
           activeBlock +
           '<section class="modal-section"><h3>Stats</h3>' + stats + '</section>' +
+          activityBlock +
           '<section class="modal-section"><h3>Past duels</h3><div class="past-duels"></div></section>' +
         '</div>' +
       '</div>';
@@ -233,6 +245,14 @@
       '<div class="stat-value">' + value +
       (unit ? ' <span class="stat-unit">' + unit + '</span>' : '') +
       (extra ? ' ' + extra : '') + '</div></div>';
+  }
+
+  // Map the two participants of a duel to the two chart colors, in order.
+  function buildDuelColorMap(participants) {
+    var colors = ['var(--chart-1)', 'var(--chart-2)'];
+    var map = {};
+    (participants || []).forEach(function (p, i) { map[p] = colors[i % colors.length]; });
+    return map;
   }
 
   // Build a post excerpt card. opts = { kind, label, reason } adds a badge +
@@ -319,7 +339,7 @@
     var escapeHtml = dep('escapeHtml');
     var formatDate = dep('formatDate');
     var capitalize = dep('capitalize');
-    var renderSparkline = dep('renderSparkline');
+    var renderTempoStrip = dep('renderTempoStrip');
     var timeAgoShort = dep('timeAgoShort');
 
     var ended = duel.status === 'ended';
@@ -374,7 +394,10 @@
             winnerStat +
           '</div>' +
           '<section class="modal-section"><h3>Pair activity</h3>' +
-            '<div class="sparkline-lg">' + (renderSparkline ? renderSparkline(duel.sparkline) : '') + '</div>' +
+            '<div class="tempo-modal">' + (renderTempoStrip ? renderTempoStrip(duel.sparkline, {
+              variant: 'rich', unit: 'check-in', names: duel.participants,
+              colorMap: buildDuelColorMap(duel.participants)
+            }) : '') + '</div>' +
           '</section>' +
           timeline +
         '</div>' +
@@ -435,6 +458,8 @@
     document.body.appendChild(overlay);
     currentOverlay = overlay;
     lockScroll();
+    var fit = dep('fitTempoStrips');
+    if (fit) { try { fit(overlay); } catch (e) { /* ignore */ } }
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(function () { overlay.classList.add('is-open'); });
     } else {

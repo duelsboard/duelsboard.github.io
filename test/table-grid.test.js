@@ -1,0 +1,208 @@
+#!/usr/bin/env node
+'use strict';
+
+// Grid-alignment guard.
+//
+// Each desktop table is a CSS grid: one track per INLINE visible cell, on a
+// fixed number of tracks. A column that spans the full width (`grid-column:
+// 1 / -1`, e.g. the tempo strip) or is hidden (`display: none`) does NOT occupy
+// an inline track. If a new column is added to a table without a matching grid
+// track, span rule, or hide rule, the header drifts out of alignment with the
+// rows — the bug this test exists to catch.
+//
+// Pure Node: parses the column arrays from app.js / modals.js and the grid /
+// hide / span rules from style.css with regex + a tiny brace scanner. No jsdom.
+
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+
+const appSrc = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+const modalsSrc = fs.readFileSync(path.join(__dirname, '..', 'modals.js'), 'utf8');
+const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+
+let passed = 0, failed = 0;
+function test(name, fn) {
+  try { fn(); passed++; console.log(`  \u2713 ${name}`); }
+  catch (e) { failed++; console.error(`  \u2717 ${name}`); console.error(`    ${e.message}`); }
+}
+
+// ---- strip /* comments */ (non-greedy, multiline) ----
+function stripComments(s) { return s.replace(/\/\*[\s\S]*?\*\//g, ''); }
+const CSS = stripComments(css);
+
+// ---- count grid-template-columns tracks in a declaration value ----
+function countTracks(decl) {
+  // decl is the value after "grid-template-columns:". Split on spaces that are
+  // NOT inside parentheses (minmax(a,b) is a single token).
+  const val = decl.replace(/;.*$/, '').trim();
+  if (!val) return 0;
+  let depth = 0, tracks = 0, token = '';
+  for (const ch of val) {
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    if (ch === ' ' && depth === 0) { if (token) { tracks++; token = ''; } }
+    else token += ch;
+  }
+  if (token) tracks++;
+  return tracks;
+}
+
+// ---- scan CSS into flat rules, tagging each with its @container breakpoint ----
+// cond is 'base', 'c520', 'c780', or null (ignore everything else).
+function scanRules(text) {
+  const rules = [];
+  const condStack = [];
+  let i = 0, buffer = '';
+  const n = text.length;
+  while (i < n) {
+    const c = text[i];
+    if (c === '{') {
+      const sel = buffer.trim();
+      buffer = '';
+      if (sel.startsWith('@')) {
+        let cond = null;
+        if (/container\s*\(\s*min-width\s*:\s*520px/.test(sel)) cond = 'c520';
+        else if (/container\s*\(\s*min-width\s*:\s*780px/.test(sel)) cond = 'c780';
+        condStack.push(cond);            // null => other at-rule (ignored region)
+      } else {
+        let body = '', depth = 1; i++;
+        while (i < n && depth > 0) {
+          if (text[i] === '{') depth++;
+          else if (text[i] === '}') { depth--; if (depth === 0) break; }
+          body += text[i]; i++;
+        }
+        const cond = condStack.length ? condStack[condStack.length - 1] : 'base';
+        if (cond === 'c520' || cond === 'c780' || (condStack.length === 0)) {
+          rules.push({ cond, sel, body: body.trim() });
+        }
+      }
+      i++;
+      continue;
+    }
+    if (c === '}') { condStack.pop(); buffer = ''; i++; continue; }
+    buffer += c; i++;
+  }
+  return rules;
+}
+
+// Parse a selector list: return array of { col, scope } where scope is
+// 'row' | 'header' | 'both' for a `.variant [.table-row|.table-header] .col-x` part.
+function selectorParts(sel, variant) {
+  const out = [];
+  sel.split(',').forEach(part => {
+    part = part.trim();
+    if (!part.includes(variant)) return;
+    const m = part.match(/(\.col-[\w-]+)/);
+    if (!m) return;
+    let scope = 'both';
+    if (/\.table-header\b/.test(part)) scope = 'header';
+    else if (/\.table-row\b/.test(part)) scope = 'row';
+    out.push({ col: m[1].replace(/^\./, ''), scope });
+  });
+  return out;
+}
+
+// ---- the core invariant for one (variant, breakpoint) ----
+function checkVariant(variant, columns, bp) {
+  const regions = ['base'].concat(bp >= 520 ? ['c520'] : []).concat(bp >= 780 ? ['c780'] : []);
+  const rules = scanRules(CSS).filter(r => regions.includes(r.cond));
+
+  let tracks = 0;
+  const rowHidden = new Set(), headerHidden = new Set();
+  const reverted = new Set(), unspanned = new Set();
+  const spanned = new Set();
+
+  rules.forEach(r => {
+    if (!r.sel.includes(variant)) return;
+    const body = r.body.replace(/\s+/g, ' ').trim();
+
+    // Track count is declared on the header+row grid selector (no .col-x).
+    if (/grid-template-columns/.test(body)) {
+      const m = body.match(/grid-template-columns:\s*([^}]+)/);
+      if (m) tracks = countTracks(m[1]);
+      return;
+    }
+
+    const parts = selectorParts(r.sel, variant);
+    if (!parts.length) return;
+
+    if (/display:\s*none/.test(body)) {
+      parts.forEach(p => { if (p.scope !== 'header') rowHidden.add(p.col);
+                          if (p.scope !== 'row') headerHidden.add(p.col); });
+    }
+    if (/display:\s*revert/.test(body)) {
+      parts.forEach(p => reverted.add(p.col));
+    }
+    if (/grid-column:\s*1\s*\/\s*-1/.test(body)) {
+      parts.forEach(p => { if (p.scope !== 'header') spanned.add(p.col); });
+    }
+    if (/grid-column:\s*auto/.test(body)) {
+      parts.forEach(p => { if (p.scope !== 'header') unspanned.add(p.col); });
+    }
+  });
+
+  // Apply reverts in cascade order (a later `display: revert` un-hides).
+  reverted.forEach(c => { rowHidden.delete(c); headerHidden.delete(c); });
+  unspanned.forEach(c => spanned.delete(c));
+
+  const rowInline = columns.filter(c => !rowHidden.has(c) && !spanned.has(c)).length;
+  const headerInline = columns.filter(c => !headerHidden.has(c)).length;
+
+  assert.ok(tracks > 0, `${variant} @${bp}px: no grid-template-columns found`);
+  assert.strictEqual(rowInline, tracks,
+    `${variant} @${bp}px: ${rowInline} inline row cells != ${tracks} grid tracks ` +
+    `(hidden=${[...rowHidden].join(',')||'-'}, spanned=${[...spanned].join(',')||'-'})`);
+  assert.strictEqual(headerInline, tracks,
+    `${variant} @${bp}px: ${headerInline} inline header cells != ${tracks} grid tracks ` +
+    `(header-hidden=${[...headerHidden].join(',')||'-'})`);
+}
+
+// ---- pull column cls lists straight from source (catches new/renamed cols) ----
+function colsFor(fnSrc, fromMarker, toMarker) {
+  const a = fnSrc.indexOf(fromMarker);
+  assert.ok(a >= 0, `marker not found: ${fromMarker}`);
+  const b = fnSrc.indexOf(toMarker, a);
+  assert.ok(b > a, `end marker not found after ${fromMarker}`);
+  const slice = fnSrc.slice(a, b);
+  const cls = [];
+  const re = /cls:\s*'([^']+)'/g;
+  let m;
+  while ((m = re.exec(slice))) cls.push(m[1]);
+  return cls;
+}
+
+const usersCols = colsFor(appSrc, 'function renderParticipants(', 'createTable(');
+const duelsCols = colsFor(appSrc, 'function renderAllDuels(', 'createTable(');
+const pastCols = colsFor(modalsSrc, 'function userDuelsTable(', 'createTable(');
+
+console.log('\ntable grid alignment');
+
+test('users table (table--users): inline cells match tracks at 520 and 780', () => {
+  assert.ok(usersCols.includes('col-tempo'), 'tempo column present in users table');
+  checkVariant('.table--users', usersCols, 520);
+  checkVariant('.table--users', usersCols, 780);
+});
+
+test('duels table (table--duels): inline cells match tracks at 520 and 780', () => {
+  assert.ok(duelsCols.includes('col-spark'), 'spark column present in duels table');
+  checkVariant('.table--duels', duelsCols, 520);
+  checkVariant('.table--duels', duelsCols, 780);
+});
+
+test('past-duels table (table--past): inline cells match tracks at 520 and 780', () => {
+  assert.ok(pastCols.includes('col-p-spark'), 'spark column present in past-duels table');
+  checkVariant('.table--past', pastCols, 520);
+  checkVariant('.table--past', pastCols, 780);
+});
+
+test('sanity: the guard actually detects a misaligned column', () => {
+  // A phantom extra inline column (no hide/span/track rule) must break mid.
+  let threw = false;
+  try { checkVariant('.table--users', usersCols.concat(['col-phantom']), 520); }
+  catch (e) { threw = true; }
+  assert.ok(threw, 'guard fails when a column has no matching track/hide/span rule');
+});
+
+console.log(`\n  ${passed} passed, ${failed} failed\n`);
+process.exit(failed > 0 ? 1 : 0);
