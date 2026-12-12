@@ -936,3 +936,150 @@ footer {
   }
   .table--past .col-p-start { display: revert; }
 }
+
+/* ============================================================
+ * Ticket 06: Participants columns + mobile accordion.
+ * All rules below are additive; nothing above is touched.
+ * - .table--users: new desktop grid for the expanded columns.
+ * - .table.js-expandable rows: hero + chips + chevron that tap
+ *   open into a stacked label/value detail list, scoped to <520px.
+ *   ≥520px renders as a normal full-column table (no change).
+ * ============================================================ */
+
+/* --- Participants desktop grid (new table--users variant) ---
+ * Base = mid (520-779): rank, user, streak, points, W, L, D, checkins.
+ */
+.table--users .table-header,
+.table--users .table-row {
+  grid-template-columns:
+    2.25rem minmax(4.5rem, 1fr) 3.25rem 4rem 2.25rem 2.25rem 2.25rem 4rem;
+}
+.table--users .col-posts,
+.table--users .col-first-seen,
+.table--users .col-last-seen { display: none; }
+
+.table--users .col-streak { text-align: end; }
+.streak-num {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.table--users .col-points {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.table--users .col-w { color: var(--success); }
+.table--users .col-l { color: var(--danger); }
+.table--users .col-d { color: var(--muted); }
+.table--users .col-w,
+.table--users .col-l,
+.table--users .col-d {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Full (≥780): add posts + last-seen inline. first-seen stays folded. */
+@container (min-width: 780px) {
+  .table--users .table-header,
+  .table--users .table-row {
+    grid-template-columns:
+      2.25rem minmax(5rem, 1fr) 3.5rem 4.25rem 2.25rem 2.25rem 2.25rem 4.25rem 3.75rem 6.5rem;
+  }
+  .table--users .col-posts,
+  .table--users .col-last-seen { display: revert; }
+}
+
+/* --- Desktop flatten: summary + hero participate in the row grid --- */
+.table.js-expandable .row-summary { display: contents; }
+.table.js-expandable .row-hero { display: contents; }
+.table.js-expandable .row-chips,
+.table.js-expandable .row-chevron,
+.table.js-expandable .row-detail { display: none; }
+
+/* --- Mobile accordion (<520px container) --- */
+@container (max-width: 519px) {
+  .table.js-expandable .table-header { display: none; }
+
+  /* Row becomes a vertical stack of summary + detail. */
+  .table.js-expandable .table-row {
+    display: block;
+    padding: 0;
+  }
+
+  /* Summary: [hero] [chips] [chevron], ~36px tall, tappable. */
+  .table.js-expandable .row-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 1.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.6rem;
+    min-height: 36px;
+    cursor: pointer;
+  }
+  .table.js-expandable .row-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.45rem;
+    min-width: 0;
+  }
+  .table.js-expandable .cell-aux { display: none; }
+
+  .table.js-expandable .row-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem;
+  }
+  .row-chip {
+    font-size: 0.68rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--muted);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.2rem 0.45rem;
+  }
+
+  .table.js-expandable .row-chevron {
+    display: inline-block;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    transition: transform 0.18s ease;
+  }
+  .table.js-expandable .table-row.expanded .row-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Expanded feedback + reveal the detail list. */
+  .table.js-expandable .table-row.expanded { background: var(--card-bg); }
+  .table.js-expandable .row-detail { display: none; }
+  .table.js-expandable .table-row.expanded .row-detail {
+    display: block;
+    padding: 0.25rem 0.6rem 0.6rem;
+  }
+  .detail-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.3rem 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .detail-item:last-child { border-bottom: none; }
+  .detail-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .detail-value {
+    font-size: 0.88rem;
+    text-align: end;
+    font-weight: 500;
+  }
+}
