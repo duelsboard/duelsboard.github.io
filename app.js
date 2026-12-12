@@ -571,6 +571,19 @@ function renderParticipants(users) {
 function renderAllDuels(duels) {
   const container = document.getElementById('all-duels-container');
   const columns = [
+    { key: 'outcome', label: 'Outcome', cls: 'col-outcome',
+      value: d => d.outcome || '',
+      render: d => d.outcome
+        ? `<span class="outcome outcome--${escapeHtml(d.outcome)}">${escapeHtml(d.outcome)}</span>`
+        : '<span class="dash">\u2014</span>',
+      chip: d => (d.outcome ? capitalize(d.outcome) : (d.winner ? '@' + d.winner : '')) },
+    { key: 'winner', label: 'Winner', cls: 'col-winner',
+      value: d => d.winner || '',
+      render: d => d.winner
+        ? `<a href="#user/${encodeURIComponent(d.winner)}" class="duel-user">@${escapeHtml(d.winner)}</a>`
+        : '<span class="dash">\u2014</span>' },
+    { key: 'duration', label: 'Days', cls: 'col-duration',
+      value: d => d.duration, chip: d => `${d.duration}d` },
     { key: 'id', label: 'ID', cls: 'col-duel-id', hero: true,
       value: d => d.id, searchText: d => '#' + d.id,
       render: d => `<a href="#duel/${d.id}" class="duel-link">#${d.id}</a>` },
@@ -584,22 +597,9 @@ function renderAllDuels(duels) {
       value: d => d.status,
       render: d => `<span class="status-badge status-badge--${escapeHtml(d.status)}">${escapeHtml(capitalize(d.status))}</span>`,
       chip: d => capitalize(d.status) },
-    { key: 'outcome', label: 'Outcome', cls: 'col-outcome',
-      value: d => d.outcome || '',
-      render: d => d.outcome
-        ? `<span class="outcome outcome--${escapeHtml(d.outcome)}">${escapeHtml(d.outcome)}</span>`
-        : '<span class="dash">\u2014</span>',
-      chip: d => (d.outcome ? capitalize(d.outcome) : (d.winner ? '@' + d.winner : '')) },
-    { key: 'winner', label: 'Winner', cls: 'col-winner',
-      value: d => d.winner || '',
-      render: d => d.winner
-        ? `<a href="#user/${encodeURIComponent(d.winner)}" class="duel-user">@${escapeHtml(d.winner)}</a>`
-        : '<span class="dash">\u2014</span>' },
     { key: 'startDate', label: 'Start', cls: 'col-start',
       value: d => d.startDate, sortValue: d => dateMs(d.startDate),
       render: d => formatDate(d.startDate) },
-    { key: 'duration', label: 'Days', cls: 'col-duration',
-      value: d => d.duration, chip: d => `${d.duration}d` },
     { key: 'checkInCount', label: 'Checks', cls: 'col-duel-checkins',
       value: d => d.checkInCount, chip: d => `${d.checkInCount} CI` },
     { key: 'sparkline', label: 'Tempo', cls: 'col-spark', sortable: false, searchable: false,
