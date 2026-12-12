@@ -738,3 +738,201 @@ footer {
   .table--duels .col-winner,
   .table--duels .col-start { display: revert; }
 }
+
+/* ============================================================
+ * Ticket 05: Modal shell (user/duel), stat grid, large sparkline,
+ * past-duels table. All rules additive; nothing above is touched.
+ * The shell mirrors the FAQ modal pattern (.faq-overlay/.faq-modal).
+ * ============================================================ */
+
+/* --- Overlay + fade-in --- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.modal-overlay.is-open {
+  opacity: 1;
+}
+
+.modal {
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 560px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+.modal--duel { max-width: 620px; }
+
+/* Mobile: near full-screen */
+@media (max-width: 519px) {
+  .modal-overlay { padding: 0; }
+  .modal { max-width: 100%; max-height: 100vh; height: 100vh; border-radius: 0; }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.modal-title {
+  margin: 0;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  line-height: 1;
+}
+.modal-close:hover { background: var(--card-bg); color: var(--fg); }
+
+.modal-body { overflow-y: auto; padding: 1.25rem; flex: 1; }
+.modal-section { margin-bottom: 1.5rem; }
+.modal-section:last-child { margin-bottom: 0; }
+.modal-section h3 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  margin-bottom: 0.6rem;
+}
+.not-found { color: var(--muted); font-style: italic; }
+
+/* --- Stat grid (KeyValue-like) --- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 1rem;
+}
+@media (min-width: 520px) {
+  .stat-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.stat-cell {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.75rem;
+}
+.stat-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+.stat-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.1rem;
+}
+.stat-unit { font-size: 0.75rem; font-weight: 500; color: var(--muted); }
+
+/* --- Tonal badge (used for streak status) --- */
+.badge {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  vertical-align: middle;
+}
+.badge--success { background: var(--success); color: #fff; }
+.badge--muted { background: var(--muted); color: #fff; }
+
+/* --- Large sparkline (duel detail) --- */
+.sparkline-lg { padding: 0.4rem 0; }
+.sparkline-lg .sparkline__week { width: 14px; height: 14px; border-radius: 3px; }
+.sparkline-lg .sparkline__day { width: 10px; height: 10px; }
+.sparkline-lg .sparkline__sep { height: 18px; margin: 0 6px; }
+
+/* --- Duel participants --- */
+.duel-participants {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
+}
+.duel-participant {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.duel-participant--winner {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, var(--bg));
+}
+.crown { color: var(--success); }
+.p-checkins { margin-left: auto; font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+
+/* --- End reason quote --- */
+.end-quote {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+  font-style: italic;
+  background: var(--card-bg);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+/* --- Past-duels table (inside user modal) --- */
+.past-duels { container-type: inline-size; }
+.table--past .table-header,
+.table--past .table-row {
+  grid-template-columns: 2.25rem minmax(4.5rem, 1fr) 4.25rem 3rem;
+  gap: 0.4rem;
+  padding: 0.5rem;
+}
+.table--past .col-p-start,
+.table--past .col-p-checkins { display: none; }
+.table--past .table-row .col-p-spark { grid-column: 1 / -1; padding-top: 0.25rem; }
+.table--past .table-header .col-p-spark { display: none; }
+
+@container (min-width: 520px) {
+  .table--past .table-header,
+  .table--past .table-row {
+    grid-template-columns: 2.5rem minmax(4.5rem, 1fr) 4.5rem 4rem 3.5rem 6rem;
+  }
+  .table--past .col-p-checkins { display: revert; }
+  .table--past .table-row .col-p-spark { grid-column: auto; }
+  .table--past .table-header .col-p-spark { display: revert; }
+}
+@container (min-width: 780px) {
+  .table--past .table-header,
+  .table--past .table-row {
+    grid-template-columns: 2.5rem minmax(5rem, 1fr) 4.75rem 5rem 6.5rem 3.5rem 7rem;
+  }
+  .table--past .col-p-start { display: revert; }
+}

@@ -25,6 +25,12 @@ async function init() {
       renderAllDuels(data.duels);
     }
     renderEmptyStates(data);
+
+    // Hand data to the modal/router module so hash routes (#user/.., #duel/..)
+    // can resolve and open on load. Skipped in Node tests.
+    if (typeof window !== 'undefined' && window.DuelsModals && window.DuelsModals.setData) {
+      window.DuelsModals.setData(data);
+    }
   } catch (e) {
     footer.textContent = 'Failed to load data';
   }
@@ -553,7 +559,7 @@ function timeAgoShort(date) {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     createTable, renderAllDuels, renderParticipants, renderSparkline,
-    formatDate, escapeHtml, dateMs, capitalize,
+    formatDate, escapeHtml, dateMs, capitalize, timeAgoShort,
   };
 }
 if (typeof window !== 'undefined') {
