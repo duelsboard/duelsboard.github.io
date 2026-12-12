@@ -232,6 +232,27 @@ test('renderAllDuels wires into #all-duels-container and renders badge/outcome',
   assert.ok(container.querySelector('.duel-user'), 'participant rendered as link');
 });
 
+// ================= expandable row grid alignment (regression) =================
+// Row-builder appends hero cells before aux cells, but on desktop display:contents
+// flattens them into the grid; without an explicit `order` the flattened order
+// diverges from the header/columns-array order (the column-reorder bug).
+test('expandable rows pin each cell order to its column-array index', () => {
+  const cols = [
+    { key: 'outcome', label: 'Outcome', cls: 'c0', value: r => r.id },               // aux, idx 0
+    { key: 'winner',  label: 'Winner',  cls: 'c1', value: r => r.id },               // aux, idx 1
+    { key: 'name',    label: 'Name',    cls: 'c2', value: r => r.name, hero: true },  // hero, idx 2
+    { key: 'days',    label: 'Days',    cls: 'c3', value: r => r.score },            // aux, idx 3
+  ];
+  const el = document.createElement('div');
+  document.body.appendChild(el);
+  const t = createTable(el, cols, makeData(2), { expandable: true });
+  const row = t.getRowEls()[0];
+  assert.strictEqual(row.querySelector('.c0').style.order, '0', 'first aux pinned to 0');
+  assert.strictEqual(row.querySelector('.c1').style.order, '1', 'second aux pinned to 1');
+  assert.strictEqual(row.querySelector('.c2').style.order, '2', 'hero pinned to its array index 2, not DOM-first');
+  assert.strictEqual(row.querySelector('.c3').style.order, '3', 'last aux pinned to 3');
+});
+
 // ================= results =================
 console.log(`\nTable tests: ${passed} passed, ${failed} failed, ${passed + failed} total`);
 if (failed > 0) process.exit(1);

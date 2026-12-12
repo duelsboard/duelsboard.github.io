@@ -341,9 +341,10 @@ function createTable(container, columns, data, options) {
       const summary = h('div', 'row-summary');
 
       const hero = h('div', 'row-hero');
-      columns.forEach(col => {
+      columns.forEach((col, idx) => {
         if (!col.hero) return;
         const cell = h('span', col.cls || '');
+        cell.style.order = idx; // pin grid position to column-array order (display:contents flattens hero before aux on desktop)
         cell.innerHTML = cellHtml(col, row, ctx);
         hero.appendChild(cell);
       });
@@ -365,10 +366,11 @@ function createTable(container, columns, data, options) {
       // Mobile order: chevron | hero | aux cells (hidden) | chips.
       summary.appendChild(chevron);
       summary.appendChild(hero);
-      columns.forEach(col => {
+      columns.forEach((col, idx) => {
         if (col.hero) return;
         const cell = h('span', col.cls || '');
         cell.classList.add('cell-aux');
+        cell.style.order = idx; // pin grid position to column-array order (display:contents flattens hero before aux on desktop)
         cell.innerHTML = cellHtml(col, row, ctx);
         summary.appendChild(cell);
       });
