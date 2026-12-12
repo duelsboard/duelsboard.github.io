@@ -90,6 +90,11 @@
     if (overlay) overlay.remove();
     document.body.style.overflow = '';
     document.removeEventListener('keydown', escHandler);
+    // Clear a #faq hash opened via routing, with no back-button trap.
+    if (typeof location !== 'undefined' && location.hash === '#faq' &&
+        typeof history !== 'undefined' && history.replaceState) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
   }
 
   function escHandler(e) {
@@ -97,4 +102,10 @@
   }
 
   document.getElementById('faq-btn').addEventListener('click', openFaq);
+
+  // Expose for the hash router (modals.js #faq route).
+  if (typeof window !== 'undefined') {
+    window.openFaq = openFaq;
+    window.closeFaq = closeFaq;
+  }
 })();
