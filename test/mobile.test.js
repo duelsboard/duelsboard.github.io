@@ -8,6 +8,8 @@
  */
 
 const { execSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
 const assert = require('assert');
 
 function loadJsdom() {
@@ -251,6 +253,48 @@ test('duels row shows a full-width .row-tempo band from sparkline (not in hero/d
   checkTempoBand(row, 'col-spark');
   assert.strictEqual(row.querySelector('.row-hero .col-spark'), null,
     'sparkline is no longer a hero cell');
+});
+
+// ================= mobile hero columns align across rows =================
+// The collapsed row's labeled hero cells must line up VERTICALLY so values are
+// comparable down the table. The shared equal-track grid is a static CSS fact.
+test('mobile .row-hero uses a shared equal-width grid (columns align across rows)', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+  assert.ok(/\.row-hero\b[^{}]*\{[^{}]*display:\s*grid/.test(css),
+    'mobile .row-hero is display: grid');
+  assert.ok(/\.row-hero\b[^{}]*\{[^{}]*grid-template-columns:\s*repeat\([^;}]*1fr/.test(css),
+    'mobile .row-hero uses repeat(N, 1fr) equal tracks (same layout every row)');
+  assert.ok(/--hero-n:\s*\d/.test(css),
+    'a per-table hero count (--hero-n) drives the equal grid');
+});
+
+// ================= endDate column renders in the duels detail =================
+function detailValueByLabel(row, label) {
+  const items = row.querySelectorAll('.row-detail .detail-item');
+  for (const it of items) {
+    const lab = it.querySelector('.detail-label');
+    if (lab && lab.textContent.trim() === label) {
+      const val = it.querySelector('.detail-value');
+      return val ? val.textContent.trim() : null;
+    }
+  }
+  return null;
+}
+
+test('duels detail includes End: em-dash for an active duel, a date for an ended one', () => {
+  const active = { id: 11, participants: ['a', 'b'], status: 'active', outcome: '', winner: null,
+    startDate: '2026-11-27T12:00:00Z', duration: 5, checkInCount: 3,
+    sparkline: { recentDays: { a: [1], b: [0] } } };
+  const ended = { id: 12, participants: ['a', 'b'], status: 'ended', outcome: 'win', winner: 'a',
+    startDate: '2024-05-03T12:00:00Z', endDate: '2024-05-16T12:00:00Z', duration: 13, checkInCount: 4,
+    sparkline: { recentDays: { a: [1], b: [0] } } };
+  const rActive = renderAllDuels([active]).getRowEls()[0];
+  assert.strictEqual(detailValueByLabel(rActive, 'End'), '\u2014',
+    'active duel (no endDate) shows an em-dash in the End detail row');
+  const rEnded = renderAllDuels([ended]).getRowEls()[0];
+  const endedEnd = detailValueByLabel(rEnded, 'End');
+  assert.ok(endedEnd && endedEnd !== '\u2014', 'ended duel End shows a value, not a dash');
+  assert.ok(/2024/.test(endedEnd), 'ended duel End renders the formatted end date (' + endedEnd + ')');
 });
 
 // ================= results =================
