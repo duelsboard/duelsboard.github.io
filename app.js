@@ -127,13 +127,18 @@ function renderEmptyStates(data) {
  *   sortValue(row),  override for sort comparison (e.g. epoch for dates)
  *   searchText(row), string used for search matching (default value)
  *   render(row,ctx), HTML string for the cell (default escaped value)
+ *   hero,            when expandable: this column's cell is the mobile hero
+ *   chip(row),       when expandable: short summary text shown in mobile chips
  * }]
  * options: { pageSize, pageSizes, defaultSort:{key,dir}, searchable:[keys],
- *            searchPlaceholder, tableClass }
+ *            searchPlaceholder, tableClass, expandable }
+ *            expandable: on <520px rows collapse to hero + chips + chevron and
+ *            expand (accordion) to reveal every column as a label/value list.
  * Returns a controller exposing state + imperative API (see below).
  * ============================================================ */
 function createTable(container, columns, data, options) {
   options = options || {};
+  const expandable = options.expandable === true;
   const tableClass = options.tableClass ? ' ' + options.tableClass : '';
   const pageSizes = options.pageSizes || [20, 50, 'all'];
   const searchableKeys = options.searchable ||
@@ -252,7 +257,7 @@ function createTable(container, columns, data, options) {
 
   controls.append(searchWrap, sortWrap);
 
-  const table = h('div', 'table' + tableClass);
+  const table = h('div', 'table' + tableClass + (expandable ? ' js-expandable' : ''));
   const header = h('div', 'table-header');
   table.appendChild(header);
 
@@ -286,6 +291,25 @@ function createTable(container, columns, data, options) {
   }
 
   // ---- render rows ----
+  function cellHtml(col, row, ctx) {
+    return col.render
+      ? col.render(row, ctx)
+      : escapeHtml(String(cellValue(col, row)));
+  }
+
+  // Accordion: only one expanded row per table at a time.
+  function toggleExpand(rowEl) {
+    const willExpand = !rowEl.classList.contains('expanded');
+    body.querySelectorAll('.table-row.expanded').forEach(r => {
+      if (r !== rowEl) {
+        r.classList.remove('expanded');
+        r.setAttribute('aria-expanded', 'false');
+      }
+    });
+    rowEl.classList.toggle('expanded', willExpand);
+    rowEl.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
+  }
+
   function renderBody() {
     body.innerHTML = '';
     const view = getView();
@@ -300,14 +324,77 @@ function createTable(container, columns, data, options) {
     view.pageItems.forEach((row, i) => {
       const ctx = { index: view.start + i };
       const rowEl = h('div', 'table-row');
+
+      if (!expandable) {
+        columns.forEach(col => {
+          const cell = h('span', col.cls || '');
+          cell.innerHTML = cellHtml(col, row, ctx);
+          rowEl.appendChild(cell);
+        });
+        body.appendChild(rowEl);
+        return;
+      }
+
+      // ---- expandable row: summary (hero + aux cells + chips + chevron) + detail ----
+      rowEl.setAttribute('aria-expanded', 'false');
+
+      const summary = h('div', 'row-summary');
+
+      const hero = h('div', 'row-hero');
       columns.forEach(col => {
+        if (!col.hero) return;
         const cell = h('span', col.cls || '');
-        const html = col.render
-          ? col.render(row, ctx)
-          : escapeHtml(String(cellValue(col, row)));
-        cell.innerHTML = html;
-        rowEl.appendChild(cell);
+        cell.innerHTML = cellHtml(col, row, ctx);
+        hero.appendChild(cell);
       });
+
+      const chips = h('span', 'row-chips');
+      columns.forEach(col => {
+        if (!col.chip) return;
+        const c = col.chip(row);
+        if (c == null || c === '') return;
+        const chipEl = h('span', 'row-chip');
+        chipEl.textContent = String(c);
+        chips.appendChild(chipEl);
+      });
+
+      const chevron = h('span', 'row-chevron');
+      chevron.setAttribute('aria-hidden', 'true');
+      chevron.textContent = '\u25BE'; // ▾
+
+      // Order: hero, aux cells, chips, chevron.
+      summary.appendChild(hero);
+      columns.forEach(col => {
+        if (col.hero) return;
+        const cell = h('span', col.cls || '');
+        cell.classList.add('cell-aux');
+        cell.innerHTML = cellHtml(col, row, ctx);
+        summary.appendChild(cell);
+      });
+      summary.appendChild(chips);
+      summary.appendChild(chevron);
+
+      const detail = h('div', 'row-detail');
+      columns.forEach(col => {
+        const item = h('div', 'detail-item');
+        const lab = h('span', 'detail-label');
+        lab.textContent = col.label || '';
+        const val = h('span', 'detail-value');
+        val.innerHTML = cellHtml(col, row, ctx);
+        item.appendChild(lab);
+        item.appendChild(val);
+        detail.appendChild(item);
+      });
+
+      rowEl.appendChild(summary);
+      rowEl.appendChild(detail);
+
+      rowEl.addEventListener('click', e => {
+        // Let taps on real links (usernames, duel ids) navigate normally.
+        if (e.target && e.target.closest && e.target.closest('a')) return;
+        toggleExpand(rowEl);
+      });
+
       body.appendChild(rowEl);
     });
   }
@@ -444,10 +531,24 @@ function renderParticipants(users) {
   const columns = [
     { key: 'rank', label: '#', cls: 'col-rank', sortable: false, searchable: false,
       render: (row, ctx) => String(ctx.index + 1) },
-    { key: 'username', label: 'User', cls: 'col-name',
-      value: u => u.username, render: u => escapeHtml(u.username) },
+    { key: 'username', label: 'User', cls: 'col-name', hero: true,
+      value: u => u.username,
+      render: u => `<a href="#user/${encodeURIComponent(u.username)}" class="duel-card__user">@${escapeHtml(u.username)}</a>` },
+    { key: 'currentStreak', label: 'Streak', cls: 'col-streak',
+      value: u => u.currentStreak || 0,
+      render: u => `<span class="streak-num">${u.currentStreak || 0}</span>`,
+      chip: u => (u.currentStreak ? `${u.currentStreak}d` : '') },
+    { key: 'points', label: 'Points', cls: 'col-points',
+      value: u => u.points || 0, chip: u => `${u.points || 0} pt` },
+    { key: 'wins', label: 'W', cls: 'col-w',
+      value: u => u.wins || 0 },
+    { key: 'losses', label: 'L', cls: 'col-l',
+      value: u => u.losses || 0 },
+    { key: 'draws', label: 'D', cls: 'col-d',
+      value: u => u.draws || 0,
+      chip: u => `W ${u.wins || 0}/L ${u.losses || 0}/D ${u.draws || 0}` },
     { key: 'checkIns', label: 'Check-ins', cls: 'col-checkins',
-      value: u => u.checkIns },
+      value: u => u.checkIns, chip: u => `${u.checkIns} CI` },
     { key: 'totalPosts', label: 'Posts', cls: 'col-posts',
       value: u => u.totalPosts },
     { key: 'firstSeen', label: 'First seen', cls: 'col-first-seen',
@@ -457,9 +558,11 @@ function renderParticipants(users) {
   ];
   return createTable(container, columns, users, {
     pageSize: 20,
-    defaultSort: { key: 'checkIns', dir: 'desc' },
+    defaultSort: { key: 'currentStreak', dir: 'desc' },
     searchable: ['username'],
     searchPlaceholder: 'Search username…',
+    tableClass: 'table--users',
+    expandable: true,
     emptyText: 'No participants.',
   });
 }
@@ -468,10 +571,10 @@ function renderParticipants(users) {
 function renderAllDuels(duels) {
   const container = document.getElementById('all-duels-container');
   const columns = [
-    { key: 'id', label: 'ID', cls: 'col-duel-id',
+    { key: 'id', label: 'ID', cls: 'col-duel-id', hero: true,
       value: d => d.id, searchText: d => '#' + d.id,
       render: d => `<a href="#duel/${d.id}" class="duel-link">#${d.id}</a>` },
-    { key: 'participants', label: 'Participants', cls: 'col-participants',
+    { key: 'participants', label: 'Participants', cls: 'col-participants', hero: true,
       value: d => d.participants.join(', '),
       searchText: d => d.participants.join(' '),
       sortValue: d => d.participants[0] || '',
@@ -479,12 +582,14 @@ function renderAllDuels(duels) {
         `<a href="#user/${encodeURIComponent(p)}" class="duel-user">@${escapeHtml(p)}</a>`).join(' vs ') },
     { key: 'status', label: 'Status', cls: 'col-status',
       value: d => d.status,
-      render: d => `<span class="status-badge status-badge--${escapeHtml(d.status)}">${escapeHtml(capitalize(d.status))}</span>` },
+      render: d => `<span class="status-badge status-badge--${escapeHtml(d.status)}">${escapeHtml(capitalize(d.status))}</span>`,
+      chip: d => capitalize(d.status) },
     { key: 'outcome', label: 'Outcome', cls: 'col-outcome',
       value: d => d.outcome || '',
       render: d => d.outcome
         ? `<span class="outcome outcome--${escapeHtml(d.outcome)}">${escapeHtml(d.outcome)}</span>`
-        : '<span class="dash">\u2014</span>' },
+        : '<span class="dash">\u2014</span>',
+      chip: d => (d.outcome ? capitalize(d.outcome) : (d.winner ? '@' + d.winner : '')) },
     { key: 'winner', label: 'Winner', cls: 'col-winner',
       value: d => d.winner || '',
       render: d => d.winner
@@ -494,9 +599,9 @@ function renderAllDuels(duels) {
       value: d => d.startDate, sortValue: d => dateMs(d.startDate),
       render: d => formatDate(d.startDate) },
     { key: 'duration', label: 'Days', cls: 'col-duration',
-      value: d => d.duration },
+      value: d => d.duration, chip: d => `${d.duration}d` },
     { key: 'checkInCount', label: 'Checks', cls: 'col-duel-checkins',
-      value: d => d.checkInCount },
+      value: d => d.checkInCount, chip: d => `${d.checkInCount} CI` },
     { key: 'sparkline', label: 'Tempo', cls: 'col-spark', sortable: false, searchable: false,
       render: d => renderSparkline(d.sparkline) },
   ];
@@ -506,6 +611,7 @@ function renderAllDuels(duels) {
     searchable: ['id', 'participants'],
     searchPlaceholder: 'Search @user or #N…',
     tableClass: 'table--duels',
+    expandable: true,
     emptyText: 'No duels recorded yet.',
   });
 }
