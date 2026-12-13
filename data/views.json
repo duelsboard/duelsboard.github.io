@@ -1,6 +1,6 @@
 {
   "meta": {
-    "lastUpdated": "2026-12-13T21:55:27.356Z",
+    "lastUpdated": "2026-12-13T22:09:21.604Z",
     "schemaVersion": 3,
     "refEpoch": 1796994059,
     "totalPosts": 2068,
@@ -1933,27 +1933,15 @@
       },
       "restartEvents": [],
       "sparkline": {
+        "window": {
+          "startIso": "2024-05-10T22:00:00.000Z",
+          "endIso": "2024-05-10T22:00:00.000Z",
+          "live": false
+        },
         "recentDays": {
           "KOmega": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
             0
           ],
-          "timonk": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        "years": {
           "timonk": [
             1
           ]
@@ -2045,29 +2033,35 @@
       },
       "restartEvents": [],
       "sparkline": {
-        "recentDays": {
+        "window": {
+          "startIso": "2024-05-13T22:00:00.000Z",
+          "endIso": "2024-06-06T22:00:00.000Z",
+          "live": false
+        },
+        "weeks": {
           "KingPiece": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
+            1,
+            1,
+            1
           ],
           "Asklepios": [
-            0,
-            0,
-            0,
-            0,
             0,
             0,
             0
           ]
         },
-        "years": {
+        "recentDays": {
           "KingPiece": [
-            5
+            1,
+            0,
+            0,
+            1
+          ],
+          "Asklepios": [
+            0,
+            0,
+            0,
+            0
           ]
         }
       }
@@ -2163,29 +2157,31 @@
       },
       "restartEvents": [],
       "sparkline": {
+        "window": {
+          "startIso": "2024-05-26T22:00:00.000Z",
+          "endIso": "2024-06-05T22:00:00.000Z",
+          "live": false
+        },
+        "weeks": {
+          "KOmega": [
+            0
+          ],
+          "timonk": [
+            1
+          ]
+        },
         "recentDays": {
           "KOmega": [
-            0,
-            0,
-            0,
             0,
             0,
             0,
             0
           ],
           "timonk": [
+            1,
             0,
             0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        "years": {
-          "timonk": [
-            3
+            1
           ]
         }
       }
@@ -2309,28 +2305,7 @@
           "restartNumber": 1
         }
       ],
-      "sparkline": {
-        "recentDays": {
-          "ZenMode": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "Still Balling": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        }
-      }
+      "sparkline": null
     },
     {
       "id": 5,
@@ -2428,28 +2403,7 @@
         }
       },
       "restartEvents": [],
-      "sparkline": {
-        "recentDays": {
-          "ZenMode": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "Nemezis": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        }
-      }
+      "sparkline": null
     },
     {
       "id": 6,
@@ -2547,28 +2501,7 @@
         }
       },
       "restartEvents": [],
-      "sparkline": {
-        "recentDays": {
-          "KOmega": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "Solid Snake 582": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        }
-      }
+      "sparkline": null
     },
     {
       "id": 7,
@@ -2667,32 +2600,27 @@
       },
       "restartEvents": [],
       "sparkline": {
+        "window": {
+          "startIso": "2024-06-13T22:00:00.000Z",
+          "endIso": "2024-06-21T22:00:00.000Z",
+          "live": false
+        },
+        "weeks": {
+          "Toni7": [
+            0
+          ],
+          "timonk": [
+            1
+          ]
+        },
         "recentDays": {
           "Toni7": [
             0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "timonk": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        "years": {
-          "Toni7": [
             1
           ],
           "timonk": [
-            1
+            0,
+            0
           ]
         }
       }
@@ -2788,27 +2716,12 @@
       },
       "restartEvents": [],
       "sparkline": {
-        "recentDays": {
-          "bluedragon9": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "KingPiece": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
+        "window": {
+          "startIso": "2024-06-21T22:00:00.000Z",
+          "endIso": "2024-06-21T22:00:00.000Z",
+          "live": false
         },
-        "years": {
+        "recentDays": {
           "bluedragon9": [
             1
           ],
@@ -2909,27 +2822,15 @@
       },
       "restartEvents": [],
       "sparkline": {
+        "window": {
+          "startIso": "2024-07-10T22:00:00.000Z",
+          "endIso": "2024-07-10T22:00:00.000Z",
+          "live": false
+        },
         "recentDays": {
           "Still Balling": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
             0
           ],
-          "timonk": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        "years": {
           "timonk": [
             1
           ]
@@ -3055,28 +2956,7 @@
           "restartNumber": 1
         }
       ],
-      "sparkline": {
-        "recentDays": {
-          "WonderingKid21": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "timonk": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        }
-      }
+      "sparkline": null
     },
     {
       "id": 11,
@@ -3169,27 +3049,15 @@
       },
       "restartEvents": [],
       "sparkline": {
+        "window": {
+          "startIso": "2024-07-19T22:00:00.000Z",
+          "endIso": "2024-07-19T22:00:00.000Z",
+          "live": false
+        },
         "recentDays": {
           "Still Balling": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
             0
           ],
-          "blue-sky-900": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        "years": {
           "blue-sky-900": [
             1
           ]
@@ -3293,31 +3161,30 @@
       },
       "restartEvents": [],
       "sparkline": {
-        "recentDays": {
+        "window": {
+          "startIso": "2024-07-19T22:00:00.000Z",
+          "endIso": "2024-09-15T22:00:00.000Z",
+          "live": false
+        },
+        "months": {
           "blue-sky-900": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
+            20
           ],
           "ZenMode": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
             0
           ]
         },
-        "years": {
+        "weeks": {
           "blue-sky-900": [
-            45
+            6,
+            7,
+            5,
+            7
           ],
           "ZenMode": [
+            0,
+            0,
+            0,
             1
           ]
         }
@@ -3419,28 +3286,7 @@
         }
       },
       "restartEvents": [],
-      "sparkline": {
-        "recentDays": {
-          "WonderingKid21": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "Toni7": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        }
-      }
+      "sparkline": null
     },
     {
       "id": 14,
@@ -3539,10 +3385,14 @@
       },
       "restartEvents": [],
       "sparkline": {
+        "window": {
+          "startIso": "2024-08-23T22:00:00.000Z",
+          "endIso": "2024-08-28T22:00:00.000Z",
+          "live": false
+        },
         "recentDays": {
           "bluedragon9": [
-            0,
-            0,
+            1,
             0,
             0,
             0,
@@ -3552,19 +3402,10 @@
           "timonk": [
             0,
             0,
+            1,
             0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        "years": {
-          "bluedragon9": [
+            1,
             1
-          ],
-          "timonk": [
-            3
           ]
         }
       }
@@ -3666,32 +3507,31 @@
       },
       "restartEvents": [],
       "sparkline": {
-        "recentDays": {
+        "window": {
+          "startIso": "2024-10-01T22:00:00.000Z",
+          "endIso": "2024-11-28T23:00:00.000Z",
+          "live": false
+        },
+        "months": {
           "Toni7": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
             0
           ],
           "bluedragon9": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
+            2
           ]
         },
-        "years": {
+        "weeks": {
           "Toni7": [
-            7
+            0,
+            0,
+            1,
+            6
           ],
           "bluedragon9": [
-            4
+            0,
+            1,
+            1,
+            0
           ]
         }
       }
@@ -3787,34 +3627,41 @@
       },
       "restartEvents": [],
       "sparkline": {
-        "recentDays": {
+        "window": {
+          "startIso": "2024-12-10T23:00:00.000Z",
+          "endIso": "2025-08-11T22:00:00.000Z",
+          "live": false
+        },
+        "months": {
           "blue-sky-900": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
+            27,
+            31,
+            28,
+            31,
+            26,
+            31,
+            13,
+            29
           ],
           "Chrispl": [
-            0,
-            0,
-            0,
-            0,
-            0,
+            27,
+            29,
+            26,
+            28,
+            24,
+            24,
             0,
             0
           ]
         },
-        "years": {
+        "recentDays": {
           "blue-sky-900": [
-            20,
-            197
+            0,
+            1
           ],
           "Chrispl": [
-            19,
-            139
+            0,
+            0
           ]
         }
       }
@@ -3916,32 +3763,23 @@
       },
       "restartEvents": [],
       "sparkline": {
+        "window": {
+          "startIso": "2024-12-28T23:00:00.000Z",
+          "endIso": "2024-12-31T23:00:00.000Z",
+          "live": false
+        },
         "recentDays": {
           "Toni7": [
             0,
             0,
             0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "bluedragon9": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        "years": {
-          "Toni7": [
             1
           ],
           "bluedragon9": [
-            1
+            1,
+            0,
+            0,
+            0
           ]
         }
       }
@@ -4037,29 +3875,17 @@
       },
       "restartEvents": [],
       "sparkline": {
-        "recentDays": {
-          "Eric++;": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "bluedragon9": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
+        "window": {
+          "startIso": "2025-02-12T23:00:00.000Z",
+          "endIso": "2025-02-18T23:00:00.000Z",
+          "live": false
         },
-        "years": {
+        "weeks": {
           "Eric++;": [
             7
+          ],
+          "bluedragon9": [
+            0
           ]
         }
       }
@@ -4161,32 +3987,23 @@
       },
       "restartEvents": [],
       "sparkline": {
+        "window": {
+          "startIso": "2025-03-10T23:00:00.000Z",
+          "endIso": "2025-03-13T23:00:00.000Z",
+          "live": false
+        },
         "recentDays": {
           "LiquidLight": [
             0,
             0,
-            0,
-            0,
-            0,
-            0,
-            0
+            1,
+            1
           ],
           "bluedragon9": [
+            1,
             0,
-            0,
-            0,
-            0,
-            0,
-            0,
+            1,
             0
-          ]
-        },
-        "years": {
-          "LiquidLight": [
-            2
-          ],
-          "bluedragon9": [
-            2
           ]
         }
       }
@@ -4276,62 +4093,49 @@
       },
       "restartEvents": [],
       "sparkline": {
-        "recentDays": {
-          "blue-sky-900": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "Toni7": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
+        "window": {
+          "startIso": "2025-08-11T22:00:00.000Z",
+          "endIso": "2026-01-10T23:00:00.000Z",
+          "live": false
         },
         "months": {
           "blue-sky-900": [
-            11,
-            4,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
+            20,
+            15,
+            12,
+            11
           ],
           "Toni7": [
+            11,
+            12,
             7,
-            2,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
+            9
           ]
         },
-        "years": {
+        "weeks": {
           "blue-sky-900": [
-            56
+            3,
+            4,
+            2,
+            2
           ],
           "Toni7": [
-            37
+            1,
+            3,
+            1,
+            1
+          ]
+        },
+        "recentDays": {
+          "blue-sky-900": [
+            1,
+            0,
+            1
+          ],
+          "Toni7": [
+            1,
+            0,
+            0
           ]
         }
       }
@@ -4427,50 +4231,33 @@
       },
       "restartEvents": [],
       "sparkline": {
-        "recentDays": {
+        "window": {
+          "startIso": "2025-12-23T23:00:00.000Z",
+          "endIso": "2026-01-11T23:00:00.000Z",
+          "live": false
+        },
+        "weeks": {
           "ImFighter": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
+            5,
+            6
           ],
           "gummy3434": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
+            6,
+            6
           ]
         },
-        "months": {
+        "recentDays": {
           "ImFighter": [
-            6,
-            10,
+            1,
+            1,
+            1,
+            1,
             0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
+            1
           ],
           "gummy3434": [
-            7,
-            7,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
+            1,
+            1,
             0,
             0,
             0,
@@ -4576,17 +4363,28 @@
       },
       "restartEvents": [],
       "sparkline": {
-        "recentDays": {
+        "window": {
+          "startIso": "2026-01-15T23:00:00.000Z",
+          "endIso": "2026-11-23T23:00:00.000Z",
+          "live": false
+        },
+        "months": {
           "blue-sky-900": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
+            7,
+            7,
+            6,
+            4,
+            9,
+            7,
+            2,
+            4,
+            3,
+            2
           ],
           "gummy3434": [
+            0,
+            0,
+            0,
             0,
             0,
             0,
@@ -4598,23 +4396,20 @@
         },
         "weeks": {
           "blue-sky-900": [
-            1,
+            0
+          ],
+          "gummy3434": [
             0
           ]
         },
-        "months": {
+        "recentDays": {
           "blue-sky-900": [
-            3,
-            7,
-            7,
-            5,
-            6,
-            9,
-            5,
-            2,
-            3,
-            3,
+            0,
             1
+          ],
+          "gummy3434": [
+            0,
+            0
           ]
         }
       }
@@ -4716,51 +4511,42 @@
       },
       "restartEvents": [],
       "sparkline": {
-        "recentDays": {
-          "ZenMode": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "Reghu": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
+        "window": {
+          "startIso": "2026-01-15T23:00:00.000Z",
+          "endIso": "2026-02-27T23:00:00.000Z",
+          "live": false
         },
         "months": {
           "ZenMode": [
-            2,
-            4,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
+            4
+          ],
+          "Reghu": [
+            23
+          ]
+        },
+        "weeks": {
+          "ZenMode": [
             0
           ],
           "Reghu": [
-            11,
-            20,
+            5
+          ]
+        },
+        "recentDays": {
+          "ZenMode": [
+            1,
             0,
             0,
             0,
             0,
+            1
+          ],
+          "Reghu": [
+            1,
             0,
             0,
-            0,
-            0,
+            1,
+            1,
             0
           ]
         }
@@ -4863,48 +4649,27 @@
       },
       "restartEvents": [],
       "sparkline": {
+        "window": {
+          "startIso": "2026-03-21T23:00:00.000Z",
+          "endIso": "2026-03-26T23:00:00.000Z",
+          "live": false
+        },
         "recentDays": {
           "bluedragon9": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "KingPiece": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        "months": {
-          "bluedragon9": [
-            2,
-            0,
-            0,
-            0,
-            0,
+            1,
+            1,
             0,
             0,
             0,
             0
           ],
           "KingPiece": [
-            3,
+            1,
+            0,
+            1,
             0,
             0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
+            1
           ]
         }
       }
@@ -5005,28 +4770,7 @@
         }
       },
       "restartEvents": [],
-      "sparkline": {
-        "recentDays": {
-          "bluedragon9": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "Simorgh": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        }
-      }
+      "sparkline": null
     },
     {
       "id": 26,
@@ -5125,31 +4869,17 @@
       },
       "restartEvents": [],
       "sparkline": {
+        "window": {
+          "startIso": "2026-09-22T22:00:00.000Z",
+          "endIso": "2026-09-22T22:00:00.000Z",
+          "live": false
+        },
         "recentDays": {
           "sisifus": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
             0
           ],
           "bluedragon9": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        "months": {
-          "bluedragon9": [
-            1,
-            0,
-            0
+            1
           ]
         }
       }
@@ -5239,29 +4969,33 @@
       },
       "restartEvents": [],
       "sparkline": {
+        "window": {
+          "startIso": "2026-11-28T23:00:00.000Z",
+          "endIso": "2026-12-09T23:00:00.000Z",
+          "live": false
+        },
+        "weeks": {
+          "luxtorpeda": [
+            5
+          ],
+          "bluedragon9": [
+            0
+          ]
+        },
         "recentDays": {
           "luxtorpeda": [
             1,
             1,
             1,
             1,
-            1,
-            1,
-            0
+            1
           ],
           "bluedragon9": [
             0,
             0,
             0,
             0,
-            0,
-            0,
             0
-          ]
-        },
-        "weeks": {
-          "luxtorpeda": [
-            4
           ]
         }
       }

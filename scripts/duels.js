@@ -1197,40 +1197,110 @@ function bucketizeEpochs(epochs, refEpoch) {
   return out;
 }
 
-// Build the per-duel, per-author tempo schema (§8a): integer check-in counts
-// split by post.author, right-aligned trailing windows. Empty arrays for
-// authors with no check-ins so the compact view can sum element-wise.
+// ===== Duel-window tempo geometry (v10 spec §3/§10) =====
+// SINGLE SOURCE for the pipeline (counts) AND the client renderer (tooltip
+// labels). The byte-identical twin of `decompose` also lives in app.js and a
+// parity test in test/duel-window.test.js locks the two together so counts and
+// labels can never drift. Epoch SECONDS in.
+
+const DAY = 86400;
+const midnight = sec => {
+  const d = new Date(sec * 1000);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+};
+
+// ISO string for the LOCAL-midnight instant of `sec` (epoch seconds). Round-trips
+// exactly through new Date(iso).getTime()/1000 for the client's decompose().
+function isoMidnight(sec) {
+  return new Date(midnight(sec)).toISOString();
+}
+
+// Contiguous [start,end) ms ranges per scale, oldest->newest, for span
+// [startSec,endSec]. Verbatim §10 reference — MUST stay byte-identical to app.js.
+function decompose(startSec, endSec) {
+  const dayMs = DAY * 1000, startD = midnight(startSec), endD = midnight(endSec);
+  let monthsCal = 0;
+  for (let n = 1; n < 10000; n++) { const t = new Date(startD); t.setMonth(t.getMonth() + n);
+    if (t.getTime() <= endD) monthsCal = n; else break; }
+  const years = Math.floor(monthsCal / 12), months = monthsCal % 12;
+  const startAfter = new Date(startD); startAfter.setMonth(startAfter.getMonth() + monthsCal);
+  let remDays = 0; if (startAfter.getTime() <= endD)
+    remDays = Math.round((endD - startAfter.getTime()) / dayMs) + 1;
+  const weeks = Math.floor(remDays / 7), days = remDays - weeks * 7;
+
+  const wRS = startAfter.getTime(), dRS = wRS + weeks * 7 * dayMs;
+  const dayRanges = [], weekRanges = [];
+  for (let i = 0; i < days; i++) dayRanges.push([dRS + i * dayMs, dRS + (i + 1) * dayMs]);
+  for (let i = 0; i < weeks; i++) weekRanges.push([wRS + i * 7 * dayMs, wRS + (i + 1) * 7 * dayMs]);
+
+  const mRS = new Date(startAfter); mRS.setMonth(mRS.getMonth() - months);
+  const monthRanges = []; { let c = new Date(mRS);
+    for (let i = 0; i < months; i++) { const a = c.getTime(); const n = new Date(c); n.setMonth(n.getMonth() + 1);
+      monthRanges.push([a, n.getTime()]); c = n; } }
+
+  const yearRanges = []; { const y0 = new Date(startD).getFullYear(),
+      yE = new Date(mRS.getTime()).getFullYear(), mrs = mRS.getTime();
+    for (let yy = y0; yy <= yE; yy++) { const a = Math.max(startD, new Date(yy, 0, 1).getTime());
+      const b = Math.min(mrs, new Date(yy + 1, 0, 1).getTime()); if (b > a) yearRanges.push([a, b]); } }
+  return { yearRanges, monthRanges, weekRanges, dayRanges };
+}
+
+// Count each check-in epoch (seconds) into the [start,end) range (ms) that holds it.
+function binRanges(checkinSecs, ranges) {
+  return ranges.map(([a, b]) => checkinSecs.reduce((n, t) => n + (t * 1000 >= a && t * 1000 < b ? 1 : 0), 0));
+}
+
+// The duel's own check-in window (§2): bounds are the first/last check-in of the
+// participants, aligned to local midnight. `live` duels extend the right edge to
+// board `now` (a grey trail to today); ended duels stop at the last check-in.
+// `checkinSecs` is the caller's already-range-filtered list of check-in epochs.
+function duelWindow(checkinSecs, status, nowSec) {
+  if (!checkinSecs.length) return null;          // -> render nothing
+  let first = Infinity, last = -Infinity;
+  for (const t of checkinSecs) { if (t < first) first = t; if (t > last) last = t; }
+  const live = status === 'active' || status === 'stale';
+  return { left: first, right: live ? nowSec : last, live };
+}
+
+// Build the per-duel, per-author tempo schema (v10 §7): the DUEL-anchored
+// window + per-author integer count arrays whose LENGTHS already encode the §3
+// decomposition. Every row shares one bucket layout (§5); only intensities
+// differ. Returns null when the duel has no check-ins (renderer draws nothing).
 function computeSparklineFromPosts(duel, posts, refEpoch) {
-  const DAY = 86400;
+  const D = 86400;
   const duelStart = duel.startEpoch || new Date(duel.startDate).getTime() / 1000;
   const duelEnd = duel.endEpoch || (duel.endDate ? new Date(duel.endDate).getTime() / 1000 : refEpoch);
 
+  // Range-filtered check-in epochs per author (§5: within the duel, author ∈ P).
   const byAuthor = {};
   for (const p of duel.participants) byAuthor[p] = [];
+  const allSecs = [];
   for (const post of posts) {
     if (post.epoch < duelStart) continue;
-    if (post.epoch > duelEnd + DAY) continue;
+    if (post.epoch > duelEnd + D) continue;
     if (!duel.participants.includes(post.author)) continue;
     if (!isCheckIn(post)) continue;
     if (!byAuthor[post.author]) byAuthor[post.author] = [];
-    byAuthor[post.author].push(post.epoch * 1000);
+    byAuthor[post.author].push(post.epoch);
+    allSecs.push(post.epoch);
   }
 
+  const win = duelWindow(allSecs, duel.status, refEpoch);
+  if (!win) return null;
+
+  const R = decompose(win.left, win.right);
   const authors = duel.participants.slice();
   for (const a of Object.keys(byAuthor)) if (!authors.includes(a)) authors.push(a);
 
-  const scales = ['weeks', 'months', 'years'];
-  const result = { recentDays: {}, weeks: {}, months: {}, years: {} };
-  for (const a of authors) {
-    const b = bucketizeEpochs(byAuthor[a] || [], refEpoch);
-    result.recentDays[a] = b.recentDays;
-    if (b.weeks) result.weeks[a] = b.weeks;
-    if (b.months) result.months[a] = b.months;
-    if (b.years) result.years[a] = b.years;
+  const result = { window: { startIso: isoMidnight(win.left), endIso: isoMidnight(win.right), live: win.live } };
+  const scales = [['years', 'yearRanges'], ['months', 'monthRanges'], ['weeks', 'weekRanges'], ['recentDays', 'dayRanges']];
+  for (const [key, rangesKey] of scales) {
+    const ranges = R[rangesKey];
+    if (!ranges.length) continue;                 // scale present only when length>0
+    const byUser = {};
+    for (const a of authors) byUser[a] = binRanges(byAuthor[a] || [], ranges);
+    result[key] = byUser;
   }
-  // Drop scales no author has data for.
-  for (const s of scales) if (Object.keys(result[s]).length === 0) delete result[s];
-
   return result;
 }
 
@@ -1362,6 +1432,10 @@ module.exports = {
   computeSparklineFromPosts,
   computeUserActivity,
   bucketizeEpochs,
+  decompose,
+  binRanges,
+  duelWindow,
+  isoMidnight,
   buildPostRef,
   deriveStartReason,
   restartReason,

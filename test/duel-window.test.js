@@ -1,0 +1,203 @@
+#!/usr/bin/env node
+'use strict';
+
+// Duel-anchored tempo window (v10) — locks the SINGLE-SOURCE geometry between the
+// pipeline (scripts/duels.js computes COUNTS with decompose) and the client
+// renderer (app.js rebuilds tooltip DATES with the SAME decompose), then checks
+// the §3/§9 decomposition edge cases against computeSparklineFromPosts.
+
+const assert = require('assert');
+const { computeSparklineFromPosts, decompose: decomposeScripts, binRanges, duelWindow } = require('../scripts/duels');
+const app = require('../app.js');
+const decomposeApp = app.decompose;
+
+const DAY = 86400;          // seconds
+let passed = 0;
+let failed = 0;
+function test(name, fn) {
+  try { fn(); passed++; console.log(`  \u2713 ${name}`); }
+  catch (e) { failed++; console.error(`  \u2717 ${name}\n    ${e.message}`); }
+}
+
+// Deterministic local Date constructor (DST-safe-ish: we only ever use these for
+// spans whose endpoint times stay well away from DST shift edges).
+const Y = (y, m, d, h = 12) => Math.floor(new Date(y, m, d, h).getTime() / 1000); // m: 0-based
+const RANGES = ['yearRanges', 'monthRanges', 'weekRanges', 'dayRanges'];
+function canon(R) { return JSON.stringify(RANGES.map(k => R[k])); }
+
+// A fixed reference "now" so live-window tests are deterministic.
+const NOW = Y(2026, 5, 20, 12);   // 2026-06-20 12:00 local
+
+// Helper: build a duel + check-in posts and run the pipeline path.
+function sparklineOf(spec) {
+  const duel = {
+    participants: ['A', 'B'],
+    startEpoch: spec.left - DAY,
+    endEpoch: spec.right + DAY,
+    status: spec.status,
+  };
+  const posts = (spec.checkins || []).map((t, i) => ({ author: 'A', epoch: t, body: 'check-in', number: i + 1, id: i + 1 }));
+  // refEpoch == board "now"; a live duel's right edge extends here.
+  return computeSparklineFromPosts(duel, posts, spec.now != null ? spec.now : NOW);
+}
+function lens(sp) {
+  return {
+    years: sp && sp.years ? sp.years.A.length : 0,
+    months: sp && sp.months ? sp.months.A.length : 0,
+    weeks: sp && sp.weeks ? sp.weeks.A.length : 0,
+    recentDays: sp && sp.recentDays ? sp.recentDays.A.length : 0,
+  };
+}
+const sum = a => (a || []).reduce((s, x) => s + x, 0);
+
+console.log('\nduel-window (v10)');
+
+// ===== (1) decompose PARITY: scripts/duels.js === app.js =====
+test('decompose parity: scripts/duels.js and app.js return byte-identical ranges', () => {
+  // §9 edge cases first.
+  const edges = [
+    [Y(2024, 5, 12, 9), Y(2024, 5, 12, 18)],              // single day
+    [Y(2024, 5, 10), Y(2024, 5, 14)],                     // < 7 days
+    [Y(2024, 1, 1), Y(2024, 12, 31)],                     // ~12 calendar months -> 1 year, 0 months
+    [Y(2023, 3, 5), Y(2024, 4, 3)],                       // "1 year, 1 week, 3 days"-ish span
+    [Y(2024, 2, 10), Y(2024, 5, 12)],                     // a ~3-month duel
+    [Y(2024, 11, 20), Y(2025, 2, 2)],                     // spans a year boundary
+  ];
+  // ~30 randomized [start,end] windows across several years.
+  let seed = 1234567;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const rand = [];
+  for (let i = 0; i < 30; i++) {
+    const start = Y(2022, 0, 1) + Math.floor(rnd() * 800) * DAY;
+    const end = start + Math.floor(rnd() * 500) * DAY;   // 0..500 day spans
+    rand.push([start, end]);
+  }
+  for (const [s, e] of edges.concat(rand)) {
+    const a = canon(decomposeScripts(s, e));
+    const b = canon(decomposeApp(s, e));
+    assert.strictEqual(a, b, `byte-identical ranges for [${new Date(s * 1000).toISOString()} .. ${new Date(e * 1000).toISOString()}]`);
+  }
+});
+
+// ===== (2) single-day duel -> exactly 1 recentDays bucket, nothing else =====
+test('single-day duel -> exactly 1 recentDays bucket, no weeks/months/years', () => {
+  const day = Y(2024, 5, 12);
+  const sp = sparklineOf({ status: 'ended', left: day, right: day, checkins: [day + 3600, day + 7200] });
+  const L = lens(sp);
+  assert.strictEqual(L.recentDays, 1, 'one day bucket');
+  assert.strictEqual(L.weeks, 0, 'no weeks');
+  assert.strictEqual(L.months, 0, 'no months');
+  assert.strictEqual(L.years, 0, 'no years');
+  assert.strictEqual(sp.recentDays.A[0], 2, 'both check-ins fall in the single day bucket');
+});
+
+// ===== (3) span < 7 days -> day buckets only =====
+test('span < 7 days -> day buckets only (no weeks/months/years)', () => {
+  const start = Y(2024, 5, 10);
+  const end = Y(2024, 5, 14);            // inclusive 5-day span
+  const sp = sparklineOf({ status: 'ended', left: start, right: end, checkins: [start, end] });
+  const L = lens(sp);
+  assert.strictEqual(L.recentDays, 5, '5 inclusive calendar-day buckets');
+  assert.strictEqual(L.weeks, 0);
+  assert.strictEqual(L.months, 0);
+  assert.strictEqual(L.years, 0);
+});
+
+// ===== (4) 12 whole calendar months -> rolls up to 1 year, 0 months =====
+test('12 whole calendar months -> 1 year bucket, 0 months (roll-up)', () => {
+  // monthsCal = 12 requires end >= start + 12 whole months. Jan 1 2024 -> Jan 1
+  // 2025 gives exactly 12 months; the 12 months collapse to one year box and the
+  // month scale is empty (weeks also 0; only the boundary day can remain).
+  const start = Y(2024, 0, 1);            // 2024-01-01
+  const end = Y(2025, 0, 1);              // 2025-01-01 (start + exactly 12 months)
+  const R = decomposeScripts(start, end);
+  assert.strictEqual(R.yearRanges.length, 1, '1 year bucket');
+  assert.strictEqual(R.monthRanges.length, 0, '0 month buckets (12 months roll up to 1 year)');
+  assert.strictEqual(R.weekRanges.length, 0, 'no weeks');
+  // The reference never yields a *pure* single bucket: a 1-day boundary always
+  // remains (startAfter == endD). Assert the roll-up invariant, not zero days.
+  assert.ok(R.dayRanges.length === 0 || R.dayRanges.length === 1, 'no leftover week/day zone beyond a boundary day');
+});
+
+// ===== (5) "1 year, 1 week, 3 days" -> 1 year, 1 week, 3 day buckets =====
+test('"1 year 1 week 3 days" span -> 1 year, 1 week, 3 day buckets', () => {
+  // Build a span whose decomposition is exactly [year][week][day][day][day]:
+  // startD + 12 months (1 year), then 7 days (1 week), then 3 days.
+  const start = Y(2023, 0, 1);            // 2023-01-01
+  const afterYear = new Date(2023, 0, 1); afterYear.setMonth(afterYear.getMonth() + 12); // 2024-01-01
+  const endMs = afterYear.getTime() + (7 + 3 - 1) * 86400000;  // +1 week +3 days inclusive
+  const end = Math.floor(endMs / 1000);
+  const R = decomposeScripts(start, end);
+  assert.strictEqual(R.yearRanges.length, 1, '1 year bucket');
+  assert.strictEqual(R.monthRanges.length, 0, '0 months');
+  assert.strictEqual(R.weekRanges.length, 1, '1 week bucket');
+  assert.strictEqual(R.dayRanges.length, 3, '3 day buckets');
+});
+
+// ===== (6a) live duel -> window.live true, right edge = now, grey trail =====
+test('active duel -> window.live true and right edge = now (grey trail allowed)', () => {
+  const firstCI = NOW - 10 * DAY;
+  const lastCI = NOW - 4 * DAY;           // idle since here, but still "live"
+  const sp = sparklineOf({ status: 'active', now: NOW, left: firstCI, right: lastCI, checkins: [firstCI, lastCI] });
+  assert.ok(sp.window, 'window present');
+  assert.strictEqual(sp.window.live, true, 'active duel -> live');
+  // Right edge aligned to local midnight of NOW.
+  const nowMid = new Date(NOW * 1000); const nowMidnight = new Date(nowMid.getFullYear(), nowMid.getMonth(), nowMid.getDate());
+  assert.strictEqual(new Date(sp.window.endIso).getTime(), nowMidnight.getTime(), 'right edge = now (local midnight)');
+  // Grey trail: at least one trailing bucket with zero count after the last check-in.
+  const days = sp.recentDays ? sp.recentDays.A : [];
+  const weeks = sp.weeks ? sp.weeks.A : [];
+  const trail = days.slice(1).some(x => x === 0) || weeks.some(x => x === 0) || days[days.length - 1] === 0;
+  assert.ok(trail, 'idle live duel shows a grey (zero) trail toward now');
+});
+
+// ===== (6b) ended duel -> window.live false, right = last check-in, NO trail =====
+test('ended duel -> window.live false and right edge = last check-in (no trail past it)', () => {
+  const firstCI = NOW - 20 * DAY;
+  const lastCI = NOW - 6 * DAY;
+  const sp = sparklineOf({ status: 'ended', now: NOW, left: firstCI, right: lastCI, checkins: [firstCI, lastCI] });
+  assert.ok(sp.window, 'window present');
+  assert.strictEqual(sp.window.live, false, 'ended duel -> not live');
+  const lastMid = new Date(lastCI * 1000); const lastMidnight = new Date(lastMid.getFullYear(), lastMid.getMonth(), lastMid.getDate());
+  assert.strictEqual(new Date(sp.window.endIso).getTime(), lastMidnight.getTime(), 'right edge = last check-in (local midnight)');
+  // The newest day bucket must contain the last check-in (count > 0): no empty trail.
+  assert.ok(sp.recentDays.A[sp.recentDays.A.length - 1] > 0, 'newest bucket holds the last check-in (no trailing grey)');
+});
+
+// ===== (7) no check-ins -> sparkline null (renderer draws nothing) =====
+test('no check-ins -> sparkline null and renderer draws nothing', () => {
+  const duel = { participants: ['A', 'B'], startEpoch: NOW - 9 * DAY, endEpoch: NOW, status: 'active' };
+  const sp = computeSparklineFromPosts(duel, [], NOW);
+  assert.strictEqual(sp, null, 'no check-ins -> null');
+  assert.strictEqual(app.renderTempoStrip(sp, { variant: 'compact', names: ['A', 'B'] }), '', 'renderer draws nothing for null');
+});
+
+// ===== (8) renderer rebuilds bucket dates from the stored window =====
+test('renderer derives tooltip dates from the duel window (same geometry as counts)', () => {
+  // A 3-day ended duel: check-ins only on day 1 and day 3.
+  const start = Y(2024, 5, 10);            // 2024-06-10
+  const end = Y(2024, 5, 12);              // 2024-06-12
+  const sp = sparklineOf({ status: 'ended', now: NOW, left: start, right: end, checkins: [start, end] });
+  const html = app.renderTempoStrip(sp, { variant: 'compact', unit: 'check-in', names: ['A', 'B'] });
+  // Newest bucket (day 3) must be labelled by its window date, NOT today-anchored.
+  assert.ok(/12 Jun 2024/.test(html), 'newest day bucket labelled 12 Jun 2024 (window-derived)');
+  assert.ok(/10 Jun 2024/.test(html), 'oldest day bucket labelled 10 Jun 2024 (window-derived)');
+});
+
+// ===== (9) user-activity path (no window) keeps today-anchored labels byte-for-byte =====
+test('no-window series keeps the today-anchored labels untouched', () => {
+  const series = { recentDays: [0, 0, 0, 0, 0, 0, 1] };   // flat (user activity), no window
+  const ref = new Date(NOW * 1000).getTime();             // "now" = NOW
+  // The last bucket is "today" -> tempoBucketDate today-anchor gives NOW's date.
+  const html = app.renderTempoStrip(series, { variant: 'compact', unit: 'post', names: ['Carl'], nowTs: ref });
+  const refDate = new Date(NOW * 1000);
+  const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const expectLabel = `${refDate.getDate()} ${M[refDate.getMonth()]} ${refDate.getFullYear()}`;
+  assert.ok(html.includes(expectLabel), `today-anchored label "${expectLabel}" preserved for windowless series`);
+  // And it must be byte-identical to what tempoBucketDate + tempoLabel produce directly.
+  const direct = app.tempoLabel(app.tempoBucketDate('d', 6, 7, refDate), 'd');
+  assert.strictEqual(direct, expectLabel, 'tempoBucketDate/tempoLabel unchanged');
+});
+
+console.log(`\n  ${passed} passed, ${failed} failed\n`);
+process.exit(failed > 0 ? 1 : 0);
