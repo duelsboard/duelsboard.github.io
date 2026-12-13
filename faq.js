@@ -1,4 +1,81 @@
-(function () {
+(function (root) {
+  'use strict';
+
+  var RULES = [];   // populated by setRules() (app.js fetches rules.json once)
+
+  // FAQ grouping: group key -> { heading, order }. Order here IS the display order.
+  var GROUPS = [
+    { key: 'start',      label: 'Starts' },
+    { key: 'proposal',   label: 'Proposals' },
+    { key: 'concession', label: 'Concession' },
+    { key: 'draw',       label: 'Draw' },
+    { key: 'restart',    label: 'Restart' },
+    { key: 'cancel',     label: 'Cancel' },
+    { key: 'silence',    label: 'Silence' },
+    { key: 'checkin',    label: 'Activity' }
+  ];
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Markdown-lite for longDesc: escape, `code` spans, "- " bullets, newline → <br>.
+  function mdLite(text) {
+    var esc = escapeHtml(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+    var lines = esc.split('\n').map(function (ln) {
+      if (/^\s*[-*]\s+/.test(ln)) return '<span class="md-bullet">\u2022</span> ' + ln.replace(/^\s*[-*]\s+/, '');
+      if (/^\s*Fires when:?\b/i.test(ln) || /^\s*Does not fire when:/i.test(ln) || /^\s*Effect:/i.test(ln) || /^\s*Exhaustion:/i.test(ln))
+        return '<strong>' + ln.trim() + '</strong>';
+      return ln;
+    });
+    return lines.join('<br>');
+  }
+
+  // Build the whole Rules-reference section HTML from a rules array. Pure.
+  function rulesSectionHTML(rules) {
+    if (!Array.isArray(rules) || rules.length === 0) {
+      return '<section class="faq-section faq-rules"><h3>Rules reference</h3>' +
+        '<p class="faq-note">Rules are loading\u2026</p></section>';
+    }
+    var byGroup = {};
+    rules.forEach(function (r) {
+      if (!r || !r.id) return;
+      var g = r.group || 'other';
+      (byGroup[g] = byGroup[g] || []).push(r);
+    });
+
+    var parts = ['<section class="faq-section faq-rules"><h3>Rules reference</h3>'];
+    GROUPS.forEach(function (grp) {
+      var items = byGroup[grp.key];
+      if (!items || !items.length) return;
+      parts.push('<h4 class="faq-rules__group">' + grp.label + '</h4>');
+      items.forEach(function (r) {
+        parts.push(
+          '<details class="faq-rule" id="rule-' + escapeHtml(r.id) + '">' +
+            '<summary class="faq-rule__summary">' +
+              '<span class="rule-chip">' + escapeHtml(r.id) + '</span> ' +
+              '<span class="faq-rule__name">' + escapeHtml(r.name || '') + '</span>' +
+            '</summary>' +
+            '<div class="faq-rule__body">' +
+              (r.shortDesc ? '<p class="faq-rule__short">' + escapeHtml(r.shortDesc) + '</p>' : '') +
+              (r.longDesc ? '<div class="faq-rule__long">' + mdLite(r.longDesc) + '</div>' : '') +
+            '</div>' +
+          '</details>'
+        );
+      });
+    });
+    parts.push('</section>');
+    return parts.join('');
+  }
+
+  function setRules(input) {
+    RULES = Array.isArray(input) ? input
+      : (input && Array.isArray(input.rules) ? input.rules : []);
+    return RULES;
+  }
+
   const FAQ_HTML = `
   <div class="faq-overlay" role="dialog" aria-modal="true" aria-label="Frequently Asked Questions">
     <div class="faq-modal">
@@ -56,6 +133,8 @@
           <p><strong>Design philosophy:</strong> The system prefers to <em>miss</em> a duel rather than <em>invent</em> one. If your duel doesn't appear, a start was likely missed by the script. The data you see is trustworthy precisely because nothing is fabricated.</p>
         </section>
 
+        <div id="faq-rules-slot"></div>
+
         <section class="faq-section">
           <h3>Rules summary</h3>
           <ul>
@@ -73,16 +152,22 @@
   </div>`;
 
   function openFaq() {
-    if (document.querySelector('.faq-overlay')) return;
+    var existing = document.querySelector('.faq-overlay');
+    if (existing) return existing;
     const container = document.createElement('div');
     container.innerHTML = FAQ_HTML;
-    document.body.appendChild(container.firstElementChild);
+    const overlay = container.firstElementChild;
+    // Inject the grouped Rules reference (from rules.json) into the slot.
+    const slot = overlay.querySelector('#faq-rules-slot');
+    if (slot) slot.outerHTML = rulesSectionHTML(RULES);
+    document.body.appendChild(overlay);
     document.body.style.overflow = 'hidden';
-    document.querySelector('.faq-close').addEventListener('click', closeFaq);
-    document.querySelector('.faq-overlay').addEventListener('click', function (e) {
-      if (e.target === e.currentTarget) closeFaq();
+    overlay.querySelector('.faq-close').addEventListener('click', closeFaq);
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) closeFaq();
     });
     document.addEventListener('keydown', escHandler);
+    return overlay;
   }
 
   function closeFaq() {
@@ -101,11 +186,48 @@
     if (e.key === 'Escape') closeFaq();
   }
 
-  document.getElementById('faq-btn').addEventListener('click', openFaq);
+  // Deep link: open the FAQ, expand the matching rule item, scroll it into view.
+  function openFaqRule(ruleId) {
+    var overlay = openFaq();
+    if (!overlay || !ruleId) return;
+    var item = overlay.querySelector('#rule-' + ruleId);
+    if (!item) return;
+    item.open = true;
+    // Scroll after layout settles; jsdom lacks scrollIntoView so guard it.
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () {
+        if (item.scrollIntoView) item.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      });
+    } else if (item.scrollIntoView) {
+      item.scrollIntoView({ block: 'center' });
+    }
+    return item;
+  }
 
-  // Expose for the hash router (modals.js #faq route).
+  // Browser wiring. Skipped under Node (no DOM / module.exports present).
+  var isNode = (typeof module !== 'undefined' && module.exports);
+  if (!isNode && typeof document !== 'undefined') {
+    var faqBtn = document.getElementById('faq-btn');
+    if (faqBtn) faqBtn.addEventListener('click', function () { openFaq(); });
+  }
+
+  // Expose for the hash router (modals.js #faq route) + popover deep link.
   if (typeof window !== 'undefined') {
     window.openFaq = openFaq;
     window.closeFaq = closeFaq;
+    window.openFaqRule = openFaqRule;
+    window.Faq = { setRules: setRules, rulesSectionHTML: rulesSectionHTML };
   }
-})();
+
+  // Node exports for tests.
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      setRules: setRules,
+      rulesSectionHTML: rulesSectionHTML,
+      openFaq: openFaq,
+      openFaqRule: openFaqRule,
+      closeFaq: closeFaq,
+      GROUPS: GROUPS,
+    };
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this));
