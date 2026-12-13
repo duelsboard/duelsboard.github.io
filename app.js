@@ -183,6 +183,56 @@ function tempoLabel(date, scale) {
   return `${M[date.getMonth()]} ${date.getFullYear()}`;
 }
 
+// ===== Duel-window geometry (v10 §3/§10) =====
+// Byte-identical twin of the pipeline copy in scripts/duels.js. The pipeline
+// computes COUNTS with decompose(); the client rebuilds tooltip DATES with the
+// SAME ranges so they can never drift. test/duel-window.test.js locks them.
+const TEMPO_DAY_SEC = 86400;
+const tempoMidnight = sec => {
+  const d = new Date(sec * 1000);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+};
+
+function decompose(startSec, endSec) {
+  const dayMs = TEMPO_DAY_SEC * 1000, startD = tempoMidnight(startSec), endD = tempoMidnight(endSec);
+  let monthsCal = 0;
+  for (let n = 1; n < 10000; n++) { const t = new Date(startD); t.setMonth(t.getMonth() + n);
+    if (t.getTime() <= endD) monthsCal = n; else break; }
+  const years = Math.floor(monthsCal / 12), months = monthsCal % 12;
+  const startAfter = new Date(startD); startAfter.setMonth(startAfter.getMonth() + monthsCal);
+  let remDays = 0; if (startAfter.getTime() <= endD)
+    remDays = Math.round((endD - startAfter.getTime()) / dayMs) + 1;
+  const weeks = Math.floor(remDays / 7), days = remDays - weeks * 7;
+
+  const wRS = startAfter.getTime(), dRS = wRS + weeks * 7 * dayMs;
+  const dayRanges = [], weekRanges = [];
+  for (let i = 0; i < days; i++) dayRanges.push([dRS + i * dayMs, dRS + (i + 1) * dayMs]);
+  for (let i = 0; i < weeks; i++) weekRanges.push([wRS + i * 7 * dayMs, wRS + (i + 1) * 7 * dayMs]);
+
+  const mRS = new Date(startAfter); mRS.setMonth(mRS.getMonth() - months);
+  const monthRanges = []; { let c = new Date(mRS);
+    for (let i = 0; i < months; i++) { const a = c.getTime(); const n = new Date(c); n.setMonth(n.getMonth() + 1);
+      monthRanges.push([a, n.getTime()]); c = n; } }
+
+  const yearRanges = []; { const y0 = new Date(startD).getFullYear(),
+      yE = new Date(mRS.getTime()).getFullYear(), mrs = mRS.getTime();
+    for (let yy = y0; yy <= yE; yy++) { const a = Math.max(startD, new Date(yy, 0, 1).getTime());
+      const b = Math.min(mrs, new Date(yy + 1, 0, 1).getTime()); if (b > a) yearRanges.push([a, b]); } }
+  return { yearRanges, monthRanges, weekRanges, dayRanges };
+}
+
+// Precompute the per-scale [startMs,endMs) range lists for a stored duel window.
+// Returns null when the series carries no window (the user-activity path keeps
+// its today-anchored labelling untouched).
+function tempoWindowRanges(window) {
+  if (!window || !window.startIso || !window.endIso) return null;
+  const startSec = new Date(window.startIso).getTime() / 1000;
+  const endSec = new Date(window.endIso).getTime() / 1000;
+  if (!isFinite(startSec) || !isFinite(endSec)) return null;
+  const R = decompose(startSec, endSec);
+  return { years: R.yearRanges, months: R.monthRanges, weeks: R.weekRanges, recentDays: R.dayRanges };
+}
+
 // Sum two right-aligned arrays element-wise (§5 compact), anchored at the newest
 // (right) edge so differing lengths still line up.
 function tempoSum(a, b) {
@@ -195,13 +245,15 @@ function tempoSum(a, b) {
 
 const TEMPO_SCALE_ORDER = [['years', 'y'], ['months', 'm'], ['weeks', 'w'], ['recentDays', 'd']];
 
-function tempoZone(counts, scale, color, who, unit, ref) {
+// ranges: this scale's [startMs,endMs) list (from the duel window), or null to
+// fall back to today-anchored tempoBucketDate (user-activity path).
+function tempoZone(counts, scale, color, who, unit, ref, ranges) {
   if (!counts || !counts.length) return '';
   let html = '<span class="t__zone">';
   const len = counts.length;
   for (let i = 0; i < len; i++) {
     const v = counts[i] || 0;
-    const date = tempoBucketDate(scale, i, len, ref);
+    const date = (ranges && ranges[i]) ? new Date(ranges[i][0]) : tempoBucketDate(scale, i, len, ref);
     const cnt = v || 0;
     const tip = `${tempoLabel(date, scale)} \u00b7 ${who}${cnt} ${unit}${cnt === 1 ? '' : 's'}`;
     html += `<span class="t__b t--${scale}" data-tip="${escapeAttr(tip)}" style="background:${tempoBucketStyle(v, scale, color)}"></span>`;
@@ -210,10 +262,11 @@ function tempoZone(counts, scale, color, who, unit, ref) {
 }
 
 // Build the track (row of zones) for one set of scale→counts arrays.
-function tempoTrack(arrays, color, who, unit, ref) {
+function tempoTrack(arrays, color, who, unit, ref, winRanges) {
   const parts = [];
   for (const [key, scale] of TEMPO_SCALE_ORDER) {
-    const zone = tempoZone(arrays[key], scale, color, who, unit, ref);
+    const ranges = winRanges ? winRanges[key] : null;
+    const zone = tempoZone(arrays[key], scale, color, who, unit, ref, ranges);
     if (zone) parts.push(zone);
   }
   return `<span class="t">${parts.join('<span class="t__sep"></span>')}</span>`;
@@ -277,6 +330,9 @@ function renderTempoStrip(series, opts) {
   const colorMap = opts.colorMap || {};
 
   const flat = tempoIsFlat(series);
+  // Duel windows rebuild tooltip dates from the duel's own span; a series with
+  // no window (user activity) keeps the today-anchored labels untouched.
+  const winRanges = tempoWindowRanges(series.window);
 
   if (flat) {
     // Single person (user activity).
@@ -285,7 +341,7 @@ function renderTempoStrip(series, opts) {
     const name = names[0] || '';
     const who = opts.who != null ? opts.who : (name ? '@' + name + ' ' : '');
     const color = colorMap[name] || 'var(--tempo)';
-    const track = tempoTrack(arrays, color, who, unit, ref);
+    const track = tempoTrack(arrays, color, who, unit, ref, winRanges);
     if (variant === 'rich') {
       return '<div class="t__rows">' +
         `<div class="t__row"><span class="t__who">@${name}</span><span class="t__fit">${track}</span></div>` +
@@ -303,7 +359,7 @@ function renderTempoStrip(series, opts) {
     let summed = {};
     for (const p of people) summed = tempoSumScales(summed, seriesToFlat(series, p));
     if (!tempoHasAny(summed)) return '';
-    return tempoTrack(summed, 'var(--tempo)', opts.who != null ? opts.who : 'combined ', unit, ref);
+    return tempoTrack(summed, 'var(--tempo)', opts.who != null ? opts.who : 'combined ', unit, ref, winRanges);
   }
 
   // rich: one row per person, own colour, legend.
@@ -312,7 +368,7 @@ function renderTempoStrip(series, opts) {
     if (!tempoHasAny(arrays)) return '';
     const color = colorMap[p] || (idx === 0 ? 'var(--chart-1)' : 'var(--chart-2)');
     return `<div class="t__row"><span class="t__who">@${p}</span><span class="t__fit">` +
-      tempoTrack(arrays, color, '@' + p + ' ', unit, ref) + '</span></div>';
+      tempoTrack(arrays, color, '@' + p + ' ', unit, ref, winRanges) + '</span></div>';
   }).join('');
   if (!rows) return '';
   return '<div class="t__rows">' + rows + tempoLegendHTML() + '</div>';
@@ -1031,6 +1087,7 @@ if (typeof module !== 'undefined' && module.exports) {
     mountDuelsTable, loadRules,
     tempoSum, tempoSumScales, tempoOpacity, tempoBucketStyle, tempoLabel,
     tempoBucketDate, formatDate, escapeHtml, dateMs, capitalize, timeAgoShort,
+    decompose, tempoWindowRanges,
   };
 }
 if (typeof window !== 'undefined') {

@@ -44,28 +44,45 @@ function checkIn(author, offsetDays, extra) {
 
 console.log('\ntempo strip');
 
-// ---- (a) per-author split ------------------------------------------------
-test('per-author split: a duel where only user A checks in gives A>0, B all-zero', () => {
+// ---- (a) per-author split (duel-anchored window, v10) --------------------
+test('per-author split: duel-anchored window -> one bucket per span day, A>0 / B all-zero', () => {
   const duel = {
     participants: ['Alice', 'Bob'],
     startEpoch: REF - 3 * DAY,
     endEpoch: REF,
+    // No status -> treated as ended -> window right edge = last check-in (§2),
+    // so no trailing grey to "now".
   };
   const posts = [
     checkIn('Alice', 1),
     checkIn('Alice', 2),
-    checkIn('Alice', 2),   // two on the same day -> count of 2
+    checkIn('Alice', 2),   // two on the same (earlier) day -> count of 2
   ];
   const spark = computeSparklineFromPosts(duel, posts, REF);
 
+  assert.ok(spark.window, 'duel-anchored window present');
+  assert.strictEqual(spark.window.live, false, 'ended duel -> not live');
   assert.ok(spark.recentDays, 'recentDays present');
   const a = spark.recentDays.Alice;
   const b = spark.recentDays.Bob;
-  assert.ok(Array.isArray(a) && a.length === 7, 'Alice has 7 day buckets');
-  assert.ok(Array.isArray(b) && b.length === 7, 'Bob has 7 day buckets');
-  assert.ok(sum(a) > 0, 'Alice has non-zero check-ins');
-  assert.strictEqual(sum(a), 3, 'Alice total = 3');
+  // Check-ins span first-check-in day .. last-check-in day = 2 calendar days.
+  assert.ok(Array.isArray(a) && a.length === 2, 'Alice has one bucket per span day (2 here)');
+  assert.ok(Array.isArray(b) && b.length === 2, 'Bob shares the identical bucket layout');
+  assert.deepStrictEqual(a, [2, 1], 'oldest->newest: two check-ins on first day, one on last');
   assert.strictEqual(sum(b), 0, 'Bob is all zeros');
+  assert.strictEqual(sum(a), 3, 'Alice total = 3');
+  assert.strictEqual(spark.weeks, undefined, 'no weeks (span < 7 days)');
+  assert.strictEqual(spark.months, undefined, 'no months (span < 7 days)');
+  assert.strictEqual(spark.years, undefined, 'no years (span < 7 days)');
+});
+
+test('no check-ins -> duel sparkline is null (renders nothing)', () => {
+  const duel = { participants: ['Alice', 'Bob'], startEpoch: REF - 3 * DAY, endEpoch: REF, status: 'ended' };
+  const posts = [
+    { author: 'Alice', epoch: REF - 1 * DAY, body: 'a long ordinary reply about duel strategy with plenty of unrelated words here and no marker at all whatsoever' },
+  ];
+  const spark = computeSparklineFromPosts(duel, posts, REF);
+  assert.strictEqual(spark, null, 'duel with no check-ins yields null sparkline');
 });
 
 // ---- (b) adaptive cascade -------------------------------------------------
