@@ -79,10 +79,10 @@ test('user-modal past-duels table is expandable (.row-summary present)', () => {
 // ================= 2. column order (shared builder) =================
 // Visible header order: the merged Result column replaces the old separate
 // Outcome + Winner header cells. outcome/winner are cellless — no header cell —
-// but remain sort options (checked separately below). Tempo stays a (CSS-hidden)
-// header cell, so it still appears in the DOM header label list.
+// but remain sort options (checked separately below). The Timeline (tempo) band
+// stays a (CSS-hidden) header cell, so it still appears in the DOM header list.
 const DUELS_ORDER = ['ID', 'Participants', 'Result', 'Days',
-  'Status', 'Start', 'End', 'Checks', 'Tempo'];
+  'Status', 'Start', 'End', 'Checks', 'Timeline'];
 
 test('all-duels table headers lead with ID, Participants, Result (shared order)', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }

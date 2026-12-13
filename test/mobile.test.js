@@ -273,6 +273,40 @@ test('duels row shows a full-width .row-tempo band from sparkline (not in hero/d
     'sparkline is no longer a hero cell');
 });
 
+// ---- mobile tap on the timeline band must NOT expand the accordion ----
+// The .row-tempo band is a direct child of the row, so its click bubbles into the
+// row's expand-toggle handler. On the accordion (mobile) that would both show the
+// shared tooltip AND wrongly expand the row. The band tap must show tooltip only.
+test('tapping the timeline band shows info only — does NOT expand the row; hero tap still toggles', () => {
+  const t = renderAllDuels([ACT_DUEL]);
+  const row = t.getRowEls()[0];
+  const band = row.querySelector('.row-tempo');
+  const bucket = band && band.querySelector('.t__b');
+  assert.ok(band, 'timeline band present in the row');
+  assert.ok(bucket, 'timeline band renders a tappable bucket');
+
+  // Tap the band background: no expand, aria-expanded stays false.
+  band.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+  assert.ok(!row.classList.contains('expanded'), 'band tap does not expand the row');
+  assert.strictEqual(row.getAttribute('aria-expanded'), 'false',
+    'aria-expanded stays false on a band tap');
+
+  // Tap an individual bucket inside the band: still no expand.
+  bucket.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+  assert.ok(!row.classList.contains('expanded'), 'bucket tap does not expand the row');
+
+  // Control: tapping the hero summary DOES toggle the row open.
+  const hero = row.querySelector('.row-hero');
+  hero.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+  assert.ok(row.classList.contains('expanded'), 'hero tap still toggles the row open');
+  assert.strictEqual(row.getAttribute('aria-expanded'), 'true',
+    'aria-expanded true after a hero tap');
+
+  // Tapping the band again on an already-open row keeps it open (no accidental collapse).
+  band.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+  assert.ok(row.classList.contains('expanded'), 'band tap on an open row keeps it open');
+});
+
 // ================= mobile hero columns align across rows =================
 // The collapsed row's labeled hero cells must line up VERTICALLY so values are
 // comparable down the table. createTable composes --hero-track (narrow fixed
