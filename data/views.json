@@ -1,6 +1,6 @@
 {
   "meta": {
-    "lastUpdated": "2026-12-13T07:50:52.125Z",
+    "lastUpdated": "2026-12-13T21:55:27.356Z",
     "schemaVersion": 3,
     "refEpoch": 1796994059,
     "totalPosts": 2068,
@@ -50,12 +50,12 @@
         ]
       },
       "firstPostDate": "2024-07-18T20:08:09.000Z",
-      "wins": 2,
+      "wins": 1,
       "losses": 1,
       "draws": 0,
-      "points": 231,
+      "points": 354,
       "currentStreak": 0,
-      "longestDuelDuration": 729,
+      "longestDuelDuration": 874,
       "activeDuelId": null
     },
     {
@@ -151,10 +151,10 @@
         ]
       },
       "firstPostDate": "2024-05-04T15:54:10.000Z",
-      "wins": 4,
-      "losses": 3,
+      "wins": 3,
+      "losses": 1,
       "draws": 0,
-      "points": 91,
+      "points": 90,
       "currentStreak": 0,
       "longestDuelDuration": 486,
       "activeDuelId": null
@@ -226,7 +226,7 @@
           0
         ],
         "months": [
-          29,
+          30,
           30,
           21,
           1,
@@ -240,7 +240,7 @@
           0
         ],
         "years": [
-          22
+          21
         ]
       },
       "firstPostDate": "2025-04-05T09:24:44.000Z",
@@ -289,12 +289,12 @@
         ]
       },
       "firstPostDate": "2024-05-06T05:41:40.000Z",
-      "wins": 3,
+      "wins": 2,
       "losses": 0,
       "draws": 0,
-      "points": 14,
+      "points": 142,
       "currentStreak": 0,
-      "longestDuelDuration": 31,
+      "longestDuelDuration": 948,
       "activeDuelId": null
     },
     {
@@ -331,10 +331,10 @@
         ]
       },
       "firstPostDate": "2024-04-29T06:09:31.000Z",
-      "wins": 1,
+      "wins": 3,
       "losses": 2,
       "draws": 0,
-      "points": 129,
+      "points": 137,
       "currentStreak": 0,
       "longestDuelDuration": 876,
       "activeDuelId": null
@@ -366,10 +366,10 @@
         ]
       },
       "firstPostDate": "2025-02-10T22:32:41.000Z",
-      "wins": 0,
+      "wins": 1,
       "losses": 0,
       "draws": 0,
-      "points": 1,
+      "points": 4,
       "currentStreak": 0,
       "longestDuelDuration": 12,
       "activeDuelId": null
@@ -420,9 +420,9 @@
       "wins": 4,
       "losses": 6,
       "draws": 0,
-      "points": 21,
+      "points": 23,
       "currentStreak": 0,
-      "longestDuelDuration": 69,
+      "longestDuelDuration": 81,
       "activeDuelId": null
     },
     {
@@ -468,12 +468,12 @@
         ]
       },
       "firstPostDate": "2024-04-28T17:52:55.000Z",
-      "wins": 5,
-      "losses": 1,
+      "wins": 2,
+      "losses": 2,
       "draws": 0,
-      "points": 159,
+      "points": 20,
       "currentStreak": 0,
-      "longestDuelDuration": 928,
+      "longestDuelDuration": 57,
       "activeDuelId": null
     },
     {
@@ -1138,12 +1138,12 @@
         ]
       },
       "firstPostDate": "2024-04-29T10:40:55.000Z",
-      "wins": 0,
-      "losses": 0,
+      "wins": 1,
+      "losses": 1,
       "draws": 0,
-      "points": 132,
+      "points": 127,
       "currentStreak": 0,
-      "longestDuelDuration": 928,
+      "longestDuelDuration": 874,
       "activeDuelId": null
     },
     {
@@ -1244,11 +1244,11 @@
       },
       "firstPostDate": "2024-06-04T07:16:12.000Z",
       "wins": 0,
-      "losses": 0,
-      "draws": 1,
-      "points": 1,
+      "losses": 1,
+      "draws": 0,
+      "points": -1,
       "currentStreak": 0,
-      "longestDuelDuration": 0,
+      "longestDuelDuration": 3,
       "activeDuelId": null
     },
     {
@@ -1435,10 +1435,10 @@
         ]
       },
       "firstPostDate": "2024-05-02T06:00:35.000Z",
-      "wins": 0,
+      "wins": 1,
       "losses": 2,
-      "draws": 1,
-      "points": 2,
+      "draws": 0,
+      "points": 4,
       "currentStreak": 0,
       "longestDuelDuration": 18,
       "activeDuelId": null
@@ -1467,12 +1467,12 @@
         ]
       },
       "firstPostDate": "2024-06-12T11:32:50.000Z",
-      "wins": 0,
-      "losses": 1,
+      "wins": 1,
+      "losses": 0,
       "draws": 0,
-      "points": 0,
+      "points": 4,
       "currentStreak": 0,
-      "longestDuelDuration": 9,
+      "longestDuelDuration": 10,
       "activeDuelId": null
     },
     {
@@ -1672,12 +1672,12 @@
         ]
       },
       "firstPostDate": "2024-05-16T22:17:49.000Z",
-      "wins": 1,
+      "wins": 0,
       "losses": 0,
       "draws": 0,
-      "points": 5,
+      "points": 0,
       "currentStreak": 0,
-      "longestDuelDuration": 18,
+      "longestDuelDuration": 0,
       "activeDuelId": null
     },
     {
@@ -1885,7 +1885,16 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R1",
         "reason": "Commissioned by @ZenMode",
+        "trace": [
+          {
+            "postNumber": 27,
+            "author": "ZenMode",
+            "matched": "vs Timonk begins",
+            "detail": "organizer commission (excludes #1, #1683)"
+          }
+        ],
         "post": {
           "text": "yes sounds good. KOmega vs Timonk begins",
           "author": "ZenMode",
@@ -1897,7 +1906,22 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R6",
         "reason": "Concession by @KOmega",
+        "trace": [
+          {
+            "postNumber": 99,
+            "author": "KOmega",
+            "matched": "I relapsed",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 99,
+            "author": "KOmega",
+            "matched": "KOmega vs timonk",
+            "detail": "author is a participant; opponent @timonk"
+          }
+        ],
         "post": {
           "text": "Hi timonk. Sorry for the inactivity. I relapsed and lose the duel. Rematch?",
           "author": "KOmega",
@@ -1943,21 +1967,21 @@
         "Asklepios"
       ],
       "status": "ended",
-      "outcome": "win",
-      "winner": "KingPiece",
+      "outcome": "no-contest",
+      "winner": null,
       "startDate": "2024-05-06T12:15:22-0400",
-      "endDate": "2024-06-07T01:57:00-0400",
-      "duration": 31,
-      "checkInCount": 4,
+      "endDate": "2024-06-16T02:06:12-0400",
+      "duration": 948,
+      "checkInCount": 5,
       "checkInsByUser": {
-        "KingPiece": 4,
+        "KingPiece": 5,
         "Asklepios": 0
       },
       "restarts": 0,
-      "lastCheckIn": "2024-06-04T01:53:47-0400",
+      "lastCheckIn": "2024-06-07T04:17:08-0400",
       "lastCheckInBy": "KingPiece",
       "lastCheckInByUser": {
-        "KingPiece": "2024-06-04T01:53:47-0400",
+        "KingPiece": "2024-06-07T04:17:08-0400",
         "Asklepios": null
       },
       "detectionMethod": "start-detected",
@@ -1970,16 +1994,25 @@
         "timestamp": "2024-05-06T12:15:22-0400"
       },
       "endPost": {
-        "text": "Sorry @KingPiece , I have relapsed unfortunately so this duel goes to you\n\nI would like a rematch though if you are a keen?",
-        "author": "Polemistes",
-        "postId": 3802332,
-        "postNumber": 178,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3802332",
-        "timestamp": "2024-06-07T01:57:00-0400"
+        "text": "Checking in @bluedragon9",
+        "author": "KingPiece",
+        "postId": 4098394,
+        "postNumber": 1911,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4098394",
+        "timestamp": "2026-03-26T23:37:05-0400"
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R1",
         "reason": "Commissioned by @ZenMode",
+        "trace": [
+          {
+            "postNumber": 47,
+            "author": "ZenMode",
+            "matched": "commissioned",
+            "detail": "organizer commission (excludes #1, #1683)"
+          }
+        ],
         "post": {
           "text": "Thank you both for your participation. @KingPiece Vs @Asklepios is commissioned! Good luck both fighters.",
           "author": "ZenMode",
@@ -1991,14 +2024,23 @@
       },
       "endEvent": {
         "kind": "end",
-        "reason": "Concession by @Polemistes",
+        "ruleId": "R13",
+        "reason": "Superseded by a new duel for @KingPiece",
+        "trace": [
+          {
+            "postNumber": 229,
+            "author": "bluedragon9",
+            "matched": "new duel @bluedragon9 vs @KingPiece",
+            "detail": "supersedes active duel for @KingPiece (strong detection)"
+          }
+        ],
         "post": {
-          "text": "Sorry @KingPiece , I have relapsed unfortunately so this duel goes to you\n\nI would like a rematch though if you are a keen?",
-          "author": "Polemistes",
-          "postId": 3802332,
-          "postNumber": 178,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3802332",
-          "timestamp": "2024-06-07T01:57:00-0400"
+          "text": "Checking in @bluedragon9",
+          "author": "KingPiece",
+          "postId": 4098394,
+          "postNumber": 1911,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4098394",
+          "timestamp": "2026-03-26T23:37:05-0400"
         }
       },
       "restartEvents": [],
@@ -2033,142 +2075,26 @@
     {
       "id": 3,
       "participants": [
-        "Toni7",
-        "ZenMode"
-      ],
-      "status": "ended",
-      "outcome": "win",
-      "winner": "ZenMode",
-      "startDate": "2024-05-10T00:51:05-0400",
-      "endDate": "2024-05-10T08:39:04-0400",
-      "duration": 0,
-      "checkInCount": 2,
-      "checkInsByUser": {
-        "Toni7": 2,
-        "ZenMode": 0
-      },
-      "restarts": 2,
-      "lastCheckIn": "2024-05-07T14:00:38-0400",
-      "lastCheckInBy": "Toni7",
-      "lastCheckInByUser": {
-        "Toni7": "2024-05-07T14:00:38-0400",
-        "ZenMode": null
-      },
-      "detectionMethod": "start-detected",
-      "startPost": {
-        "text": "Match commissioned!\n\n@Lou Bloom Vs @Toni7",
-        "author": "ZenMode",
-        "postId": 3785577,
-        "postNumber": 40,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3785577",
-        "timestamp": "2024-05-04T16:23:44-0400"
-      },
-      "endPost": {
-        "text": "Maybe you won becaouse I have relapsed yesterday.",
-        "author": "Toni7",
-        "postId": 3788496,
-        "postNumber": 62,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3788496",
-        "timestamp": "2024-05-10T08:39:04-0400"
-      },
-      "startEvent": {
-        "kind": "start",
-        "reason": "Commissioned by @ZenMode",
-        "post": {
-          "text": "Match commissioned!\n\n@Lou Bloom Vs @Toni7",
-          "author": "ZenMode",
-          "postId": 3785577,
-          "postNumber": 40,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3785577",
-          "timestamp": "2024-05-04T16:23:44-0400"
-        }
-      },
-      "endEvent": {
-        "kind": "end",
-        "reason": "@Toni7 used all 2 grace restarts",
-        "post": {
-          "text": "Maybe you won becaouse I have relapsed yesterday.",
-          "author": "Toni7",
-          "postId": 3788496,
-          "postNumber": 62,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3788496",
-          "timestamp": "2024-05-10T08:39:04-0400"
-        }
-      },
-      "restartEvents": [
-        {
-          "kind": "restart",
-          "reason": "@ZenMode confessed within grace period (day 2 ≤ 3). Restart 1 of 2.",
-          "post": {
-            "text": "@Goodstreak I have relapsed, but it was under 3 days. We continue but I am on my last chance.",
-            "author": "ZenMode",
-            "postId": 3786847,
-            "postNumber": 51,
-            "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3786847",
-            "timestamp": "2024-05-07T03:34:00-0400"
-          },
-          "restartNumber": 1
-        },
-        {
-          "kind": "restart",
-          "reason": "@Deleted Account confessed within grace period (day 2 ≤ 3). Restart 2 of 2.",
-          "post": {
-            "text": "@Toni7 you won, mate. I relapsed.\n\nGonna take some time to recover. Will join the challenge again next week seeking a challenge. Stay strong, mates.",
-            "author": "Deleted Account",
-            "postId": 3788335,
-            "postNumber": 60,
-            "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3788335",
-            "timestamp": "2024-05-10T00:51:05-0400"
-          },
-          "restartNumber": 2
-        }
-      ],
-      "sparkline": {
-        "recentDays": {
-          "Toni7": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "ZenMode": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        }
-      }
-    },
-    {
-      "id": 4,
-      "participants": [
         "KOmega",
-        "sleepy.hope3386"
+        "timonk"
       ],
       "status": "ended",
       "outcome": "win",
-      "winner": "sleepy.hope3386",
+      "winner": "timonk",
       "startDate": "2024-05-25T06:11:09-0400",
       "endDate": "2024-06-12T18:14:38-0400",
       "duration": 18,
-      "checkInCount": 0,
+      "checkInCount": 3,
       "checkInsByUser": {
         "KOmega": 0,
-        "sleepy.hope3386": 0
+        "timonk": 3
       },
       "restarts": 0,
-      "lastCheckIn": null,
-      "lastCheckInBy": null,
+      "lastCheckIn": "2024-06-06T03:16:21-0400",
+      "lastCheckInBy": "timonk",
       "lastCheckInByUser": {
         "KOmega": null,
-        "sleepy.hope3386": null
+        "timonk": "2024-06-06T03:16:21-0400"
       },
       "detectionMethod": "start-detected",
       "startPost": {
@@ -2189,7 +2115,16 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R2",
         "reason": "Accepted challenge",
+        "trace": [
+          {
+            "postNumber": 141,
+            "author": "KOmega",
+            "matched": "I accept",
+            "detail": "explicit acceptance"
+          }
+        ],
         "post": {
           "text": "I accept, let's rematch. I want my win back. On day 5 currently",
           "author": "KOmega",
@@ -2201,7 +2136,22 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R6",
         "reason": "Concession by @KOmega",
+        "trace": [
+          {
+            "postNumber": 212,
+            "author": "KOmega",
+            "matched": "You take",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 212,
+            "author": "KOmega",
+            "matched": "KOmega vs timonk",
+            "detail": "author is a participant; opponent @timonk"
+          }
+        ],
         "post": {
           "text": "@timonk I lose , full blown relapse. You take the win.\n\nI will wait for a new challenger",
           "author": "KOmega",
@@ -2223,7 +2173,7 @@
             0,
             0
           ],
-          "sleepy.hope3386": [
+          "timonk": [
             0,
             0,
             0,
@@ -2232,21 +2182,26 @@
             0,
             0
           ]
+        },
+        "years": {
+          "timonk": [
+            3
+          ]
         }
       }
     },
     {
-      "id": 5,
+      "id": 4,
       "participants": [
         "ZenMode",
         "Still Balling"
       ],
       "status": "ended",
-      "outcome": "no-contest",
-      "winner": null,
+      "outcome": "win",
+      "winner": "ZenMode",
       "startDate": "2024-05-26T18:20:55-0400",
-      "endDate": "2024-06-04T18:49:25-0400",
-      "duration": 928,
+      "endDate": "2024-06-09T05:53:49-0400",
+      "duration": 13,
       "checkInCount": 1,
       "checkInsByUser": {
         "ZenMode": 1,
@@ -2269,16 +2224,25 @@
         "timestamp": "2024-05-26T08:23:59-0400"
       },
       "endPost": {
-        "text": "@luxtorpedayou want to duel me ?",
-        "author": "ZenMode",
-        "postId": 4176805,
-        "postNumber": 2049,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4176805",
-        "timestamp": "2026-12-02T13:24:24-0500"
+        "text": "Nothing to be sorry about.\n\nIt is unfortunate ending of the duel.\n\nI hope for the best for you,\n\nalways open for a rematch\n\nor a chat.\n\nDon't worry. One day a time. This is not a lose for you,\n\nkeep on going!",
+        "author": "Still Balling",
+        "postId": 3803246,
+        "postNumber": 189,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3803246",
+        "timestamp": "2024-06-09T05:53:49-0400"
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R1",
         "reason": "Commissioned by @ZenMode",
+        "trace": [
+          {
+            "postNumber": 147,
+            "author": "ZenMode",
+            "matched": "can duel @Still",
+            "detail": "organizer commission (excludes #1, #1683)"
+          }
+        ],
         "post": {
           "text": "Welcome back bluedragon! You can duel @Still Balling  .will be a great match",
           "author": "ZenMode",
@@ -2290,20 +2254,50 @@
       },
       "endEvent": {
         "kind": "end",
-        "reason": "Superseded by a new duel for @ZenMode",
+        "ruleId": "R6",
+        "reason": "Concession by @Still Balling",
+        "trace": [
+          {
+            "postNumber": 189,
+            "author": "Still Balling",
+            "matched": "ending of the duel",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 189,
+            "author": "Still Balling",
+            "matched": "ZenMode vs Still Balling",
+            "detail": "author is a participant; opponent @ZenMode"
+          }
+        ],
         "post": {
-          "text": "@luxtorpedayou want to duel me ?",
-          "author": "ZenMode",
-          "postId": 4176805,
-          "postNumber": 2049,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4176805",
-          "timestamp": "2026-12-02T13:24:24-0500"
+          "text": "Nothing to be sorry about.\n\nIt is unfortunate ending of the duel.\n\nI hope for the best for you,\n\nalways open for a rematch\n\nor a chat.\n\nDon't worry. One day a time. This is not a lose for you,\n\nkeep on going!",
+          "author": "Still Balling",
+          "postId": 3803246,
+          "postNumber": 189,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3803246",
+          "timestamp": "2024-06-09T05:53:49-0400"
         }
       },
       "restartEvents": [
         {
           "kind": "restart",
+          "ruleId": "R10",
           "reason": "@ZenMode confessed within grace period (day 0 ≤ 3). Restart 1 of 2.",
+          "trace": [
+            {
+              "postNumber": 152,
+              "author": "ZenMode",
+              "matched": "relapsed",
+              "detail": "confession by participant"
+            },
+            {
+              "postNumber": 147,
+              "author": "ZenMode",
+              "matched": "(start)",
+              "detail": "day 0 ≤ 3, restart 1 of 2"
+            }
+          ],
           "post": {
             "text": "Dammit I relapsed @Toni7",
             "author": "ZenMode",
@@ -2339,106 +2333,17 @@
       }
     },
     {
-      "id": 6,
-      "participants": [
-        "Toni7",
-        "ZenMode"
-      ],
-      "status": "ended",
-      "outcome": "win",
-      "winner": "ZenMode",
-      "startDate": "2024-06-04T18:49:25-0400",
-      "endDate": "2024-06-12T05:29:01-0400",
-      "duration": 7,
-      "checkInCount": 0,
-      "checkInsByUser": {
-        "Toni7": 0,
-        "ZenMode": 0
-      },
-      "restarts": 0,
-      "lastCheckIn": null,
-      "lastCheckInBy": null,
-      "lastCheckInByUser": {
-        "Toni7": null,
-        "ZenMode": null
-      },
-      "detectionMethod": "start-detected",
-      "startPost": {
-        "text": "Toni 7 vs sold snake match commissioned",
-        "author": "ZenMode",
-        "postId": 3801248,
-        "postNumber": 174,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3801248",
-        "timestamp": "2024-06-04T18:49:25-0400"
-      },
-      "endPost": {
-        "text": "@Solid Snake 582 I have relapsed. You won this round.",
-        "author": "Toni7",
-        "postId": 3804812,
-        "postNumber": 205,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3804812",
-        "timestamp": "2024-06-12T05:29:01-0400"
-      },
-      "startEvent": {
-        "kind": "start",
-        "reason": "Commissioned by @ZenMode",
-        "post": {
-          "text": "Toni 7 vs sold snake match commissioned",
-          "author": "ZenMode",
-          "postId": 3801248,
-          "postNumber": 174,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3801248",
-          "timestamp": "2024-06-04T18:49:25-0400"
-        }
-      },
-      "endEvent": {
-        "kind": "end",
-        "reason": "Concession by @Toni7",
-        "post": {
-          "text": "@Solid Snake 582 I have relapsed. You won this round.",
-          "author": "Toni7",
-          "postId": 3804812,
-          "postNumber": 205,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3804812",
-          "timestamp": "2024-06-12T05:29:01-0400"
-        }
-      },
-      "restartEvents": [],
-      "sparkline": {
-        "recentDays": {
-          "Toni7": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "ZenMode": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        }
-      }
-    },
-    {
-      "id": 7,
+      "id": 5,
       "participants": [
         "ZenMode",
         "Nemezis"
       ],
       "status": "ended",
       "outcome": "win",
-      "winner": "ZenMode",
+      "winner": "Nemezis",
       "startDate": "2024-06-12T09:30:10-0400",
-      "endDate": "2024-06-21T16:10:49-0400",
-      "duration": 9,
+      "endDate": "2024-06-22T11:01:25-0400",
+      "duration": 10,
       "checkInCount": 0,
       "checkInsByUser": {
         "ZenMode": 0,
@@ -2461,16 +2366,31 @@
         "timestamp": "2024-06-12T09:30:10-0400"
       },
       "endPost": {
-        "text": "@ZenMode  As far as I can tell, @Goodstreak  has not posted since June 2nd. Do I win the duel by default?",
-        "author": "Simorgh",
-        "postId": 3808960,
-        "postNumber": 239,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3808960",
-        "timestamp": "2024-06-21T16:10:49-0400"
+        "text": "Yep the victory is yours. Updated rankings will be released soon",
+        "author": "ZenMode",
+        "postId": 3809336,
+        "postNumber": 244,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3809336",
+        "timestamp": "2024-06-22T11:01:25-0400"
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R4",
         "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 210,
+            "author": "ZenMode",
+            "matched": "Let's do it",
+            "detail": "length 53 < 150"
+          },
+          {
+            "postNumber": 208,
+            "author": "Nemezis",
+            "matched": "challenge",
+            "detail": "2 posts before, different author"
+          }
+        ],
         "post": {
           "text": "I can definitely challenge you and win ! Let's do it.",
           "author": "ZenMode",
@@ -2482,14 +2402,29 @@
       },
       "endEvent": {
         "kind": "end",
-        "reason": "Win by default for @ZenMode",
+        "ruleId": "R6",
+        "reason": "Concession by @ZenMode",
+        "trace": [
+          {
+            "postNumber": 244,
+            "author": "ZenMode",
+            "matched": "victory is yours",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 244,
+            "author": "ZenMode",
+            "matched": "ZenMode vs Nemezis",
+            "detail": "author is a participant; opponent @Nemezis"
+          }
+        ],
         "post": {
-          "text": "@ZenMode  As far as I can tell, @Goodstreak  has not posted since June 2nd. Do I win the duel by default?",
-          "author": "Simorgh",
-          "postId": 3808960,
-          "postNumber": 239,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3808960",
-          "timestamp": "2024-06-21T16:10:49-0400"
+          "text": "Yep the victory is yours. Updated rankings will be released soon",
+          "author": "ZenMode",
+          "postId": 3809336,
+          "postNumber": 244,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3809336",
+          "timestamp": "2024-06-22T11:01:25-0400"
         }
       },
       "restartEvents": [],
@@ -2517,17 +2452,17 @@
       }
     },
     {
-      "id": 8,
+      "id": 6,
       "participants": [
         "KOmega",
         "Solid Snake 582"
       ],
       "status": "ended",
-      "outcome": "draw",
-      "winner": null,
+      "outcome": "win",
+      "winner": "KOmega",
       "startDate": "2024-06-13T03:46:02-0400",
-      "endDate": "2024-06-13T12:34:22-0400",
-      "duration": 0,
+      "endDate": "2024-06-17T01:11:41-0400",
+      "duration": 3,
       "checkInCount": 0,
       "checkInsByUser": {
         "KOmega": 0,
@@ -2550,16 +2485,31 @@
         "timestamp": "2024-06-13T03:46:02-0400"
       },
       "endPost": {
-        "text": "@KOmega Well, maybe it was a draw, because I played a game with some nude images for 4h today (no MO). I wanted to declare my defeat, but then I saw your post.\n\n@zenmod you decide whether that counts as a win or a draw.\n\nGood luck for your duel with Solid Snake. I'll wait for another opponent.\n\n@Toni7 , @Polemistes or @KingPiece . Is anyone interested in a duel?",
-        "author": "timonk",
-        "postId": 3805400,
-        "postNumber": 216,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3805400",
-        "timestamp": "2024-06-13T12:34:22-0400"
+        "text": "@KOmega ive failed you won",
+        "author": "Solid Snake 582",
+        "postId": 3806835,
+        "postNumber": 230,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3806835",
+        "timestamp": "2024-06-17T01:11:41-0400"
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R4",
         "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 214,
+            "author": "KOmega",
+            "matched": "Let's do it",
+            "detail": "length 45 < 150"
+          },
+          {
+            "postNumber": 213,
+            "author": "Solid Snake 582",
+            "matched": "challenge",
+            "detail": "1 posts before, different author"
+          }
+        ],
         "post": {
           "text": "Let's do it! Watch out for the V-Triggeerrrrr",
           "author": "KOmega",
@@ -2571,14 +2521,29 @@
       },
       "endEvent": {
         "kind": "end",
-        "reason": "Called a draw",
+        "ruleId": "R6",
+        "reason": "Concession by @Solid Snake 582",
+        "trace": [
+          {
+            "postNumber": 230,
+            "author": "Solid Snake 582",
+            "matched": "you won",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 230,
+            "author": "Solid Snake 582",
+            "matched": "KOmega vs Solid Snake 582",
+            "detail": "author is a participant; opponent @KOmega"
+          }
+        ],
         "post": {
-          "text": "@KOmega Well, maybe it was a draw, because I played a game with some nude images for 4h today (no MO). I wanted to declare my defeat, but then I saw your post.\n\n@zenmod you decide whether that counts as a win or a draw.\n\nGood luck for your duel with Solid Snake. I'll wait for another opponent.\n\n@Toni7 , @Polemistes or @KingPiece . Is anyone interested in a duel?",
-          "author": "timonk",
-          "postId": 3805400,
-          "postNumber": 216,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3805400",
-          "timestamp": "2024-06-13T12:34:22-0400"
+          "text": "@KOmega ive failed you won",
+          "author": "Solid Snake 582",
+          "postId": 3806835,
+          "postNumber": 230,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3806835",
+          "timestamp": "2024-06-17T01:11:41-0400"
         }
       },
       "restartEvents": [],
@@ -2606,7 +2571,7 @@
       }
     },
     {
-      "id": 9,
+      "id": 7,
       "participants": [
         "Toni7",
         "timonk"
@@ -2648,7 +2613,22 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R4",
         "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 217,
+            "author": "Toni7",
+            "matched": "Lets do it",
+            "detail": "length 17 < 150"
+          },
+          {
+            "postNumber": 216,
+            "author": "timonk",
+            "matched": "duel",
+            "detail": "1 posts before, different author"
+          }
+        ],
         "post": {
           "text": "Sure. Lets do it.",
           "author": "Toni7",
@@ -2660,7 +2640,22 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R6",
         "reason": "Concession by @timonk",
+        "trace": [
+          {
+            "postNumber": 252,
+            "author": "timonk",
+            "matched": "you won",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 252,
+            "author": "timonk",
+            "matched": "Toni7 vs timonk",
+            "detail": "author is a participant; opponent @Toni7"
+          }
+        ],
         "post": {
           "text": "@Toni7 I've PMOed, you won this round. I will try to go back to my very strickt reset-rules. Do you want to continue or change dueling partners?\n\n( @ZenMode )",
           "author": "timonk",
@@ -2703,7 +2698,7 @@
       }
     },
     {
-      "id": 10,
+      "id": 8,
       "participants": [
         "bluedragon9",
         "KingPiece"
@@ -2745,7 +2740,16 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R2",
         "reason": "Accepted challenge",
+        "trace": [
+          {
+            "postNumber": 229,
+            "author": "bluedragon9",
+            "matched": "I accept",
+            "detail": "explicit acceptance"
+          }
+        ],
         "post": {
           "text": "I accept, you are on 200 days streak, that's great!",
           "author": "bluedragon9",
@@ -2757,7 +2761,22 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R6",
         "reason": "Concession by @bluedragon9",
+        "trace": [
+          {
+            "postNumber": 249,
+            "author": "bluedragon9",
+            "matched": "you win",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 249,
+            "author": "bluedragon9",
+            "matched": "bluedragon9 vs KingPiece",
+            "detail": "author is a participant; opponent @KingPiece"
+          }
+        ],
         "post": {
           "text": "Hey you win, I relapsed, and it was a hard relapse followed by chaser, I hope I will recover.",
           "author": "bluedragon9",
@@ -2800,7 +2819,125 @@
       }
     },
     {
-      "id": 11,
+      "id": 9,
+      "participants": [
+        "Still Balling",
+        "timonk"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Still Balling",
+      "startDate": "2024-07-11T02:48:42-0400",
+      "endDate": "2024-07-16T07:58:57-0400",
+      "duration": 5,
+      "checkInCount": 1,
+      "checkInsByUser": {
+        "Still Balling": 0,
+        "timonk": 1
+      },
+      "restarts": 0,
+      "lastCheckIn": "2024-07-11T04:24:02-0400",
+      "lastCheckInBy": "timonk",
+      "lastCheckInByUser": {
+        "Still Balling": null,
+        "timonk": "2024-07-11T04:24:02-0400"
+      },
+      "detectionMethod": "start-detected",
+      "startPost": {
+        "text": "such negative streaks happen. Myself was in one in a similar timeline.\n\nSmall bites. You can do this.\n\nWelcome to the duels. Give your best!\n\nOur duel has begun. If you reset under 3 days, you can continue with the same opponent until both of you got 3+. So.. It's already active duel. Good luck.",
+        "author": "Still Balling",
+        "postId": 3818762,
+        "postNumber": 267,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3818762",
+        "timestamp": "2024-07-11T02:48:42-0400"
+      },
+      "endPost": {
+        "text": "I did pass the 3 days, but I looked at nudes yesterday. So you won @Toni7 (@ZenMode)\n\nAlso I failed to check in daily.\n\nI lost the competitive mindset that I had in the beginning. It got used to admit my defeat, so the duels have less meaning. I think I'll take a break from the Duels and restart in 3 weeks (I added it to the calendar), maybe that will help.\n\n(I'll still continue my NoFap journey and AP Group, so no worries.)",
+        "author": "timonk",
+        "postId": 3820982,
+        "postNumber": 275,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3820982",
+        "timestamp": "2024-07-16T07:58:57-0400"
+      },
+      "startEvent": {
+        "kind": "start",
+        "ruleId": "R2",
+        "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 267,
+            "author": "Still Balling",
+            "matched": "Our duel has begun",
+            "detail": "explicit acceptance"
+          }
+        ],
+        "post": {
+          "text": "such negative streaks happen. Myself was in one in a similar timeline.\n\nSmall bites. You can do this.\n\nWelcome to the duels. Give your best!\n\nOur duel has begun. If you reset under 3 days, you can continue with the same opponent until both of you got 3+. So.. It's already active duel. Good luck.",
+          "author": "Still Balling",
+          "postId": 3818762,
+          "postNumber": 267,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3818762",
+          "timestamp": "2024-07-11T02:48:42-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "ruleId": "R6",
+        "reason": "Concession by @timonk",
+        "trace": [
+          {
+            "postNumber": 275,
+            "author": "timonk",
+            "matched": "you won",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 275,
+            "author": "timonk",
+            "matched": "Still Balling vs timonk",
+            "detail": "author is a participant; opponent @Still Balling"
+          }
+        ],
+        "post": {
+          "text": "I did pass the 3 days, but I looked at nudes yesterday. So you won @Toni7 (@ZenMode)\n\nAlso I failed to check in daily.\n\nI lost the competitive mindset that I had in the beginning. It got used to admit my defeat, so the duels have less meaning. I think I'll take a break from the Duels and restart in 3 weeks (I added it to the calendar), maybe that will help.\n\n(I'll still continue my NoFap journey and AP Group, so no worries.)",
+          "author": "timonk",
+          "postId": 3820982,
+          "postNumber": 275,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3820982",
+          "timestamp": "2024-07-16T07:58:57-0400"
+        }
+      },
+      "restartEvents": [],
+      "sparkline": {
+        "recentDays": {
+          "Still Balling": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "timonk": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "years": {
+          "timonk": [
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 10,
       "participants": [
         "WonderingKid21",
         "timonk"
@@ -2842,7 +2979,22 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R4",
         "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 277,
+            "author": "WonderingKid21",
+            "matched": "let's do it",
+            "detail": "length 11 < 150"
+          },
+          {
+            "postNumber": 275,
+            "author": "timonk",
+            "matched": "duel",
+            "detail": "2 posts before, different author"
+          }
+        ],
         "post": {
           "text": "let's do it",
           "author": "WonderingKid21",
@@ -2854,7 +3006,16 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R13",
         "reason": "Superseded by a new duel for @WonderingKid21",
+        "trace": [
+          {
+            "postNumber": 289,
+            "author": "WonderingKid21",
+            "matched": "new duel @WonderingKid21 vs @Toni7",
+            "detail": "supersedes active duel for @WonderingKid21 (strong detection)"
+          }
+        ],
         "post": {
           "text": "I worked 15h today and when I was in my hotel, room I PMOed. I had the thought that situation like this ended badly in the past, but I didn't made a plan to do something against it. I think this would have been doable, but I failed.",
           "author": "timonk",
@@ -2867,7 +3028,22 @@
       "restartEvents": [
         {
           "kind": "restart",
+          "ruleId": "R10",
           "reason": "@WonderingKid21 confessed within grace period (day 1 ≤ 3). Restart 1 of 2.",
+          "trace": [
+            {
+              "postNumber": 283,
+              "author": "WonderingKid21",
+              "matched": "relapsed",
+              "detail": "confession by participant"
+            },
+            {
+              "postNumber": 277,
+              "author": "WonderingKid21",
+              "matched": "(start)",
+              "detail": "day 1 ≤ 3, restart 1 of 2"
+            }
+          ],
           "post": {
             "text": "I relapsed on Tuesday .. in a day or so, i will be back to 3 days inshallah.. if u r available by then .. we can duel",
             "author": "WonderingKid21",
@@ -2903,6 +3079,124 @@
       }
     },
     {
+      "id": 11,
+      "participants": [
+        "Still Balling",
+        "blue-sky-900"
+      ],
+      "status": "ended",
+      "outcome": "no-contest",
+      "winner": null,
+      "startDate": "2024-07-19T10:56:39-0400",
+      "endDate": "2024-07-19T13:09:55-0400",
+      "duration": 874,
+      "checkInCount": 0,
+      "checkInsByUser": {
+        "Still Balling": 0,
+        "blue-sky-900": 0
+      },
+      "restarts": 0,
+      "lastCheckIn": null,
+      "lastCheckInBy": null,
+      "lastCheckInByUser": {
+        "Still Balling": null,
+        "blue-sky-900": null
+      },
+      "detectionMethod": "start-detected",
+      "startPost": {
+        "text": "let's do this.",
+        "author": "Still Balling",
+        "postId": 3822581,
+        "postNumber": 287,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3822581",
+        "timestamp": "2024-07-19T10:56:39-0400"
+      },
+      "endPost": {
+        "text": "Check-in\n\n@Toni7\n\nJust one more day",
+        "author": "blue-sky-900",
+        "postId": 4174631,
+        "postNumber": 2025,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4174631",
+        "timestamp": "2026-11-24T17:28:00-0500"
+      },
+      "startEvent": {
+        "kind": "start",
+        "ruleId": "R4",
+        "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 287,
+            "author": "Still Balling",
+            "matched": "let's do this",
+            "detail": "length 14 < 150"
+          },
+          {
+            "postNumber": 286,
+            "author": "blue-sky-900",
+            "matched": "available",
+            "detail": "1 posts before, different author"
+          }
+        ],
+        "post": {
+          "text": "let's do this.",
+          "author": "Still Balling",
+          "postId": 3822581,
+          "postNumber": 287,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3822581",
+          "timestamp": "2024-07-19T10:56:39-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "ruleId": "R13",
+        "reason": "Superseded by a new duel for @blue-sky-900",
+        "trace": [
+          {
+            "postNumber": 288,
+            "author": "blue-sky-900",
+            "matched": "new duel @blue-sky-900 vs @ZenMode",
+            "detail": "supersedes active duel for @blue-sky-900 (strong detection)"
+          }
+        ],
+        "post": {
+          "text": "Check-in\n\n@Toni7\n\nJust one more day",
+          "author": "blue-sky-900",
+          "postId": 4174631,
+          "postNumber": 2025,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4174631",
+          "timestamp": "2026-11-24T17:28:00-0500"
+        }
+      },
+      "restartEvents": [],
+      "sparkline": {
+        "recentDays": {
+          "Still Balling": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "blue-sky-900": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "years": {
+          "blue-sky-900": [
+            1
+          ]
+        }
+      }
+    },
+    {
       "id": 12,
       "participants": [
         "blue-sky-900",
@@ -2912,19 +3206,19 @@
       "outcome": "win",
       "winner": "blue-sky-900",
       "startDate": "2024-07-19T13:09:55-0400",
-      "endDate": "2024-08-25T05:43:13-0400",
-      "duration": 36,
-      "checkInCount": 25,
+      "endDate": "2024-09-15T05:50:20-0400",
+      "duration": 57,
+      "checkInCount": 45,
       "checkInsByUser": {
-        "blue-sky-900": 25,
-        "ZenMode": 0
+        "blue-sky-900": 44,
+        "ZenMode": 1
       },
       "restarts": 0,
-      "lastCheckIn": "2024-08-24T18:35:37-0400",
+      "lastCheckIn": "2024-09-14T21:54:51-0400",
       "lastCheckInBy": "blue-sky-900",
       "lastCheckInByUser": {
-        "blue-sky-900": "2024-08-24T18:35:37-0400",
-        "ZenMode": null
+        "blue-sky-900": "2024-09-14T21:54:51-0400",
+        "ZenMode": "2024-09-12T07:22:43-0400"
       },
       "detectionMethod": "start-detected",
       "startPost": {
@@ -2936,16 +3230,31 @@
         "timestamp": "2024-07-19T13:09:55-0400"
       },
       "endPost": {
-        "text": "I guees @ZenMode didn't check in for more then a week. By the rules you won.",
-        "author": "Toni7",
-        "postId": 3839746,
-        "postNumber": 377,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3839746",
-        "timestamp": "2024-08-25T05:43:13-0400"
+        "text": "I relapsed. Let's have a rematch straight away",
+        "author": "ZenMode",
+        "postId": 3849033,
+        "postNumber": 438,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3849033",
+        "timestamp": "2024-09-15T05:50:20-0400"
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R3",
         "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 288,
+            "author": "blue-sky-900",
+            "matched": "I'm ready",
+            "detail": "length 32 < 150"
+          },
+          {
+            "postNumber": 284,
+            "author": "Toni7",
+            "matched": "duel",
+            "detail": "4 posts before, different author"
+          }
+        ],
         "post": {
           "text": "I'm ready\n\nLets do it!\n\n@ZenMode",
           "author": "blue-sky-900",
@@ -2957,14 +3266,29 @@
       },
       "endEvent": {
         "kind": "end",
-        "reason": "Concession by @Toni7",
+        "ruleId": "R6",
+        "reason": "Concession by @ZenMode",
+        "trace": [
+          {
+            "postNumber": 438,
+            "author": "ZenMode",
+            "matched": "I relapsed",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 438,
+            "author": "ZenMode",
+            "matched": "blue-sky-900 vs ZenMode",
+            "detail": "author is a participant; opponent @blue-sky-900"
+          }
+        ],
         "post": {
-          "text": "I guees @ZenMode didn't check in for more then a week. By the rules you won.",
-          "author": "Toni7",
-          "postId": 3839746,
-          "postNumber": 377,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3839746",
-          "timestamp": "2024-08-25T05:43:13-0400"
+          "text": "I relapsed. Let's have a rematch straight away",
+          "author": "ZenMode",
+          "postId": 3849033,
+          "postNumber": 438,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3849033",
+          "timestamp": "2024-09-15T05:50:20-0400"
         }
       },
       "restartEvents": [],
@@ -2991,7 +3315,10 @@
         },
         "years": {
           "blue-sky-900": [
-            26
+            45
+          ],
+          "ZenMode": [
+            1
           ]
         }
       }
@@ -3039,7 +3366,22 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R4",
         "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 289,
+            "author": "WonderingKid21",
+            "matched": "let's do this",
+            "detail": "length 20 < 150"
+          },
+          {
+            "postNumber": 288,
+            "author": "blue-sky-900",
+            "matched": "ready",
+            "detail": "1 posts before, different author"
+          }
+        ],
         "post": {
           "text": "@Toni7 let's do this",
           "author": "WonderingKid21",
@@ -3051,7 +3393,22 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R6",
         "reason": "Concession by @WonderingKid21",
+        "trace": [
+          {
+            "postNumber": 297,
+            "author": "WonderingKid21",
+            "matched": "you win",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 297,
+            "author": "WonderingKid21",
+            "matched": "WonderingKid21 vs Toni7",
+            "detail": "author is a participant; opponent @Toni7"
+          }
+        ],
         "post": {
           "text": "you win my friend @Toni7\n\ngood luck in what is beyond",
           "author": "WonderingKid21",
@@ -3093,10 +3450,10 @@
       ],
       "status": "ended",
       "outcome": "win",
-      "winner": "bluedragon9",
+      "winner": "timonk",
       "startDate": "2024-08-22T00:33:56-0400",
-      "endDate": "2024-08-30T04:06:03-0400",
-      "duration": 8,
+      "endDate": "2024-08-31T03:21:29-0400",
+      "duration": 9,
       "checkInCount": 4,
       "checkInsByUser": {
         "bluedragon9": 1,
@@ -3119,16 +3476,31 @@
         "timestamp": "2024-08-22T00:33:56-0400"
       },
       "endPost": {
-        "text": "Honestly @timonk I did manage, but I relapsed last night. Which means that you won round 1! Up for a re-match?",
-        "author": "Simorgh",
-        "postId": 3842100,
-        "postNumber": 396,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3842100",
-        "timestamp": "2024-08-30T04:06:03-0400"
+        "text": "I relapsed yesterday, you win, congrats",
+        "author": "bluedragon9",
+        "postId": 3842505,
+        "postNumber": 399,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3842505",
+        "timestamp": "2024-08-31T03:21:29-0400"
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R4",
         "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 369,
+            "author": "bluedragon9",
+            "matched": "Lets do it",
+            "detail": "length 10 < 150"
+          },
+          {
+            "postNumber": 367,
+            "author": "timonk",
+            "matched": "duel",
+            "detail": "2 posts before, different author"
+          }
+        ],
         "post": {
           "text": "Lets do it",
           "author": "bluedragon9",
@@ -3140,14 +3512,29 @@
       },
       "endEvent": {
         "kind": "end",
-        "reason": "Concession by @Simorgh",
+        "ruleId": "R6",
+        "reason": "Concession by @bluedragon9",
+        "trace": [
+          {
+            "postNumber": 399,
+            "author": "bluedragon9",
+            "matched": "you win",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 399,
+            "author": "bluedragon9",
+            "matched": "bluedragon9 vs timonk",
+            "detail": "author is a participant; opponent @timonk"
+          }
+        ],
         "post": {
-          "text": "Honestly @timonk I did manage, but I relapsed last night. Which means that you won round 1! Up for a re-match?",
-          "author": "Simorgh",
-          "postId": 3842100,
-          "postNumber": 396,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3842100",
-          "timestamp": "2024-08-30T04:06:03-0400"
+          "text": "I relapsed yesterday, you win, congrats",
+          "author": "bluedragon9",
+          "postId": 3842505,
+          "postNumber": 399,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3842505",
+          "timestamp": "2024-08-31T03:21:29-0400"
         }
       },
       "restartEvents": [],
@@ -3190,20 +3577,20 @@
       ],
       "status": "ended",
       "outcome": "win",
-      "winner": "Toni7",
+      "winner": "bluedragon9",
       "startDate": "2024-09-10T04:55:28-0400",
-      "endDate": "2024-11-18T10:43:47-0500",
-      "duration": 69,
-      "checkInCount": 4,
+      "endDate": "2024-11-30T11:52:32-0500",
+      "duration": 81,
+      "checkInCount": 11,
       "checkInsByUser": {
-        "Toni7": 0,
+        "Toni7": 7,
         "bluedragon9": 4
       },
       "restarts": 0,
-      "lastCheckIn": "2024-11-15T23:26:39-0500",
-      "lastCheckInBy": "bluedragon9",
+      "lastCheckIn": "2024-11-29T11:34:20-0500",
+      "lastCheckInBy": "Toni7",
       "lastCheckInByUser": {
-        "Toni7": null,
+        "Toni7": "2024-11-29T11:34:20-0500",
         "bluedragon9": "2024-11-15T23:26:39-0500"
       },
       "detectionMethod": "start-detected",
@@ -3216,16 +3603,31 @@
         "timestamp": "2024-09-10T04:55:28-0400"
       },
       "endPost": {
-        "text": "@bluedragon9\n\nJust relapsed today you win",
-        "author": "Mad Scientist",
-        "postId": 3875688,
-        "postNumber": 573,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3875688",
-        "timestamp": "2024-11-18T10:43:47-0500"
+        "text": "I have lost my discipline. You win.",
+        "author": "Toni7",
+        "postId": 3881696,
+        "postNumber": 615,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3881696",
+        "timestamp": "2024-11-30T11:52:32-0500"
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R4",
         "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 423,
+            "author": "Toni7",
+            "matched": "Lets do it",
+            "detail": "length 26 < 150"
+          },
+          {
+            "postNumber": 422,
+            "author": "bluedragon9",
+            "matched": "duel",
+            "detail": "1 posts before, different author"
+          }
+        ],
         "post": {
           "text": "Okey. Awesome. Lets do it.",
           "author": "Toni7",
@@ -3237,101 +3639,22 @@
       },
       "endEvent": {
         "kind": "end",
-        "reason": "Concession by @Mad Scientist",
-        "post": {
-          "text": "@bluedragon9\n\nJust relapsed today you win",
-          "author": "Mad Scientist",
-          "postId": 3875688,
-          "postNumber": 573,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3875688",
-          "timestamp": "2024-11-18T10:43:47-0500"
-        }
-      },
-      "restartEvents": [],
-      "sparkline": {
-        "recentDays": {
-          "Toni7": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "bluedragon9": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ]
-        },
-        "years": {
-          "bluedragon9": [
-            4
-          ]
-        }
-      }
-    },
-    {
-      "id": 16,
-      "participants": [
-        "blue-sky-900",
-        "Toni7"
-      ],
-      "status": "ended",
-      "outcome": "win",
-      "winner": "blue-sky-900",
-      "startDate": "2024-11-18T16:12:46-0500",
-      "endDate": "2024-11-30T11:52:32-0500",
-      "duration": 11,
-      "checkInCount": 20,
-      "checkInsByUser": {
-        "blue-sky-900": 13,
-        "Toni7": 7
-      },
-      "restarts": 0,
-      "lastCheckIn": "2024-11-30T10:17:04-0500",
-      "lastCheckInBy": "blue-sky-900",
-      "lastCheckInByUser": {
-        "blue-sky-900": "2024-11-30T10:17:04-0500",
-        "Toni7": "2024-11-29T11:34:20-0500"
-      },
-      "detectionMethod": "start-detected",
-      "startPost": {
-        "text": "I'm ready",
-        "author": "blue-sky-900",
-        "postId": 3875840,
-        "postNumber": 574,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3875840",
-        "timestamp": "2024-11-18T16:12:46-0500"
-      },
-      "endPost": {
-        "text": "I have lost my discipline. You win.",
-        "author": "Toni7",
-        "postId": 3881696,
-        "postNumber": 615,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3881696",
-        "timestamp": "2024-11-30T11:52:32-0500"
-      },
-      "startEvent": {
-        "kind": "start",
-        "reason": "Duel started",
-        "post": {
-          "text": "I'm ready",
-          "author": "blue-sky-900",
-          "postId": 3875840,
-          "postNumber": 574,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3875840",
-          "timestamp": "2024-11-18T16:12:46-0500"
-        }
-      },
-      "endEvent": {
-        "kind": "end",
+        "ruleId": "R6",
         "reason": "Concession by @Toni7",
+        "trace": [
+          {
+            "postNumber": 615,
+            "author": "Toni7",
+            "matched": "You win",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 615,
+            "author": "Toni7",
+            "matched": "Toni7 vs bluedragon9",
+            "detail": "author is a participant; opponent @bluedragon9"
+          }
+        ],
         "post": {
           "text": "I have lost my discipline. You win.",
           "author": "Toni7",
@@ -3344,7 +3667,7 @@
       "restartEvents": [],
       "sparkline": {
         "recentDays": {
-          "blue-sky-900": [
+          "Toni7": [
             0,
             0,
             0,
@@ -3353,7 +3676,7 @@
             0,
             0
           ],
-          "Toni7": [
+          "bluedragon9": [
             0,
             0,
             0,
@@ -3364,17 +3687,17 @@
           ]
         },
         "years": {
-          "blue-sky-900": [
-            14
-          ],
           "Toni7": [
             7
+          ],
+          "bluedragon9": [
+            4
           ]
         }
       }
     },
     {
-      "id": 17,
+      "id": 16,
       "participants": [
         "blue-sky-900",
         "Chrispl"
@@ -3416,7 +3739,22 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R3",
         "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 654,
+            "author": "blue-sky-900",
+            "matched": "I'm ready",
+            "detail": "length 47 < 150"
+          },
+          {
+            "postNumber": 653,
+            "author": "Chrispl",
+            "matched": "duel",
+            "detail": "1 posts before, different author"
+          }
+        ],
         "post": {
           "text": "I'm ready\n\nCheck in @Chrispl\n\nJust one more day",
           "author": "blue-sky-900",
@@ -3428,7 +3766,16 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R13",
         "reason": "Superseded by a new duel for @blue-sky-900",
+        "trace": [
+          {
+            "postNumber": 1266,
+            "author": "ZenMode",
+            "matched": "new duel @blue-sky-900 vs @Toni7",
+            "detail": "supersedes active duel for @blue-sky-900 (strong detection)"
+          }
+        ],
         "post": {
           "text": "@timonk Checking in :)",
           "author": "Chrispl",
@@ -3473,7 +3820,7 @@
       }
     },
     {
-      "id": 18,
+      "id": 17,
       "participants": [
         "Toni7",
         "bluedragon9"
@@ -3515,7 +3862,22 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R4",
         "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 694,
+            "author": "Toni7",
+            "matched": "Lets do it",
+            "detail": "length 11 < 150"
+          },
+          {
+            "postNumber": 692,
+            "author": "bluedragon9",
+            "matched": "duel",
+            "detail": "2 posts before, different author"
+          }
+        ],
         "post": {
           "text": "Lets do it!",
           "author": "Toni7",
@@ -3527,7 +3889,22 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R6",
         "reason": "Concession by @bluedragon9",
+        "trace": [
+          {
+            "postNumber": 711,
+            "author": "bluedragon9",
+            "matched": "you won",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 711,
+            "author": "bluedragon9",
+            "matched": "Toni7 vs bluedragon9",
+            "detail": "author is a participant; opponent @Toni7"
+          }
+        ],
         "post": {
           "text": "@Toni7 you won, its been few days already since I relapsed. Sorry I wasn't active online",
           "author": "bluedragon9",
@@ -3570,7 +3947,7 @@
       }
     },
     {
-      "id": 19,
+      "id": 18,
       "participants": [
         "Eric++;",
         "bluedragon9"
@@ -3612,7 +3989,16 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R2",
         "reason": "Accepted challenge",
+        "trace": [
+          {
+            "postNumber": 783,
+            "author": "Eric++;",
+            "matched": "I accept",
+            "detail": "explicit acceptance"
+          }
+        ],
         "post": {
           "text": "Sorry I was confused. I misread the default rules as \"O not allowed\". I accept with no P and no M.",
           "author": "Eric++;",
@@ -3624,7 +4010,22 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R6",
         "reason": "Concession by @Eric++;",
+        "trace": [
+          {
+            "postNumber": 830,
+            "author": "Eric++;",
+            "matched": "You win",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 830,
+            "author": "Eric++;",
+            "matched": "Eric++; vs bluedragon9",
+            "detail": "author is a participant; opponent @bluedragon9"
+          }
+        ],
         "post": {
           "text": "Relapsed\n\nYou win this one\n\n@cucumber22",
           "author": "Eric++;",
@@ -3664,7 +4065,7 @@
       }
     },
     {
-      "id": 20,
+      "id": 19,
       "participants": [
         "LiquidLight",
         "bluedragon9"
@@ -3706,7 +4107,22 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R4",
         "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 914,
+            "author": "LiquidLight",
+            "matched": "Let's do it",
+            "detail": "length 92 < 150"
+          },
+          {
+            "postNumber": 912,
+            "author": "bluedragon9",
+            "matched": "duel",
+            "detail": "2 posts before, different author"
+          }
+        ],
         "post": {
           "text": "Let's do it. I'm on a day 3 as well.\n\n(No PMO) Do you agree to duel on no PMO or just no PM?",
           "author": "LiquidLight",
@@ -3718,7 +4134,22 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R6",
         "reason": "Concession by @LiquidLight",
+        "trace": [
+          {
+            "postNumber": 944,
+            "author": "LiquidLight",
+            "matched": "you won",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 944,
+            "author": "LiquidLight",
+            "matched": "LiquidLight vs bluedragon9",
+            "detail": "author is a participant; opponent @bluedragon9"
+          }
+        ],
         "post": {
           "text": "I got tempted and failed. Congratulations @bluedragon9 you won",
           "author": "LiquidLight",
@@ -3761,7 +4192,7 @@
       }
     },
     {
-      "id": 21,
+      "id": 20,
       "participants": [
         "blue-sky-900",
         "Toni7"
@@ -3803,7 +4234,16 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R1",
         "reason": "Commissioned by @ZenMode",
+        "trace": [
+          {
+            "postNumber": 1266,
+            "author": "ZenMode",
+            "matched": "vs toni 7 is officially",
+            "detail": "organizer commission (excludes #1, #1683)"
+          }
+        ],
         "post": {
           "text": "ok blu-sky-900 vs toni 7 is officially the first match in the new season.",
           "author": "ZenMode",
@@ -3815,7 +4255,16 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R13",
         "reason": "Superseded by a new duel for @blue-sky-900",
+        "trace": [
+          {
+            "postNumber": 1697,
+            "author": "blue-sky-900",
+            "matched": "new duel @blue-sky-900 vs @gummy3434",
+            "detail": "supersedes active duel for @blue-sky-900 (strong detection)"
+          }
+        ],
         "post": {
           "text": "Check-in\n\n@Toni7\n\nJust one more day",
           "author": "blue-sky-900",
@@ -3888,7 +4337,7 @@
       }
     },
     {
-      "id": 22,
+      "id": 21,
       "participants": [
         "ImFighter",
         "gummy3434"
@@ -3930,7 +4379,16 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R2",
         "reason": "Accepted challenge from @gummy3434",
+        "trace": [
+          {
+            "postNumber": 1540,
+            "author": "ImFighter",
+            "matched": "challenge accepted",
+            "detail": "explicit acceptance"
+          }
+        ],
         "post": {
           "text": "@gummy3434 Yes, challenge accepted. Are there any specific rules to play this or just post daily?",
           "author": "ImFighter",
@@ -3942,7 +4400,22 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R6",
         "reason": "Concession by @gummy3434",
+        "trace": [
+          {
+            "postNumber": 1696,
+            "author": "gummy3434",
+            "matched": "you won",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 1696,
+            "author": "gummy3434",
+            "matched": "ImFighter vs gummy3434",
+            "detail": "author is a participant; opponent @ImFighter"
+          }
+        ],
         "post": {
           "text": "@ImFighter\n\nI relapsed, you won",
           "author": "gummy3434",
@@ -4007,7 +4480,7 @@
       }
     },
     {
-      "id": 23,
+      "id": 22,
       "participants": [
         "blue-sky-900",
         "gummy3434"
@@ -4049,7 +4522,22 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R4",
         "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 1697,
+            "author": "blue-sky-900",
+            "matched": "Let's do it",
+            "detail": "length 12 < 150"
+          },
+          {
+            "postNumber": 1696,
+            "author": "gummy3434",
+            "matched": "Fight",
+            "detail": "1 posts before, different author"
+          }
+        ],
         "post": {
           "text": "Let's do it!",
           "author": "blue-sky-900",
@@ -4061,7 +4549,22 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R11",
         "reason": "Both silent for 14+ days — duel ruled no contest for both",
+        "trace": [
+          {
+            "postNumber": 1697,
+            "author": "blue-sky-900",
+            "matched": "(no check-in)",
+            "detail": "@blue-sky-900 silent 16.6d > 14"
+          },
+          {
+            "postNumber": 1697,
+            "author": "gummy3434",
+            "matched": "(no check-in)",
+            "detail": "@gummy3434 silent 331.9d > 14"
+          }
+        ],
         "post": {
           "text": "Check-in\n\n@Toni7\n\nJust one more day",
           "author": "blue-sky-900",
@@ -4117,7 +4620,7 @@
       }
     },
     {
-      "id": 24,
+      "id": 23,
       "participants": [
         "ZenMode",
         "Reghu"
@@ -4159,7 +4662,22 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R4",
         "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 1712,
+            "author": "ZenMode",
+            "matched": "let's duel",
+            "detail": "length 21 < 150"
+          },
+          {
+            "postNumber": 1711,
+            "author": "Reghu",
+            "matched": "duel",
+            "detail": "1 posts before, different author"
+          }
+        ],
         "post": {
           "text": "Sure let's duel day 1",
           "author": "ZenMode",
@@ -4171,7 +4689,22 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R6",
         "reason": "Concession by @Reghu",
+        "trace": [
+          {
+            "postNumber": 1865,
+            "author": "Reghu",
+            "matched": "you win",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 1865,
+            "author": "Reghu",
+            "matched": "ZenMode vs Reghu",
+            "detail": "author is a participant; opponent @ZenMode"
+          }
+        ],
         "post": {
           "text": "@Chrispl\n\nI had a reset yesterday brother. Sorry to let this happen, but you win brother. Congratss.\n\nUp for a rematch/ anyone up for a duel?",
           "author": "Reghu",
@@ -4234,7 +4767,7 @@
       }
     },
     {
-      "id": 25,
+      "id": 24,
       "participants": [
         "bluedragon9",
         "KingPiece"
@@ -4276,7 +4809,22 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R4",
         "reason": "Challenge issued by @bluedragon9",
+        "trace": [
+          {
+            "postNumber": 1900,
+            "author": "bluedragon9",
+            "matched": "Let's duel",
+            "detail": "length 33 < 150"
+          },
+          {
+            "postNumber": 1897,
+            "author": "KingPiece",
+            "matched": "available",
+            "detail": "3 posts before, different author"
+          }
+        ],
         "post": {
           "text": "Let's duel!!! @KingPiece check in",
           "author": "bluedragon9",
@@ -4288,7 +4836,22 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R6",
         "reason": "Concession by @bluedragon9",
+        "trace": [
+          {
+            "postNumber": 1912,
+            "author": "bluedragon9",
+            "matched": "You win",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 1912,
+            "author": "bluedragon9",
+            "matched": "bluedragon9 vs KingPiece",
+            "detail": "author is a participant; opponent @KingPiece"
+          }
+        ],
         "post": {
           "text": "You win, I relapsed yesterday, sorry",
           "author": "bluedragon9",
@@ -4347,7 +4910,7 @@
       }
     },
     {
-      "id": 26,
+      "id": 25,
       "participants": [
         "bluedragon9",
         "Simorgh"
@@ -4389,7 +4952,22 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R4",
         "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 1985,
+            "author": "bluedragon9",
+            "matched": "Let's duel",
+            "detail": "length 10 < 150"
+          },
+          {
+            "postNumber": 1984,
+            "author": "Simorgh",
+            "matched": "duel",
+            "detail": "1 posts before, different author"
+          }
+        ],
         "post": {
           "text": "Let's duel",
           "author": "bluedragon9",
@@ -4401,7 +4979,22 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R6",
         "reason": "Concession by @Simorgh",
+        "trace": [
+          {
+            "postNumber": 1986,
+            "author": "Simorgh",
+            "matched": "You won",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 1986,
+            "author": "Simorgh",
+            "matched": "bluedragon9 vs Simorgh",
+            "detail": "author is a participant; opponent @bluedragon9"
+          }
+        ],
         "post": {
           "text": "@bluedragon9 I relapsed yesterday. You won. Let's start over.",
           "author": "Simorgh",
@@ -4436,7 +5029,7 @@
       }
     },
     {
-      "id": 27,
+      "id": 26,
       "participants": [
         "sisifus",
         "bluedragon9"
@@ -4478,7 +5071,22 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R4",
         "reason": "Challenge issued by @sisifus",
+        "trace": [
+          {
+            "postNumber": 1999,
+            "author": "sisifus",
+            "matched": "lets duel",
+            "detail": "length 40 < 150"
+          },
+          {
+            "postNumber": 1998,
+            "author": "bluedragon9",
+            "matched": "duel",
+            "detail": "1 posts before, different author"
+          }
+        ],
         "post": {
           "text": "@bluedragon9\n\nlets duel\n\nReport\n\n&#8203;",
           "author": "sisifus",
@@ -4490,7 +5098,22 @@
       },
       "endEvent": {
         "kind": "end",
+        "ruleId": "R6",
         "reason": "Concession by @bluedragon9",
+        "trace": [
+          {
+            "postNumber": 2002,
+            "author": "bluedragon9",
+            "matched": "you won",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 2002,
+            "author": "bluedragon9",
+            "matched": "sisifus vs bluedragon9",
+            "detail": "author is a participant; opponent @sisifus"
+          }
+        ],
         "post": {
           "text": "I relapsed yesterday, you won. but since it's only been 3 days, want to continue a fresh battle?",
           "author": "bluedragon9",
@@ -4532,30 +5155,30 @@
       }
     },
     {
-      "id": 28,
+      "id": 27,
       "participants": [
         "luxtorpeda",
         "bluedragon9"
       ],
       "status": "ended",
-      "outcome": "no-contest",
-      "winner": null,
+      "outcome": "win",
+      "winner": "luxtorpeda",
       "startDate": "2026-11-28T18:34:48-0500",
-      "endDate": "2026-11-29T18:05:41-0500",
+      "endDate": "2026-12-11T08:00:59-0500",
       "duration": 12,
-      "checkInCount": 1,
+      "checkInCount": 10,
       "checkInsByUser": {
-        "luxtorpeda": 1,
+        "luxtorpeda": 10,
         "bluedragon9": 0
       },
       "restarts": 0,
-      "lastCheckIn": "2026-11-29T12:15:01-0500",
+      "lastCheckIn": "2026-12-10T14:52:50-0500",
       "lastCheckInBy": "luxtorpeda",
       "lastCheckInByUser": {
-        "luxtorpeda": "2026-11-29T12:15:01-0500",
+        "luxtorpeda": "2026-12-10T14:52:50-0500",
         "bluedragon9": null
       },
-      "detectionMethod": "start-detected",
+      "detectionMethod": "one-sided-silence",
       "startPost": {
         "text": "@bluedragon9  I would be happy to duel you. I'm also back from a long break, with parts I'm not too proud of. Didn't plan this but heck, why not. If you're up for it,, I would like to do no PMO, I'll do my best to check in everyday to get a habit going, otherwise not longer than a week break unless I let you know I'll be away.\n\n@ZenMode I've dueled in the past and it's incredible you're still around. Thank you for this.",
         "author": "luxtorpeda",
@@ -4574,7 +5197,16 @@
       },
       "startEvent": {
         "kind": "start",
+        "ruleId": "R2",
         "reason": "Challenge issued by @luxtorpeda",
+        "trace": [
+          {
+            "postNumber": 2037,
+            "author": "luxtorpeda",
+            "matched": "I would be happy to duel",
+            "detail": "explicit acceptance"
+          }
+        ],
         "post": {
           "text": "@bluedragon9  I would be happy to duel you. I'm also back from a long break, with parts I'm not too proud of. Didn't plan this but heck, why not. If you're up for it,, I would like to do no PMO, I'll do my best to check in everyday to get a habit going, otherwise not longer than a week break unless I let you know I'll be away.\n\n@ZenMode I've dueled in the past and it's incredible you're still around. Thank you for this.",
           "author": "luxtorpeda",
@@ -4586,7 +5218,16 @@
       },
       "endEvent": {
         "kind": "end",
-        "reason": "Superseded by a new duel for @bluedragon9",
+        "ruleId": "R9",
+        "reason": "@bluedragon9 silent for 7+ days — win by silence for @luxtorpeda",
+        "trace": [
+          {
+            "postNumber": 2037,
+            "author": "bluedragon9",
+            "matched": "(no check-in)",
+            "detail": "@bluedragon9 silent 12.6d > 7, @luxtorpeda active 0.7d ≤ 7"
+          }
+        ],
         "post": {
           "text": "Yup, I do, @ZenMode has not been responding for a week, I didn't really agree with him on how often the check-ins should be but that feels long enough. I'm sorry if I misinterpreted it, ZenMode!\n\n@bluedragon9 what would be the max interval between check-ins you want to agree on?",
           "author": "luxtorpeda",
@@ -4600,12 +5241,12 @@
       "sparkline": {
         "recentDays": {
           "luxtorpeda": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
             0
           ],
           "bluedragon9": [
@@ -4620,96 +5261,7 @@
         },
         "weeks": {
           "luxtorpeda": [
-            1
-          ]
-        }
-      }
-    },
-    {
-      "id": 29,
-      "participants": [
-        "ZenMode",
-        "bluedragon9"
-      ],
-      "status": "ended",
-      "outcome": "win",
-      "winner": "ZenMode",
-      "startDate": "2026-11-29T18:05:41-0500",
-      "endDate": "2026-12-01T18:32:00-0500",
-      "duration": 2,
-      "checkInCount": 0,
-      "checkInsByUser": {
-        "ZenMode": 0,
-        "bluedragon9": 0
-      },
-      "restarts": 0,
-      "lastCheckIn": null,
-      "lastCheckInBy": null,
-      "lastCheckInByUser": {
-        "ZenMode": null,
-        "bluedragon9": null
-      },
-      "detectionMethod": "start-detected",
-      "startPost": {
-        "text": "Cool if bluedragon accepts then its game on",
-        "author": "ZenMode",
-        "postId": 4175937,
-        "postNumber": 2042,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4175937",
-        "timestamp": "2026-11-29T18:05:41-0500"
-      },
-      "endPost": {
-        "text": "@ZenMode, this round goes to you. As I'm sick at home again, I was awake at night and did PMO. The urges were pretty hard. I blocked the site where I relapsed.\n\nMy plan is that I'll try soft mode again, but also limit MO. I hope that is ok for the duels (if not, tell me)\n\nDose it make sense to match me up with Chrispl?",
-        "author": "timonk",
-        "postId": 4176587,
-        "postNumber": 2046,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4176587",
-        "timestamp": "2026-12-01T18:32:00-0500"
-      },
-      "startEvent": {
-        "kind": "start",
-        "reason": "Commissioned by @ZenMode",
-        "post": {
-          "text": "Cool if bluedragon accepts then its game on",
-          "author": "ZenMode",
-          "postId": 4175937,
-          "postNumber": 2042,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4175937",
-          "timestamp": "2026-11-29T18:05:41-0500"
-        }
-      },
-      "endEvent": {
-        "kind": "end",
-        "reason": "Concession by @timonk",
-        "post": {
-          "text": "@ZenMode, this round goes to you. As I'm sick at home again, I was awake at night and did PMO. The urges were pretty hard. I blocked the site where I relapsed.\n\nMy plan is that I'll try soft mode again, but also limit MO. I hope that is ok for the duels (if not, tell me)\n\nDose it make sense to match me up with Chrispl?",
-          "author": "timonk",
-          "postId": 4176587,
-          "postNumber": 2046,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4176587",
-          "timestamp": "2026-12-01T18:32:00-0500"
-        }
-      },
-      "restartEvents": [],
-      "sparkline": {
-        "recentDays": {
-          "ZenMode": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "bluedragon9": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
+            4
           ]
         }
       }
