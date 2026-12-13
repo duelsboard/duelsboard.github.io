@@ -628,6 +628,11 @@ function createTable(container, columns, data, options) {
       rowEl.addEventListener('click', e => {
         // Let taps on real links (usernames, duel ids) navigate normally.
         if (e.target && e.target.closest && e.target.closest('a')) return;
+        // A tap that lands on the timeline band (.row-tempo strip or any bucket /
+        // tooltip trigger inside it) shows only the shared hover/tap tooltip and
+        // must NOT toggle the accordion. The band is a direct child of the row, so
+        // its click otherwise bubbles up here and expands the row on mobile.
+        if (e.target && e.target.closest && e.target.closest('.row-tempo')) return;
         toggleExpand(rowEl);
       });
 
@@ -796,7 +801,7 @@ function renderParticipants(users) {
       value: u => u.firstSeen, sortValue: u => dateMs(u.firstSeen), render: u => formatDate(u.firstSeen) },
     // tempo: always-visible, full-width band (grid span on desktop, full-width
     // scrollable strip on mobile) — never a hero/aux/detail cell.
-    { key: 'tempo', label: 'Tempo', cls: 'col-tempo', sortable: false, searchable: false, band: true,
+    { key: 'tempo', label: 'Timeline', cls: 'col-tempo', sortable: false, searchable: false, band: true,
       render: u => renderTempoStrip(u.activity, { variant: 'compact', unit: 'post', names: [u.username] }) },
   ];
   return createTable(container, columns, users, {
@@ -866,7 +871,7 @@ function mountDuelsTable(container, rows, optionsOverride) {
       value: d => d.checkInCount },
     // tempo/sparkline: always-visible, full-width band (grid span on desktop,
     // full-width scrollable strip on mobile) — never a hero/aux/detail cell.
-    { key: 'sparkline', label: 'Tempo', cls: 'col-spark',
+    { key: 'sparkline', label: 'Timeline', cls: 'col-spark',
       sortable: false, searchable: false, band: true,
       render: d => renderTempoStrip(d.sparkline, { variant: 'compact', unit: 'check-in', names: d.participants }) },
   ];
