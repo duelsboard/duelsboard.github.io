@@ -60,7 +60,29 @@
 
   /* ---------- module state ---------- */
   var DATA = null;          // full views.json, set by setData()
+  var RULES = {};           // id -> rule, built by setRules() from rules.json
   var currentOverlay = null;
+  var activePopover = null; // { el, trigger } — at most one popover at a time
+
+  // id -> rule lookup from rules.json (array or {rules:[...]}). Tolerant: a
+  // missing/empty input leaves the lookup empty so line 2 degrades gracefully.
+  function setRules(input) {
+    RULES = {};
+    var list = Array.isArray(input) ? input
+      : (input && Array.isArray(input.rules) ? input.rules : null);
+    if (!list) return RULES;
+    list.forEach(function (r) {
+      if (r && r.id) RULES[r.id] = r;
+    });
+    return RULES;
+  }
+
+  // HTML-escape for a double-quoted attribute value (JSON payloads carry " too).
+  function attrEsc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
   function findUser(name) {
     if (!DATA || !DATA.users) return null;
@@ -232,6 +254,17 @@
         (opts.reason ? '<span class="event-reason">' + escapeHtml(opts.reason) + '</span>' : '') +
       '</div>';
     }
+    // Line 2: rule attribution chip + Learn more (only when a ruleId is present).
+    if (opts.ruleId) {
+      var rule = RULES[opts.ruleId];
+      var shortHint = rule && rule.shortDesc ? ' title="' + attrEsc(rule.shortDesc) + '"' : '';
+      top += '<div class="post-card__rule">' +
+        '<span class="rule-chip"' + shortHint + '>Rule ' + escapeHtml(opts.ruleId) + '</span>' +
+        '<button type="button" class="rule-learn-more" aria-haspopup="dialog" aria-expanded="false" ' +
+          'data-rule-id="' + attrEsc(opts.ruleId) + '" data-trace="' + attrEsc(JSON.stringify(opts.trace || [])) + '">' +
+          'Learn more</button>' +
+      '</div>';
+    }
 
     return '<div class="post-card post-card--' + variant + '">' +
       top +
@@ -277,7 +310,7 @@
       var variant = kind === 'start' ? 'start'
         : kind === 'restart' ? 'restart'
         : endVariant(duel);
-      return postCardHTML(e.post, variant, { kind: kind, label: label, reason: e.reason });
+      return postCardHTML(e.post, variant, { kind: kind, label: label, reason: e.reason, ruleId: e.ruleId, trace: e.trace });
     }).join('');
 
     return '<section class="modal-section"><h3>Duel timeline</h3>' + cards + '</section>';
@@ -288,6 +321,128 @@
   function endVariant(duel) {
     var o = duel.outcome;
     return (o === 'draw' || o === 'no-contest') ? 'end-neutral' : 'end-decisive';
+  }
+
+  // One trace entry → "post #27 @ZenMode → matched (detail)".
+  function traceLine(t) {
+    if (!t) return '';
+    var pn = (t.postNumber != null ? t.postNumber : '?');
+    var au = t.author != null ? '@' + t.author : '@?';
+    var matched = t.matched != null ? String(t.matched) : '';
+    var detail = t.detail != null ? ' (' + t.detail + ')' : '';
+    return 'post #' + pn + ' ' + au + ' \u2192 ' + matched + detail;
+  }
+
+  // Build the "Learn more" popover inner HTML. Pure: (ruleId, trace[]) in.
+  //   (a) static shortDesc  (b) monospace "Debug" trace block  (c) FAQ deep link.
+  function buildRulePopoverHTML(ruleId, trace) {
+    var escapeHtml = dep('escapeHtml') || function (s) { return String(s); };
+    var rule = RULES[ruleId];
+    var shortDesc = rule && rule.shortDesc ? rule.shortDesc : '';
+    var lines = (trace || []).map(traceLine);
+    var debug = lines.length ? lines.join('\n') : '\u2014';
+    return '<div class="rule-popover__head">' +
+        '<span class="rule-chip">Rule ' + escapeHtml(ruleId) + '</span>' +
+        (rule && rule.name ? '<span class="rule-popover__name">' + escapeHtml(rule.name) + '</span>' : '') +
+        '<button type="button" class="rule-popover__close" aria-label="Close">\u00d7</button>' +
+      '</div>' +
+      '<div class="rule-popover__body">' +
+        (shortDesc ? '<p class="rule-popover__desc">' + escapeHtml(shortDesc) + '</p>' : '') +
+        '<div class="rule-popover__trace">' +
+          '<div class="rule-popover__trace-title">Debug</div>' +
+          '<pre class="rule-popover__debug">' + escapeHtml(debug) + '</pre>' +
+        '</div>' +
+        '<a href="#rule-' + attrEsc(ruleId) + '" class="rule-popover__faq" data-rule-ref="' + attrEsc(ruleId) + '">Full definition in FAQ \u2192</a>' +
+      '</div>';
+  }
+
+  // Remove any open popover and restore its trigger's aria state / listeners.
+  function closePopover() {
+    if (!activePopover) return;
+    var trig = activePopover.trigger;
+    if (trig) trig.setAttribute('aria-expanded', 'false');
+    if (activePopover.el && activePopover.el.parentNode) {
+      activePopover.el.parentNode.removeChild(activePopover.el);
+    }
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('mousedown', onDocDownForPopover, true);
+      document.removeEventListener('keydown', onPopoverKey, true);
+    }
+    activePopover = null;
+  }
+
+  function onDocDownForPopover(e) {
+    if (!activePopover) return;
+    var t = e.target;
+    if (activePopover.el && activePopover.el.contains(t)) return;      // inside popover
+    if (activePopover.trigger && activePopover.trigger.contains(t)) return; // its own trigger
+    closePopover();
+  }
+  function onPopoverKey(e) {
+    if (e.key === 'Escape') { closePopover(); }
+  }
+
+  // Anchor the popover just under its trigger button (position:fixed).
+  function positionPopover(el, trigger) {
+    if (typeof window === 'undefined' || typeof trigger.getBoundingClientRect !== 'function') return;
+    var r = trigger.getBoundingClientRect();
+    el.style.position = 'fixed';
+    var top = r.bottom + 6;
+    var left = r.left;
+    var vw = window.innerWidth || 0;
+    var maxW = Math.min(320, vw - 16);
+    el.style.maxWidth = maxW + 'px';
+    if (left + maxW > vw - 8) left = Math.max(8, vw - 8 - maxW);
+    if (left < 8) left = 8;
+    el.style.top = top + 'px';
+    el.style.left = left + 'px';
+  }
+
+  // Open the popover anchored to the given trigger button (one at a time).
+  function openPopover(trigger) {
+    if (!trigger) return;
+    // Toggle: clicking the same trigger closes it.
+    if (activePopover && activePopover.trigger === trigger) { closePopover(); return; }
+    closePopover();
+    if (typeof document === 'undefined') return;
+
+    var ruleId = trigger.getAttribute('data-rule-id');
+    var trace = [];
+    try { trace = JSON.parse(trigger.getAttribute('data-trace') || '[]'); } catch (e) { trace = []; }
+
+    var el = document.createElement('div');
+    el.className = 'rule-popover';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', 'Rule ' + ruleId + ' details');
+    el.innerHTML = buildRulePopoverHTML(ruleId, trace);
+
+    document.body.appendChild(el);
+    positionPopover(el, trigger);
+    trigger.setAttribute('aria-expanded', 'true');
+    activePopover = { el: el, trigger: trigger, ruleId: ruleId };
+
+    // Close button.
+    var closeBtn = el.querySelector('.rule-popover__close');
+    if (closeBtn) closeBtn.addEventListener('click', closePopover);
+
+    // FAQ deep link: close popover, open FAQ + auto-open + scroll the rule item.
+    var faqLink = el.querySelector('.rule-popover__faq');
+    if (faqLink) faqLink.addEventListener('click', function (e) {
+      e.preventDefault();
+      var id = faqLink.getAttribute('data-rule-ref') || ruleId;
+      closePopover();
+      if (typeof window !== 'undefined' && typeof window.openFaqRule === 'function') {
+        window.openFaqRule(id);
+      } else if (typeof window !== 'undefined' && typeof window.openFaq === 'function') {
+        window.openFaq();
+      }
+    });
+
+    // Outside-click + Escape (capture phase so the popover takes priority).
+    if (typeof document !== 'undefined') {
+      document.addEventListener('mousedown', onDocDownForPopover, true);
+      document.addEventListener('keydown', onPopoverKey, true);
+    }
   }
 
   // Build a duel detail modal overlay element. Pure: data in, element out.
@@ -386,15 +541,21 @@
     var closeBtn = overlay.querySelector('.modal-close');
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
     overlay.addEventListener('click', function (e) {
-      if (e.target === overlay) closeModal();
+      if (e.target === overlay) { closeModal(); return; }   // backdrop
+      var lm = e.target.closest ? e.target.closest('.rule-learn-more') : null;
+      if (lm && overlay.contains(lm)) openPopover(lm);
     });
   }
 
   function escHandler(e) {
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') {
+      if (activePopover) { closePopover(); return; }   // popover takes priority
+      closeModal();
+    }
   }
 
   function removeCurrent() {
+    closePopover();                      // popover dies with its modal
     if (currentOverlay && currentOverlay.parentNode) {
       currentOverlay.parentNode.removeChild(currentOverlay);
     }
@@ -473,6 +634,7 @@
     window.addEventListener('hashchange', route);
     window.DuelsModals = {
       setData: setData, route: route, parseHash: parseHash,
+      setRules: setRules,
       closeAppModal: function () { removeCurrent(); },
     };
     // Defer initial route one tick so app.js init() has a chance to fetch.
@@ -492,6 +654,8 @@
       buildDuelModal: buildDuelModal,
       buildNotFoundModal: buildNotFoundModal,
       duelTimelineHTML: duelTimelineHTML,
+      setRules: setRules,
+      buildRulePopoverHTML: buildRulePopoverHTML,
     };
   }
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this));

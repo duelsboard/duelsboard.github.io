@@ -1,3 +1,12 @@
+// Fetch rules.json cache-busted + no-store (never stale). Injectable fetch for
+// tests; defaults to the global fetch. Returns the parsed object {version,rules}.
+async function loadRules(fetchImpl) {
+  const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+  if (!f) return { version: 0, rules: [] };
+  const res = await f('rules.json?t=' + Date.now(), { cache: 'no-store' });
+  return await res.json();
+}
+
 async function init() {
   const footer = document.getElementById('last-updated');
   try {
@@ -31,6 +40,15 @@ async function init() {
 
     if (typeof wireTempoInteractions === 'function') wireTempoInteractions();
 
+    // Load rules.json (cache-busted) and hand the lookup to the modal layer
+    // (rule chips + "Learn more" popovers) and the FAQ (Rules reference), then
+    // give the duel data to the router so hash routes resolve. Skipped in Node.
+    let rules = null;
+    try { rules = await loadRules(); } catch (e) { rules = null; }
+    if (typeof window !== 'undefined' && rules) {
+      if (window.DuelsModals && window.DuelsModals.setRules) window.DuelsModals.setRules(rules.rules || rules);
+      if (window.Faq && window.Faq.setRules) window.Faq.setRules(rules.rules || rules);
+    }
     // Hand data to the modal/router module so hash routes (#user/.., #duel/..)
     // can resolve and open on load. Skipped in Node tests.
     if (typeof window !== 'undefined' && window.DuelsModals && window.DuelsModals.setData) {
@@ -1010,7 +1028,7 @@ function wireTempoInteractions() {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     createTable, renderAllDuels, renderParticipants, renderTempoStrip, setTempoRef,
-    mountDuelsTable,
+    mountDuelsTable, loadRules,
     tempoSum, tempoSumScales, tempoOpacity, tempoBucketStyle, tempoLabel,
     tempoBucketDate, formatDate, escapeHtml, dateMs, capitalize, timeAgoShort,
   };
