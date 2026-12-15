@@ -3,13 +3,13 @@
 
 // Duel-anchored cadence window (v10) — verifies the SINGLE-SOURCE geometry from
 // the cadence module (scripts/cadence) is used by both the pipeline (scripts/duels.js computes COUNTS with
-// decompose) and the client renderer (app.js rebuilds tooltip DATES with the
+// decompose) and the strip renderer (strip.js rebuilds tooltip DATES with
 // SAME decompose), then checks the §3/§9 decomposition edge cases against
 // computeCadenceFromPosts.
 
 const assert = require('assert');
 const { computeCadenceFromPosts, binRanges, duelWindow } = require('../scripts/duels');
-const app = require('../app.js');
+const strip = require('../scripts/cadence/strip.js');
 const { decompose } = require('../scripts/cadence');
 
 const DAY = 86400;          // seconds
@@ -75,8 +75,8 @@ test('decompose single-source: §9 edge cases verified against the cadence modul
   // Verify the shared module is the same function used by both consumers.
   for (const [s, e] of edges.concat(rand)) {
     const a = canon(decompose(s, e));
-    const b = canon(app.decompose(s, e));
-    assert.strictEqual(a, b, `app.js uses the shared module for [${new Date(s * 1000).toISOString()} .. ${new Date(e * 1000).toISOString()}]`);
+    const b = canon(strip.decompose(s, e));
+    assert.strictEqual(a, b, `the strip renderer uses the shared module for [${new Date(s * 1000).toISOString()} .. ${new Date(e * 1000).toISOString()}]`);
   }
 });
 
@@ -170,7 +170,7 @@ test('no check-ins -> cadence null and renderer draws nothing', () => {
   const duel = { participants: ['A', 'B'], startEpoch: NOW - 9 * DAY, endEpoch: NOW, status: 'active' };
   const sp = computeCadenceFromPosts(duel, [], NOW);
   assert.strictEqual(sp, null, 'no check-ins -> null');
-  assert.strictEqual(app.renderCadenceStrip(sp, { variant: 'compact', names: ['A', 'B'] }), '', 'renderer draws nothing for null');
+  assert.strictEqual(strip.renderCadenceStrip(sp, { variant: 'compact', names: ['A', 'B'] }), '', 'renderer draws nothing for null');
 });
 
 // ===== (8) renderer rebuilds bucket dates from the stored window =====
@@ -179,7 +179,7 @@ test('renderer derives tooltip dates from the duel window (same geometry as coun
   const start = Y(2024, 5, 10);            // 2024-06-10
   const end = Y(2024, 5, 12);              // 2024-06-12
   const sp = cadenceOf({ status: 'ended', now: NOW, left: start, right: end, checkins: [start, end] });
-  const html = app.renderCadenceStrip(sp, { variant: 'compact', unit: 'check-in', names: ['A', 'B'] });
+  const html = strip.renderCadenceStrip(sp, { variant: 'compact', unit: 'check-in', names: ['A', 'B'] });
   // Newest bucket (day 3) must be labelled by its window date, NOT today-anchored.
   assert.ok(/12 Jun 2024/.test(html), 'newest day bucket labelled 12 Jun 2024 (window-derived)');
   assert.ok(/10 Jun 2024/.test(html), 'oldest day bucket labelled 10 Jun 2024 (window-derived)');
@@ -190,13 +190,13 @@ test('no-window series keeps the today-anchored labels untouched', () => {
   const series = { recentDays: [0, 0, 0, 0, 0, 0, 1] };   // flat (post cadence), no window
   const ref = new Date(NOW * 1000).getTime();             // "now" = NOW
   // The last bucket is "today" -> cadenceBucketDate today-anchor gives NOW's date.
-  const html = app.renderCadenceStrip(series, { variant: 'compact', unit: 'post', names: ['Carl'], nowTs: ref });
+  const html = strip.renderCadenceStrip(series, { variant: 'compact', unit: 'post', names: ['Carl'], nowTs: ref });
   const refDate = new Date(NOW * 1000);
   const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const expectLabel = `${refDate.getDate()} ${M[refDate.getMonth()]} ${refDate.getFullYear()}`;
   assert.ok(html.includes(expectLabel), `today-anchored label "${expectLabel}" preserved for windowless series`);
   // And it must be byte-identical to what cadenceBucketDate + cadenceLabel produce directly.
-  const direct = app.cadenceLabel(app.cadenceBucketDate('d', 6, 7, refDate), 'd');
+  const direct = strip.cadenceLabel(strip.cadenceBucketDate('d', 6, 7, refDate), 'd');
   assert.strictEqual(direct, expectLabel, 'cadenceBucketDate/cadenceLabel unchanged');
 });
 
