@@ -8,7 +8,7 @@
 - **Duel**:
   - A two-person accountability pairing detected from the forum thread, tracked to a **duel outcome**.
 - **Duel outcome**:
-  - How a duel ends — win, loss, draw, no-contest, or both-loss.
+  - How a duel ends, stored on the duel — win, draw, no-contest, or both-loss. A loss is a participant-level view in their record, not a value on the duel.
 - **Duel event**:
   - A duel's start, restart or end, stored with its **pattern**, **reason** and **trace**.
 - **Duel rule**:
@@ -24,10 +24,8 @@
 - **Participant**:
   - A pseudonymous community member in the duels, identified by their forum username.
   - _Avoid_: user (the code/DB name).
-- **Activity**:
-  - A **participant**'s overall check-in history across the thread.
 - **Cadence**:
-  - The dot-row visualising a duel's or a **participant**'s check-in cadence.
+  - A duel's or a **participant**'s activity over time, qualified by what it counts — post cadence, check-in cadence. The dot-row UI element that visualises it is the **cadence strip**.
 
 ## Decisions
 - **Accept missed duels over phantoms**
