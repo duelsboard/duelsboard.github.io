@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  var PATTERNS = [];   // populated by setRules() (app.js fetches patterns.json once)
+  var PATTERNS = [];   // populated by setPatterns() (app.js fetches patterns.json once)
 
   // FAQ grouping: group key -> { heading, order }. Order here IS the display order.
   var GROUPS = [
@@ -33,34 +33,34 @@
     return lines.join('<br>');
   }
 
-  // Build the whole Rules-reference section HTML from a rules array. Pure.
-  function rulesSectionHTML(rules) {
-    if (!Array.isArray(rules) || rules.length === 0) {
-      return '<section class="faq-section faq-rules"><h3>Detection patterns</h3>' +
+  // Build the whole Patterns-reference section HTML from a patterns array. Pure.
+  function patternsSectionHTML(patterns) {
+    if (!Array.isArray(patterns) || patterns.length === 0) {
+      return '<section class="faq-section faq-patterns"><h3>Detection patterns</h3>' +
         '<p class="faq-note">Detection patterns are loading\u2026</p></section>';
     }
     var byGroup = {};
-    rules.forEach(function (r) {
+    patterns.forEach(function (r) {
       if (!r || !r.id) return;
       var g = r.group || 'other';
       (byGroup[g] = byGroup[g] || []).push(r);
     });
 
-    var parts = ['<section class="faq-section faq-rules"><h3>Detection patterns</h3>'];
+    var parts = ['<section class="faq-section faq-patterns"><h3>Detection patterns</h3>'];
     GROUPS.forEach(function (grp) {
       var items = byGroup[grp.key];
       if (!items || !items.length) return;
-      parts.push('<h4 class="faq-rules__group">' + grp.label + '</h4>');
+      parts.push('<h4 class="faq-patterns__group">' + grp.label + '</h4>');
       items.forEach(function (r) {
         parts.push(
-          '<details class="faq-rule" id="rule-' + escapeHtml(r.id) + '">' +
-            '<summary class="faq-rule__summary">' +
-              '<span class="rule-chip">' + escapeHtml(r.id) + '</span> ' +
-              '<span class="faq-rule__name">' + escapeHtml(r.name || '') + '</span>' +
+          '<details class="faq-pattern" id="pattern-' + escapeHtml(r.id) + '">' +
+            '<summary class="faq-pattern__summary">' +
+              '<span class="pattern-chip">' + escapeHtml(r.id) + '</span> ' +
+              '<span class="faq-pattern__name">' + escapeHtml(r.name || '') + '</span>' +
             '</summary>' +
-            '<div class="faq-rule__body">' +
-              (r.shortDesc ? '<p class="faq-rule__short">' + escapeHtml(r.shortDesc) + '</p>' : '') +
-              (r.longDesc ? '<div class="faq-rule__long">' + mdLite(r.longDesc) + '</div>' : '') +
+            '<div class="faq-pattern__body">' +
+              (r.shortDesc ? '<p class="faq-pattern__short">' + escapeHtml(r.shortDesc) + '</p>' : '') +
+              (r.longDesc ? '<div class="faq-pattern__long">' + mdLite(r.longDesc) + '</div>' : '') +
             '</div>' +
           '</details>'
         );
@@ -70,7 +70,7 @@
     return parts.join('');
   }
 
-  function setRules(input) {
+  function setPatterns(input) {
     PATTERNS = Array.isArray(input) ? input
       : (input && Array.isArray(input.patterns) ? input.patterns : []);
     return PATTERNS;
@@ -133,7 +133,7 @@
           <p><strong>Design philosophy:</strong> The system prefers to <em>miss</em> a duel rather than <em>invent</em> one. If your duel doesn't appear, a start was likely missed by the script. The data you see is trustworthy precisely because nothing is fabricated.</p>
         </section>
 
-        <div id="faq-rules-slot"></div>
+        <div id="faq-patterns-slot"></div>
 
         <section class="faq-section">
           <h3>Rules summary</h3>
@@ -157,9 +157,9 @@
     const container = document.createElement('div');
     container.innerHTML = FAQ_HTML;
     const overlay = container.firstElementChild;
-    // Inject the grouped Rules reference (from patterns.json) into the slot.
-    const slot = overlay.querySelector('#faq-rules-slot');
-    if (slot) slot.outerHTML = rulesSectionHTML(PATTERNS);
+    // Inject the grouped Patterns reference (from patterns.json) into the slot.
+    const slot = overlay.querySelector('#faq-patterns-slot');
+    if (slot) slot.outerHTML = patternsSectionHTML(PATTERNS);
     document.body.appendChild(overlay);
     document.body.style.overflow = 'hidden';
     overlay.querySelector('.faq-close').addEventListener('click', closeFaq);
@@ -186,11 +186,11 @@
     if (e.key === 'Escape') closeFaq();
   }
 
-  // Deep link: open the FAQ, expand the matching rule item, scroll it into view.
-  function openFaqRule(patternId) {
+  // Deep link: open the FAQ, expand the matching pattern item, scroll it into view.
+  function openFaqPattern(patternId) {
     var overlay = openFaq();
     if (!overlay || !patternId) return;
-    var item = overlay.querySelector('#rule-' + patternId);
+    var item = overlay.querySelector('#pattern-' + patternId);
     if (!item) return;
     item.open = true;
     // Scroll after layout settles; jsdom lacks scrollIntoView so guard it.
@@ -215,17 +215,17 @@
   if (typeof window !== 'undefined') {
     window.openFaq = openFaq;
     window.closeFaq = closeFaq;
-    window.openFaqRule = openFaqRule;
-    window.Faq = { setRules: setRules, rulesSectionHTML: rulesSectionHTML };
+    window.openFaqPattern = openFaqPattern;
+    window.Faq = { setPatterns: setPatterns, patternsSectionHTML: patternsSectionHTML };
   }
 
   // Node exports for tests.
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
-      setRules: setRules,
-      rulesSectionHTML: rulesSectionHTML,
+      setPatterns: setPatterns,
+      patternsSectionHTML: patternsSectionHTML,
       openFaq: openFaq,
-      openFaqRule: openFaqRule,
+      openFaqPattern: openFaqPattern,
       closeFaq: closeFaq,
       GROUPS: GROUPS,
     };

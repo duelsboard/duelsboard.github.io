@@ -60,13 +60,13 @@
 
   /* ---------- module state ---------- */
   var DATA = null;          // full views.json, set by setData()
-  var PATTERNS = {};           // id -> rule, built by setRules() from patterns.json
+  var PATTERNS = {};           // id -> pattern, built by setPatterns() from patterns.json
   var currentOverlay = null;
   var activePopover = null; // { el, trigger } — at most one popover at a time
 
-  // id -> rule lookup from patterns.json (array or {rules:[...]}). Tolerant: a
+  // id -> pattern lookup from patterns.json (array or {rules:[...]}). Tolerant: a
   // missing/empty input leaves the lookup empty so line 2 degrades gracefully.
-  function setRules(input) {
+  function setPatterns(input) {
     PATTERNS = {};
     var list = Array.isArray(input) ? input
       : (input && Array.isArray(input.patterns) ? input.patterns : null);
@@ -254,14 +254,14 @@
         (opts.reason ? '<span class="event-reason">' + escapeHtml(opts.reason) + '</span>' : '') +
       '</div>';
     }
-    // Line 2: rule attribution chip + Learn more (only when a patternId is present).
+    // Line 2: pattern attribution chip + Learn more (only when a patternId is present).
     if (opts.patternId) {
-      var rule = PATTERNS[opts.patternId];
-      var shortHint = rule && rule.shortDesc ? ' title="' + attrEsc(rule.shortDesc) + '"' : '';
-      top += '<div class="post-card__rule">' +
-        '<span class="rule-chip"' + shortHint + '>Rule ' + escapeHtml(opts.patternId) + '</span>' +
-        '<button type="button" class="rule-learn-more" aria-haspopup="dialog" aria-expanded="false" ' +
-          'data-rule-id="' + attrEsc(opts.patternId) + '" data-trace="' + attrEsc(JSON.stringify(opts.trace || [])) + '">' +
+      var pattern = PATTERNS[opts.patternId];
+      var shortHint = pattern && pattern.shortDesc ? ' title="' + attrEsc(pattern.shortDesc) + '"' : '';
+      top += '<div class="post-card__pattern">' +
+        '<span class="pattern-chip"' + shortHint + '>Pattern ' + escapeHtml(opts.patternId) + '</span>' +
+        '<button type="button" class="pattern-learn-more" aria-haspopup="dialog" aria-expanded="false" ' +
+          'data-pattern-id="' + attrEsc(opts.patternId) + '" data-trace="' + attrEsc(JSON.stringify(opts.trace || [])) + '">' +
           'Learn more</button>' +
       '</div>';
     }
@@ -335,24 +335,24 @@
 
   // Build the "Learn more" popover inner HTML. Pure: (patternId, trace[]) in.
   //   (a) static shortDesc  (b) monospace "Debug" trace block  (c) FAQ deep link.
-  function buildRulePopoverHTML(patternId, trace) {
+  function buildPatternPopoverHTML(patternId, trace) {
     var escapeHtml = dep('escapeHtml') || function (s) { return String(s); };
-    var rule = PATTERNS[patternId];
-    var shortDesc = rule && rule.shortDesc ? rule.shortDesc : '';
+    var pattern = PATTERNS[patternId];
+    var shortDesc = pattern && pattern.shortDesc ? pattern.shortDesc : '';
     var lines = (trace || []).map(traceLine);
     var debug = lines.length ? lines.join('\n') : '\u2014';
-    return '<div class="rule-popover__head">' +
-        '<span class="rule-chip">Rule ' + escapeHtml(patternId) + '</span>' +
-        (rule && rule.name ? '<span class="rule-popover__name">' + escapeHtml(rule.name) + '</span>' : '') +
-        '<button type="button" class="rule-popover__close" aria-label="Close">\u00d7</button>' +
+    return '<div class="pattern-popover__head">' +
+        '<span class="pattern-chip">Pattern ' + escapeHtml(patternId) + '</span>' +
+        (pattern && pattern.name ? '<span class="pattern-popover__name">' + escapeHtml(pattern.name) + '</span>' : '') +
+        '<button type="button" class="pattern-popover__close" aria-label="Close">\u00d7</button>' +
       '</div>' +
-      '<div class="rule-popover__body">' +
-        (shortDesc ? '<p class="rule-popover__desc">' + escapeHtml(shortDesc) + '</p>' : '') +
-        '<div class="rule-popover__trace">' +
-          '<div class="rule-popover__trace-title">Debug</div>' +
-          '<pre class="rule-popover__debug">' + escapeHtml(debug) + '</pre>' +
+      '<div class="pattern-popover__body">' +
+        (shortDesc ? '<p class="pattern-popover__desc">' + escapeHtml(shortDesc) + '</p>' : '') +
+        '<div class="pattern-popover__trace">' +
+          '<div class="pattern-popover__trace-title">Debug</div>' +
+          '<pre class="pattern-popover__debug">' + escapeHtml(debug) + '</pre>' +
         '</div>' +
-        '<a href="#rule-' + attrEsc(patternId) + '" class="rule-popover__faq" data-rule-ref="' + attrEsc(patternId) + '">Full definition in FAQ \u2192</a>' +
+        '<a href="#pattern-' + attrEsc(patternId) + '" class="pattern-popover__faq" data-pattern-ref="' + attrEsc(patternId) + '">Full definition in FAQ \u2192</a>' +
       '</div>';
   }
 
@@ -406,15 +406,15 @@
     closePopover();
     if (typeof document === 'undefined') return;
 
-    var patternId = trigger.getAttribute('data-rule-id');
+    var patternId = trigger.getAttribute('data-pattern-id');
     var trace = [];
     try { trace = JSON.parse(trigger.getAttribute('data-trace') || '[]'); } catch (e) { trace = []; }
 
     var el = document.createElement('div');
-    el.className = 'rule-popover';
+    el.className = 'pattern-popover';
     el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-label', 'Rule ' + patternId + ' details');
-    el.innerHTML = buildRulePopoverHTML(patternId, trace);
+    el.setAttribute('aria-label', 'Pattern ' + patternId + ' details');
+    el.innerHTML = buildPatternPopoverHTML(patternId, trace);
 
     document.body.appendChild(el);
     positionPopover(el, trigger);
@@ -422,17 +422,17 @@
     activePopover = { el: el, trigger: trigger, patternId: patternId };
 
     // Close button.
-    var closeBtn = el.querySelector('.rule-popover__close');
+    var closeBtn = el.querySelector('.pattern-popover__close');
     if (closeBtn) closeBtn.addEventListener('click', closePopover);
 
-    // FAQ deep link: close popover, open FAQ + auto-open + scroll the rule item.
-    var faqLink = el.querySelector('.rule-popover__faq');
+    // FAQ deep link: close popover, open FAQ + auto-open + scroll the pattern item.
+    var faqLink = el.querySelector('.pattern-popover__faq');
     if (faqLink) faqLink.addEventListener('click', function (e) {
       e.preventDefault();
-      var id = faqLink.getAttribute('data-rule-ref') || patternId;
+      var id = faqLink.getAttribute('data-pattern-ref') || patternId;
       closePopover();
-      if (typeof window !== 'undefined' && typeof window.openFaqRule === 'function') {
-        window.openFaqRule(id);
+      if (typeof window !== 'undefined' && typeof window.openFaqPattern === 'function') {
+        window.openFaqPattern(id);
       } else if (typeof window !== 'undefined' && typeof window.openFaq === 'function') {
         window.openFaq();
       }
@@ -542,7 +542,7 @@
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
     overlay.addEventListener('click', function (e) {
       if (e.target === overlay) { closeModal(); return; }   // backdrop
-      var lm = e.target.closest ? e.target.closest('.rule-learn-more') : null;
+      var lm = e.target.closest ? e.target.closest('.pattern-learn-more') : null;
       if (lm && overlay.contains(lm)) openPopover(lm);
     });
   }
@@ -634,7 +634,7 @@
     window.addEventListener('hashchange', route);
     window.DuelsModals = {
       setData: setData, route: route, parseHash: parseHash,
-      setRules: setRules,
+      setPatterns: setPatterns,
       closeAppModal: function () { removeCurrent(); },
     };
     // Defer initial route one tick so app.js init() has a chance to fetch.
@@ -654,8 +654,8 @@
       buildDuelModal: buildDuelModal,
       buildNotFoundModal: buildNotFoundModal,
       duelEventsHTML: duelEventsHTML,
-      setRules: setRules,
-      buildRulePopoverHTML: buildRulePopoverHTML,
+      setPatterns: setPatterns,
+      buildPatternPopoverHTML: buildPatternPopoverHTML,
     };
   }
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this));

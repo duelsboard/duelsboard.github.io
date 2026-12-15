@@ -1,6 +1,6 @@
 // Fetch patterns.json cache-busted + no-store (never stale). Injectable fetch for
 // tests; defaults to the global fetch. Returns the parsed object {version,patterns}.
-async function loadRules(fetchImpl) {
+async function loadPatterns(fetchImpl) {
   const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
   if (!f) return { version: 0, patterns: [] };
   const res = await f('patterns.json');
@@ -43,11 +43,11 @@ async function init() {
     // Load patterns.json (cache-busted) and hand the lookup to the modal layer
     // (rule chips + "Learn more" popovers) and the FAQ (Detection patterns), then
     // give the duel data to the router so hash routes resolve. Skipped in Node.
-    let rules = null;
-    try { rules = await loadRules(); } catch (e) { rules = null; }
-    if (typeof window !== 'undefined' && rules) {
-      if (window.DuelsModals && window.DuelsModals.setRules) window.DuelsModals.setRules(rules.patterns || rules);
-      if (window.Faq && window.Faq.setRules) window.Faq.setRules(rules.patterns || rules);
+    let patternData = null;
+    try { patternData = await loadPatterns(); } catch (e) { patternData = null; }
+    if (typeof window !== 'undefined' && patternData) {
+      if (window.DuelsModals && window.DuelsModals.setPatterns) window.DuelsModals.setPatterns(patternData.patterns || patternData);
+      if (window.Faq && window.Faq.setPatterns) window.Faq.setPatterns(patternData.patterns || patternData);
     }
     // Hand data to the modal/router module so hash routes (#user/.., #duel/..)
     // can resolve and open on load. Skipped in Node tests.
@@ -1055,7 +1055,7 @@ function wireCadenceInteractions() {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     createTable, renderAllDuels, renderParticipants, renderCadenceStrip, setCadenceRef,
-    mountDuelsTable, loadRules,
+    mountDuelsTable, loadPatterns,
     cadenceSum, cadenceSumScales, cadenceOpacity, cadenceBucketStyle, cadenceLabel,
     cadenceBucketDate, formatDate, escapeHtml, dateMs, capitalize, timeAgoShort,
     decompose, cadenceWindowRanges,
