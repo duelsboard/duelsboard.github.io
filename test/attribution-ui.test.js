@@ -10,7 +10,7 @@
  *   - the popover's "Full definition in FAQ →" link targets #rule-<id> and is
  *     wired to the FAQ-open + auto-open + scroll handler;
  *   - the FAQ renders a grouped Rules reference with all 16 rules, each carrying
- *     id="rule-R<#>", in the specified group order;
+ *     id="rule-P<#>", in the specified group order;
  *   - patterns.json is fetched plainly (no cache-buster).
  * Runs under plain Node; DOM assertions need jsdom (skip, not fail, if absent).
  */
@@ -38,7 +38,7 @@ function test(name, fn) {
 // ===== Real data fixtures =====
 const patternsData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'patterns.json'), 'utf8'));
 const views = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'views.json'), 'utf8'));
-// Duel #1 carries a startEvent (R1) + endEvent (R6), both with patternId + trace.
+// Duel #1 carries a startEvent (P1) + endEvent (P6), both with patternId + trace.
 const duel = views.duels.find(d =>
   d.startEvent && d.startEvent.patternId && d.endEvent && d.endEvent.patternId &&
   (d.restartEvents || []).length === 0) || views.duels[0];
@@ -157,23 +157,23 @@ test('popover FAQ link targets #rule-<id> and calls the FAQ-open handler', () =>
 });
 
 // ================= 4. FAQ Rules reference (grouped, deep-linkable) =================
-const EXPECTED_ORDER = ['R1', 'R2', 'R3', 'R4', 'R5',   // Starts
-                        'R14', 'R15',                     // Proposals
-                        'R6', 'R8',                       // Concession
-                        'R7',                             // Draw
-                        'R10', 'R12',                     // Restart
-                        'R13',                            // Cancel
-                        'R9', 'R11',                      // Silence
-                        'R16'];                           // Activity
+const EXPECTED_ORDER = ['P1', 'P2', 'P3', 'P4', 'P5',   // Starts
+                        'P14', 'P15',                     // Proposals
+                        'P6', 'P8',                       // Concession
+                        'P7',                             // Draw
+                        'P10', 'P12',                     // Restart
+                        'P13',                            // Cancel
+                        'P9', 'P11',                      // Silence
+                        'P16'];                           // Activity
 
-test('FAQ renders a Rules section with all 16 rules with id="rule-R<#>"', () => {
+test('FAQ renders a Rules section with all 16 rules with id="rule-P<#>"', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
   faq.setRules(patternsData.patterns);
   const html = faq.rulesSectionHTML(patternsData.patterns);
   // Match faq.js's escapeHtml so names containing quotes compare correctly.
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const ids = (html.match(/id="rule-(R\d+)"/g) || []).map(s => s.replace(/.*rule-/, '').replace(/"$/, ''));
+  const ids = (html.match(/id="rule-(P\d+)"/g) || []).map(s => s.replace(/.*rule-/, '').replace(/"$/, ''));
   assert.strictEqual(ids.length, 16, 'exactly 16 rule items, got ' + ids.length);
   for (const r of patternsData.patterns) {
     assert.ok(html.includes('id="rule-' + r.id + '"'), 'item present for ' + r.id);
@@ -185,7 +185,7 @@ test('FAQ Rules section is grouped in the specified order', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
   faq.setRules(patternsData.patterns);
   const html = faq.rulesSectionHTML(patternsData.patterns);
-  const ids = (html.match(/id="rule-(R\d+)"/g) || []).map(s => s.replace(/.*rule-/, '').replace(/"$/, ''));
+  const ids = (html.match(/id="rule-(P\d+)"/g) || []).map(s => s.replace(/.*rule-/, '').replace(/"$/, ''));
   assert.deepStrictEqual(ids, EXPECTED_ORDER, 'rules appear in group order Starts→…→Activity');
   // Group headings appear, in order.
   const headings = ['Starts', 'Proposals', 'Concession', 'Draw', 'Restart', 'Cancel', 'Silence', 'Activity'];
@@ -201,9 +201,9 @@ test('FAQ Rules section is grouped in the specified order', () => {
 test('FAQ deep link auto-opens the matching rule item (openFaqRule)', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
   faq.setRules(patternsData.patterns);
-  const item = faq.openFaqRule('R4');
+  const item = faq.openFaqRule('P4');
   assert.ok(item, 'openFaqRule returned the rule item');
-  assert.strictEqual(item.id, 'rule-R4', 'matched the id="rule-R4" anchor');
+  assert.strictEqual(item.id, 'rule-P4', 'matched the id="rule-P4" anchor');
   assert.strictEqual(item.open, true, 'the accordion item is auto-opened');
   // clean up the FAQ overlay for later tests
   if (typeof faq.closeFaq === 'function') faq.closeFaq();

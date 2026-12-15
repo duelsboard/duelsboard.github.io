@@ -14,7 +14,7 @@
 - **Duel rule**:
   - One of the rules every duellist plays by, applied uniformly — weekly check-in, a 3-day grace (max 2 restarts), win +3 / draw +1 / loss −1.
 - **Pattern**:
-  - A thing the detector recognises in the thread — a challenge, concession, draw, silence — that stamps a **duel event**; the set is R1–R16.
+  - A thing the detector recognises in the thread — a challenge, concession, draw, silence — that stamps a **duel event**; the set is P1–P16.
 - **Reason**:
   - The plain-language line shown for a **duel event**, e.g. "Challenge issued by @X".
 - **Check-in**:

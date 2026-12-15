@@ -85,7 +85,7 @@ function restartReason(post, days, n) {
     ' \u2264 3). Restart ' + n + ' of 2.';
 }
 
-// Push a restart event onto a duel and bump its restart counter. R10 grace restart.
+// Push a restart event onto a duel and bump its restart counter. P10 grace restart.
 function applyGraceRestart(duel, post, days) {
   duel.restarts++;
   duel.startEpoch = post.epoch;
@@ -93,7 +93,7 @@ function applyGraceRestart(duel, post, days) {
   const kw = (norm(post.body.trim()).match(/\b(relaps\w*|reset|slipped|broke my streak|failed)\w*/i) || [''])[0];
   duel.restartEvents.push({
     kind: 'restart',
-    patternId: 'R10',
+    patternId: 'P10',
     reason: restartReason(post, days, duel.restarts),
     trace: [
       { postNumber: post.number, author: post.author, matched: kw, detail: 'confession by participant' },
@@ -259,7 +259,7 @@ function classifyStart(post, idx, posts) {
   const body = post.body;
   const bodyN = norm(post.body.trim());
 
-  // stA organizer commission -> R1
+  // stA organizer commission -> P1
   if (post.author === 'ZenMode' && post.number !== 1 && post.number !== 1683) {
     let kw = null;
     if (/commissioned/i.test(body)) kw = 'commissioned';
@@ -267,13 +267,13 @@ function classifyStart(post, idx, posts) {
     if (!kw && /game\s+on\b/i.test(body)) kw = 'game on';
     if (!kw) { const m = body.match(/\bcan\s+duel\s+@\w+/i); if (m) kw = m[0]; }
     if (kw) {
-      return { patternId: 'R1', trace: [
+      return { patternId: 'P1', trace: [
         { postNumber: post.number, author: post.author, matched: kw, detail: 'organizer commission (excludes #1, #1683)' },
       ] };
     }
   }
 
-  // stB explicit acceptance -> R2
+  // stB explicit acceptance -> P2
   const accPatterns = [
     /\bI\s+accept\s+(the\s+)?challenge\b/i,
     /\bchallenge\s+accepted\b/i,
@@ -284,19 +284,19 @@ function classifyStart(post, idx, posts) {
   ];
   for (const re of accPatterns) {
     const m = bodyN.match(re);
-    if (m) return { patternId: 'R2', trace: [
+    if (m) return { patternId: 'P2', trace: [
       { postNumber: post.number, author: post.author, matched: m[0], detail: 'explicit acceptance' },
     ] };
   }
 
-  // stC1 "I'm in / ready / down / up for it" -> R3
+  // stC1 "I'm in / ready / down / up for it" -> P3
   if (/\bI'?m\s+(in[.!?\b]|ready|up\s+for\s+it|down)/i.test(bodyN) && bodyN.length < 150) {
     const recent = posts.slice(Math.max(0, idx - 5), idx);
     for (let j = recent.length - 1; j >= 0; j--) {
       const p = recent[j];
       if (p.author !== post.author && /duel|challenge|match|fight|partner/i.test(p.body)) {
         const kw = (bodyN.match(/I'?m\s+(in|ready|up for it|down)/i) || [''])[0];
-        return { patternId: 'R3', trace: [
+        return { patternId: 'P3', trace: [
           { postNumber: post.number, author: post.author, matched: kw, detail: 'length ' + bodyN.length + ' < 150' },
           { postNumber: p.number, author: p.author, matched: (p.body.match(/duel|challenge|match|fight|partner/i) || [''])[0], detail: (idx - (posts.indexOf(p))) + ' posts before, different author' },
         ] };
@@ -304,7 +304,7 @@ function classifyStart(post, idx, posts) {
     }
   }
 
-  // stC2 "let's do it / duel / fight" -> R4
+  // stC2 "let's do it / duel / fight" -> P4
   if (/\blet'?s\s+(do\s+(it|this)|duel|fight)\b/i.test(bodyN) && bodyN.length < 150) {
     const recent = posts.slice(Math.max(0, idx - 4), idx);
     const proposals = recent.filter(p =>
@@ -314,7 +314,7 @@ function classifyStart(post, idx, posts) {
       if (prevSame.length === 0 || !prevSame.some(p => /let'?s\s+do/i.test(p.body))) {
         const prop = proposals[proposals.length - 1];
         const kw = (bodyN.match(/let'?s\s+(do it|do this|duel|fight)/i) || [''])[0];
-        return { patternId: 'R4', trace: [
+        return { patternId: 'P4', trace: [
           { postNumber: post.number, author: post.author, matched: kw, detail: 'length ' + bodyN.length + ' < 150' },
           { postNumber: prop.number, author: prop.author, matched: (prop.body.match(/duel|challenge|fight|match|partner|ready|available/i) || [''])[0], detail: (idx - posts.indexOf(prop)) + ' posts before, different author' },
         ] };
@@ -322,13 +322,13 @@ function classifyStart(post, idx, posts) {
     }
   }
 
-  // stD broad phrase -> R5 (computeDuels may upgrade a directed-mention case to R14)
+  // stD broad phrase -> P5 (computeDuels may upgrade a directed-mention case to P14)
   let kw5 = null;
   if (/\blet'?s\s+duel\b/i.test(bodyN) && post.mentions && post.mentions.length > 0) kw5 = "let's duel + mention";
   if (!kw5 && /\bI'?ll\s+duel\s+(him|her|you|@)/i.test(bodyN)) kw5 = (bodyN.match(/I'?ll duel (him|her|you|@)/i) || [''])[0];
   if (!kw5) { const m = bodyN.match(/\b(start|begin|commenc)\w*\s+(my\s+)?(first\s+)?duel\b/i); if (m) kw5 = m[0]; }
   if (!kw5 && post.author === 'ZenMode' && /\blet'?s\s+duel\b/i.test(bodyN)) kw5 = "let's duel";
-  if (kw5) return { patternId: 'R5', trace: [
+  if (kw5) return { patternId: 'P5', trace: [
     { postNumber: post.number, author: post.author, matched: kw5, detail: 'broad start phrase' },
   ] };
 
@@ -352,11 +352,11 @@ function matchedEndKeyword(post) {
 }
 
 // End-detection rule id from classifyEnd's type, given whether a draw/no-contest
-// phrasing is present. draw->R7, default-win->R8, else->R6 (concession).
+// phrasing is present. draw->P7, default-win->P8, else->P6 (concession).
 function endPatternId(post, type) {
-  if (type === 'draw') return 'R7';
-  if (type === 'default-win') return 'R8';
-  return 'R6';
+  if (type === 'draw') return 'P7';
+  if (type === 'default-win') return 'P8';
+  return 'P6';
 }
 
 // End-detection trace: the matched keyword + the participant-membership guard.
@@ -845,7 +845,7 @@ function computeDuels(posts) {
               existing.outcome = 'no-contest';
               existing.endDate = post.timestamp;
               existing.winner = null;
-              setDuelEnd(existing, 'Superseded by a new duel for @' + p, findLastPostInDuel(sorted, existing), 'R13', [
+              setDuelEnd(existing, 'Superseded by a new duel for @' + p, findLastPostInDuel(sorted, existing), 'P13', [
                 { postNumber: post.number, author: post.author, matched: 'new duel @' + p1 + ' vs @' + p2, detail: 'supersedes active duel for @' + p + ' (strong detection)' },
               ]);
               delete userActiveDuel[p];
@@ -860,13 +860,13 @@ function computeDuels(posts) {
         const cls = classifyStart(post, i, sorted);
         let patternId = cls && cls.patternId ? cls.patternId : null;
         let trace = cls && cls.trace ? cls.trace.slice() : null;
-        // Directed-challenge start (author's own genuine @challenge) -> proposal R14.
-        if (patternId && patternId !== 'R1' && patternId !== 'R2' && patternId !== 'R3' && patternId !== 'R4' &&
+        // Directed-challenge start (author's own genuine @challenge) -> proposal P14.
+        if (patternId && patternId !== 'P1' && patternId !== 'P2' && patternId !== 'P3' && patternId !== 'P4' &&
             reason.indexOf('Challenge issued') === 0) {
-          patternId = 'R14';
+          patternId = 'P14';
           trace = [{ postNumber: post.number, author: post.author, matched: reason.replace(' by @' + post.author, ''), detail: 'directed @challenge by author' }];
         }
-        if (!patternId) patternId = 'R5';
+        if (!patternId) patternId = 'P5';
         if (!trace || trace.length === 0) {
           trace = [{ postNumber: post.number, author: post.author, matched: reason.toLowerCase(), detail: 'start detected' }];
         }
@@ -931,7 +931,7 @@ function computeDuels(posts) {
             duel.winner = winner;
             duel.endDate = post.timestamp;
             duel.endEpoch = post.epoch;
-            setDuelEnd(duel, '@' + post.author + ' used all 2 grace restarts', post, 'R12', [
+            setDuelEnd(duel, '@' + post.author + ' used all 2 grace restarts', post, 'P12', [
               { postNumber: post.number, author: post.author, matched: (norm(post.body.trim()).match(/\b(relaps\w*|reset|slipped|broke my streak|failed)\w*/i) || [''])[0], detail: 'confession by participant' },
               { postNumber: post.number, author: post.author, matched: 'restarts=2', detail: 'day ' + Math.max(0, Math.floor(daysSinceStart)) + ' \u2264 3 with both restarts used \u2192 confessor loses' },
             ]);
@@ -949,7 +949,7 @@ function computeDuels(posts) {
             duel.winner = null;
             duel.endDate = post.timestamp;
             duel.endEpoch = post.epoch;
-            setDuelEnd(duel, 'Called a draw', post, 'R7', endTrace(post, duel));
+            setDuelEnd(duel, 'Called a draw', post, 'P7', endTrace(post, duel));
             for (const p of duel.participants) delete userActiveDuel[p];
             { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
             break;
@@ -960,7 +960,7 @@ function computeDuels(posts) {
             duel.winner = w || duel.participants[0];
             duel.endDate = post.timestamp;
             duel.endEpoch = post.epoch;
-            setDuelEnd(duel, 'Concession by @' + post.author, post, 'R6', endTrace(post, duel));
+            setDuelEnd(duel, 'Concession by @' + post.author, post, 'P6', endTrace(post, duel));
             for (const p of duel.participants) delete userActiveDuel[p];
             { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
             break;
@@ -971,7 +971,7 @@ function computeDuels(posts) {
             duel.winner = dw || duel.participants[0];
             duel.endDate = post.timestamp;
             duel.endEpoch = post.epoch;
-            setDuelEnd(duel, 'Win by default for @' + (dw || duel.participants[0]), post, 'R8', endTrace(post, duel));
+            setDuelEnd(duel, 'Win by default for @' + (dw || duel.participants[0]), post, 'P8', endTrace(post, duel));
             for (const p of duel.participants) delete userActiveDuel[p];
             { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
             break;
@@ -983,7 +983,7 @@ function computeDuels(posts) {
               duel.winner = uw;
               duel.endDate = post.timestamp;
               duel.endEpoch = post.epoch;
-              setDuelEnd(duel, 'Concession by @' + post.author, post, 'R6', endTrace(post, duel));
+              setDuelEnd(duel, 'Concession by @' + post.author, post, 'P6', endTrace(post, duel));
               for (const p of duel.participants) delete userActiveDuel[p];
               { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
             }
@@ -1011,7 +1011,7 @@ function computeDuels(posts) {
           duel.winner = winner;
           duel.endDate = post.timestamp;
           duel.endEpoch = post.epoch;
-          setDuelEnd(duel, '@' + post.author + ' used all 2 grace restarts', post, 'R12', [
+          setDuelEnd(duel, '@' + post.author + ' used all 2 grace restarts', post, 'P12', [
             { postNumber: post.number, author: post.author, matched: (norm(post.body.trim()).match(/\b(relaps\w*|reset|slipped|broke my streak|failed)\w*/i) || [''])[0], detail: 'confession by participant (non-end path)' },
             { postNumber: post.number, author: post.author, matched: 'restarts=2', detail: 'day ' + Math.max(0, Math.floor(daysSinceStart)) + ' \u2264 3 with both restarts used \u2192 confessor loses' },
           ]);
@@ -1049,7 +1049,7 @@ function computeDuels(posts) {
       duel.winner = null;
       duel.endDate = sorted[sorted.length - 1].timestamp;
       duel.endEpoch = lastEpoch;
-      setDuelEnd(duel, 'Both silent for 14+ days \u2014 duel ruled no contest for both', findLastPostInDuel(sorted, duel), 'R11', [
+      setDuelEnd(duel, 'Both silent for 14+ days \u2014 duel ruled no contest for both', findLastPostInDuel(sorted, duel), 'P11', [
         { postNumber: duel.startEvent.post ? duel.startEvent.post.postNumber : null, author: p1, matched: '(no check-in)', detail: '@' + p1 + ' silent ' + days1.toFixed(1) + 'd > 14' },
         { postNumber: duel.startEvent.post ? duel.startEvent.post.postNumber : null, author: p2, matched: '(no check-in)', detail: '@' + p2 + ' silent ' + days2.toFixed(1) + 'd > 14' },
       ]);
@@ -1060,7 +1060,7 @@ function computeDuels(posts) {
       duel.endDate = sorted[sorted.length - 1].timestamp;
       duel.endEpoch = lastEpoch;
       duel.detectionMethod = 'one-sided-silence';
-      setDuelEnd(duel, '@' + p1 + ' silent for 7+ days \u2014 win by silence for @' + p2, findLastPostBy(sorted, p2, duel), 'R9', [
+      setDuelEnd(duel, '@' + p1 + ' silent for 7+ days \u2014 win by silence for @' + p2, findLastPostBy(sorted, p2, duel), 'P9', [
         { postNumber: duel.startEvent.post ? duel.startEvent.post.postNumber : null, author: p1, matched: '(no check-in)', detail: '@' + p1 + ' silent ' + days1.toFixed(1) + 'd > 7, @' + p2 + ' active ' + days2.toFixed(1) + 'd \u2264 7' },
       ]);
     } else if (days2 > 7 && days1 <= 7) {
@@ -1070,7 +1070,7 @@ function computeDuels(posts) {
       duel.endDate = sorted[sorted.length - 1].timestamp;
       duel.endEpoch = lastEpoch;
       duel.detectionMethod = 'one-sided-silence';
-      setDuelEnd(duel, '@' + p2 + ' silent for 7+ days \u2014 win by silence for @' + p1, findLastPostBy(sorted, p1, duel), 'R9', [
+      setDuelEnd(duel, '@' + p2 + ' silent for 7+ days \u2014 win by silence for @' + p1, findLastPostBy(sorted, p1, duel), 'P9', [
         { postNumber: duel.startEvent.post ? duel.startEvent.post.postNumber : null, author: p2, matched: '(no check-in)', detail: '@' + p2 + ' silent ' + days2.toFixed(1) + 'd > 7, @' + p1 + ' active ' + days1.toFixed(1) + 'd \u2264 7' },
       ]);
     } else {

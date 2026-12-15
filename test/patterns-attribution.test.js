@@ -128,7 +128,7 @@ test('patterns.json parses; every pattern has id/group/name/shortDesc/longDesc',
   const groups = new Set(['start', 'proposal', 'concession', 'draw', 'restart', 'cancel', 'silence', 'checkin']);
   const ids = new Set();
   for (const r of data.patterns) {
-    assert.ok(/^R\d+$/.test(r.id), 'pattern id format R<number>: ' + r.id);
+    assert.ok(/^P\d+$/.test(r.id), 'pattern id format P<number>: ' + r.id);
     assert.ok(!ids.has(r.id), 'pattern ids unique, dup: ' + r.id);
     ids.add(r.id);
     assert.ok(groups.has(r.group), `pattern ${r.id} group in allowed set, got ${r.group}`);
@@ -181,7 +181,7 @@ test('patternId attribution is deterministic across repeated runs of the real po
   const a = signature(computeDuels(posts));
   const b = signature(computeDuels(posts));
   assert.strictEqual(a, b, 'two runs produce identical patternId + trace output');
-  assert.ok(/R\d+/.test(a), 'signature contains pattern ids');
+  assert.ok(/P\d+/.test(a), 'signature contains pattern ids');
 });
 
 // ===== Confirmed bug phantoms are gone from views.json =====

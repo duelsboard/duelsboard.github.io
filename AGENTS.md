@@ -10,7 +10,7 @@
 
 ### The data contract (shared with scripts/, single source of truth)
 - `data/views.json`: `{ meta, users[], duels[], activeDuels[] }`. Each duel carries lifecycle events (`startEvent`/`restartEvents`/`endEvent`) with `{ kind, patternId, reason, trace[], post }`, a `cadence` (per-author `years`/`months`/`weeks`/`recentDays` counts) and a duel-anchored `cadence.window = { startIso, endIso, live }`. Each user carries `postCadence` (today-anchored). Bump `meta.schemaVersion` when the shape changes.
-- `patterns.json`: `{ version, patterns:[{ id, group, name, shortDesc, longDesc }] }`, immutable `R#` ids. Pipeline imports it (`require('../patterns.json')`); the frontend fetches `/patterns.json` for the modal chips + FAQ reference.
+- `patterns.json`: `{ version, patterns:[{ id, group, name, shortDesc, longDesc }] }`, immutable `P#` ids. Pipeline imports it (`require('../patterns.json')`); the frontend fetches `/patterns.json` for the modal chips + FAQ reference.
 
 ## Map
 ```mermaid

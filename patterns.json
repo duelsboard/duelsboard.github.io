@@ -2,116 +2,116 @@
   "version": 1,
   "patterns": [
     {
-      "id": "R1",
+      "id": "P1",
       "group": "start",
       "name": "Organizer commission",
       "shortDesc": "Fires when the organizer posts 'commissioned', 'X vs Y begins', 'game on', or 'can duel @user'.",
-      "longDesc": "Fires when: The post author is the organizer (ZenMode) AND the body contains any of: `commissioned`, `vs … begins`, `vs … officially`, `game on`, `can duel @username`. Excludes post #1 (rules post) and #1683 (season announcement).\n\nDoes not fire when: The commission is conditional (\"if X accepts, game on\") with no subsequent acceptance.\n\nEffect: Creates a duel between the two named participants. If either has an existing active duel, it is auto-cancelled (R13)."
+      "longDesc": "Fires when: The post author is the organizer (ZenMode) AND the body contains any of: `commissioned`, `vs … begins`, `vs … officially`, `game on`, `can duel @username`. Excludes post #1 (rules post) and #1683 (season announcement).\n\nDoes not fire when: The commission is conditional (\"if X accepts, game on\") with no subsequent acceptance.\n\nEffect: Creates a duel between the two named participants. If either has an existing active duel, it is auto-cancelled (P13)."
     },
     {
-      "id": "R2",
+      "id": "P2",
       "group": "start",
       "name": "Explicit acceptance",
       "shortDesc": "Fires when a post says 'I accept', 'challenge accepted', 'I would be happy to duel', or 'our duel has begun'.",
       "longDesc": "Fires when the post body contains any of: `I accept the challenge`, `challenge accepted`, `I accept`, `Yes, let's do it/duel/start/begin`, `I would be happy to duel`, `our duel has begun`.\n\nDoes not fire when: No opponent can be resolved from the post (its genuine @mentions, a `vs` line, or recent context).\n\nEffect: Creates a duel between the post author and the resolved opponent. A conditional or unresolved opponent yields no duel."
     },
     {
-      "id": "R3",
+      "id": "P3",
       "group": "start",
       "name": "Contextual acceptance (\"I'm in\")",
       "shortDesc": "Fires when a short post says \"I'm in / ready / down / up for it\" and a nearby prior post has duel language.",
       "longDesc": "Fires when ALL of:\n- Post is under 150 characters\n- Contains `I'm in`, `I'm ready`, `I'm up for it`, or `I'm down` (the phrase `I'm in a/the/this/more` is excluded unless it reads `I'm in.`)\n- Within the previous 5 posts, at least one by a DIFFERENT author contains: `duel`, `challenge`, `match`, `fight`, `partner`\n\nDoes not fire when: No such nearby duel language exists, OR the opponent is unresolvable.\n\nEffect: Creates a duel between the post author and the opponent from context/@mentions."
     },
     {
-      "id": "R4",
+      "id": "P4",
       "group": "start",
       "name": "Contextual acceptance (\"let's do it\")",
       "shortDesc": "Fires when a post under 150 chars says \"let's do it/duel\" and a nearby prior post has duel language.",
       "longDesc": "Fires when ALL of:\n- Post is under 150 characters\n- Contains `let's do it`, `let's do this`, `let's duel`, or `let's fight`\n- Within the previous 4 posts, at least one by a DIFFERENT author contains: `duel`, `challenge`, `fight`, `match`, `partner`, `ready`, `available`\n- The post author did NOT already say \"let's do\" in that window\n\nDoes not fire when: No specific opponent identified, OR both participants already have active duels.\n\nEffect: Creates a duel between the post author and the opponent from context/@mentions."
     },
     {
-      "id": "R5",
+      "id": "P5",
       "group": "start",
       "name": "Broad start phrase",
       "shortDesc": "Fires on explicit self-declared starts: \"let's duel @user\", \"I'll duel you/him\", or \"I'm starting my (first) duel\".",
       "longDesc": "Fires when the post body contains any of: `let's duel` together with at least one @mention, `I'll duel him/her/you/@…`, `start/begin my (first) duel`.\n\nDoes not fire when: The named opponent cannot be resolved, or the mention is only a quote-header artifact.\n\nEffect: Creates a duel between the author and the resolved opponent."
     },
     {
-      "id": "R6",
+      "id": "P6",
       "group": "concession",
       "name": "Concession",
       "shortDesc": "Fires when a participant says 'you win', 'I forfeit', 'I concede', or 'I give you the victory'.",
-      "longDesc": "Fires when ALL of:\n- The end post's AUTHOR is one of the duel's participants\n- Body contains any of: `you win/won/take`, `you are the winner`, `you've won`, `I lose/lost/forfeit/concede`, `forfeit`, `I admit my defeat`, `victory is yours`, `I give you the win/victory`, `this round/duel goes to you`, `I'm out of the duel`, `I lose the duel`\n- None of the negation guards match (\"not going to let you win\", \"believe/think/hope I win\", \"suppose to relapse to lose\", etc.)\n\nDoes not fire when: The end post author is NOT a participant of this duel (cross-attribution guard).\n\nEffect: Duel ends, the non-author participant wins. Confessions within 3 days are rerouted to R10/R12 instead."
+      "longDesc": "Fires when ALL of:\n- The end post's AUTHOR is one of the duel's participants\n- Body contains any of: `you win/won/take`, `you are the winner`, `you've won`, `I lose/lost/forfeit/concede`, `forfeit`, `I admit my defeat`, `victory is yours`, `I give you the win/victory`, `this round/duel goes to you`, `I'm out of the duel`, `I lose the duel`\n- None of the negation guards match (\"not going to let you win\", \"believe/think/hope I win\", \"suppose to relapse to lose\", etc.)\n\nDoes not fire when: The end post author is NOT a participant of this duel (cross-attribution guard).\n\nEffect: Duel ends, the non-author participant wins. Confessions within 3 days are rerouted to P10/P12 instead."
     },
     {
-      "id": "R7",
+      "id": "P7",
       "group": "draw",
       "name": "Draw / no contest",
       "shortDesc": "Fires when a participant calls the duel 'a draw' or 'no contest', or says both relapsed.",
       "longDesc": "Fires when the end post's author is a participant AND the body contains any of: `call it a draw`, `rule it a draw`, `rule it a no contest`, `it's a draw`, `no contest`, `we both/both relapsed|lost|failed`, `shall we call it a draw`, `it was/is a draw`.\n\nEffect: Duel ends as a draw. Each participant gains 1 point."
     },
     {
-      "id": "R8",
+      "id": "P8",
       "group": "concession",
       "name": "Win by default",
       "shortDesc": "Fires when a post says the duel is won 'by default' or asks 'Do I win?'.",
       "longDesc": "Fires when the end post's author is a participant AND the body matches `win the duel by default` or `Do I win`.\n\nEffect: Duel ends; the opponent of the poster is credited as winner."
     },
     {
-      "id": "R9",
+      "id": "P9",
       "group": "silence",
       "name": "One-sided silence loss",
       "shortDesc": "Fires when one participant has no check-in for 7+ days while the other stays active; the silent one loses.",
       "longDesc": "Fires when (at the last post in the thread) exactly one participant's days-since-last-check-in exceeds 7 while the other's is 7 or fewer.\n\nEffect: Duel ends, the active participant wins. The result is flagged detection method `one-sided-silence`."
     },
     {
-      "id": "R10",
+      "id": "P10",
       "group": "restart",
       "name": "Grace restart",
       "shortDesc": "Fires when a participant confesses a relapse within 3 days of (re)start and restarts < 2. Resets day counter.",
-      "longDesc": "Fires when ALL of:\n- Post from a duel participant\n- Contains `relapsed`, `reset`, `slipped`, `broke my streak`, or `failed`\n- Does NOT contain `you win`, `I forfeit`, `I concede`, `I admit my defeat`\n- Days since (re)start ≤ 3\n- Restarts used < 2\n\nExhaustion: Third confession within 3 days → confessor loses automatically (R12).\n\nEffect: Day counter resets to 0. Restart counter increments. Duel continues."
+      "longDesc": "Fires when ALL of:\n- Post from a duel participant\n- Contains `relapsed`, `reset`, `slipped`, `broke my streak`, or `failed`\n- Does NOT contain `you win`, `I forfeit`, `I concede`, `I admit my defeat`\n- Days since (re)start ≤ 3\n- Restarts used < 2\n\nExhaustion: Third confession within 3 days → confessor loses automatically (P12).\n\nEffect: Day counter resets to 0. Restart counter increments. Duel continues."
     },
     {
-      "id": "R11",
+      "id": "P11",
       "group": "silence",
       "name": "Mutual silence no-contest",
       "shortDesc": "Fires when BOTH participants have no check-in for 14+ days; the duel is ruled no contest for both.",
       "longDesc": "Fires when (at the last post in the thread) BOTH participants' days-since-last-check-in exceed 14.\n\nEffect: Duel ends as `both-loss` (no winner). Each participant loses 1 point."
     },
     {
-      "id": "R12",
+      "id": "P12",
       "group": "restart",
       "name": "Grace-restart exhaustion",
       "shortDesc": "Fires when a participant confesses a third relapse within 3 days after using both grace restarts; they lose.",
-      "longDesc": "Fires when ALL of:\n- Post from a duel participant, a confession (R10 conditions)\n- Days since (re)start ≤ 3\n- Restarts already used = 2\n\nEffect: Duel ends immediately; the non-confessing participant wins. Reason notes all 2 grace restarts were used."
+      "longDesc": "Fires when ALL of:\n- Post from a duel participant, a confession (P10 conditions)\n- Days since (re)start ≤ 3\n- Restarts already used = 2\n\nEffect: Duel ends immediately; the non-confessing participant wins. Reason notes all 2 grace restarts were used."
     },
     {
-      "id": "R13",
+      "id": "P13",
       "group": "cancel",
       "name": "Superseded auto-cancel",
       "shortDesc": "Fires when a new, strongly-detected duel is created for someone with an active duel; the old duel is cancelled.",
       "longDesc": "Fires when a start is detected by a strong signal (organizer commission, `vs`, or a genuine @mention) and one of the new participants still has a different active duel.\n\nEffect: The previous duel is ended as `no-contest`, winner null, with reason naming the superseding participant. Weak, context-only starts do NOT trigger this — they are simply not created while a user is already active."
     },
     {
-      "id": "R14",
+      "id": "P14",
       "group": "proposal",
       "name": "Directed challenge",
       "shortDesc": "A start created because the author issued a direct @challenge to a specific opponent.",
       "longDesc": "Fires when a post that starts a duel carries a genuine @mention of a specific counterparty AND duel vocabulary (`duel`, `challenge`, `fight`, `match`), so the match is attributed as \"Challenge issued by @author\" rather than an acceptance or commission.\n\nDoes not fire when: The only @mention is a quote-header artifact, or the mentioned name does not resolve to a real participant.\n\nEffect: The duel's start reason is labeled as a directed challenge; detection proceeds like any start."
     },
     {
-      "id": "R15",
+      "id": "P15",
       "group": "proposal",
       "name": "Open offer",
       "shortDesc": "A public offer to duel with no specific named opponent; recognized but not turned into a duel on its own.",
-      "longDesc": "Fires when a post proposes a duel (duel/challenge/fight vocabulary) but names no specific, resolvable opponent — an open invitation to anyone.\n\nDoes not fire (no duel): An open offer alone does not create a duel, because the second participant is unresolvable. A duel is only created when someone later accepts with a resolvable opponent (R2/R3/R4).\n\nEffect: None on its own. Documented so the FAQ can explain why open offers do not appear as duels."
+      "longDesc": "Fires when a post proposes a duel (duel/challenge/fight vocabulary) but names no specific, resolvable opponent — an open invitation to anyone.\n\nDoes not fire (no duel): An open offer alone does not create a duel, because the second participant is unresolvable. A duel is only created when someone later accepts with a resolvable opponent (P2/P3/P4).\n\nEffect: None on its own. Documented so the FAQ can explain why open offers do not appear as duels."
     },
     {
-      "id": "R16",
+      "id": "P16",
       "group": "checkin",
       "name": "Check-in",
       "shortDesc": "Recognizes a streak check-in (\"check in\", \"Day N\", \"checking in\") for a participant, feeding the tempo strip and silence rules.",
-      "longDesc": "Fires when a post from a duel participant looks like a check-in: starts with `check in`/`checking in`/`Re: check in`/`Day N`, or is a short post containing `check[- ]in`/`checking in` with a day reference, without future-plan hedges (`will be checking in`, `going to check in`, `check in if/whether/when`).\n\nEffect: Increments the author's check-in count and updates their last-check-in timestamp, which drives the tempo strip (R16) and the silence outcomes (R9, R11)."
+      "longDesc": "Fires when a post from a duel participant looks like a check-in: starts with `check in`/`checking in`/`Re: check in`/`Day N`, or is a short post containing `check[- ]in`/`checking in` with a day reference, without future-plan hedges (`will be checking in`, `going to check in`, `check in if/whether/when`).\n\nEffect: Increments the author's check-in count and updates their last-check-in timestamp, which drives the tempo strip (P16) and the silence outcomes (P9, P11)."
     }
   ]
 }

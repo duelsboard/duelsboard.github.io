@@ -1,6 +1,6 @@
 {
   "meta": {
-    "lastUpdated": "2026-12-15T16:53:29.382Z",
+    "lastUpdated": "2026-12-15T20:38:46.462Z",
     "schemaVersion": 4,
     "refEpoch": 1796994059,
     "totalPosts": 2068,
@@ -1885,7 +1885,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R1",
+        "patternId": "P1",
         "reason": "Commissioned by @ZenMode",
         "trace": [
           {
@@ -1906,7 +1906,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @KOmega",
         "trace": [
           {
@@ -1991,7 +1991,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R1",
+        "patternId": "P1",
         "reason": "Commissioned by @ZenMode",
         "trace": [
           {
@@ -2012,7 +2012,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R13",
+        "patternId": "P13",
         "reason": "Superseded by a new duel for @KingPiece",
         "trace": [
           {
@@ -2109,7 +2109,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R2",
+        "patternId": "P2",
         "reason": "Accepted challenge",
         "trace": [
           {
@@ -2130,7 +2130,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @KOmega",
         "trace": [
           {
@@ -2229,7 +2229,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R1",
+        "patternId": "P1",
         "reason": "Commissioned by @ZenMode",
         "trace": [
           {
@@ -2250,7 +2250,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @Still Balling",
         "trace": [
           {
@@ -2278,7 +2278,7 @@
       "restartEvents": [
         {
           "kind": "restart",
-          "patternId": "R10",
+          "patternId": "P10",
           "reason": "@ZenMode confessed within grace period (day 0 ≤ 3). Restart 1 of 2.",
           "trace": [
             {
@@ -2350,7 +2350,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Duel started",
         "trace": [
           {
@@ -2377,7 +2377,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @ZenMode",
         "trace": [
           {
@@ -2448,7 +2448,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Duel started",
         "trace": [
           {
@@ -2475,7 +2475,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @Solid Snake 582",
         "trace": [
           {
@@ -2546,7 +2546,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Duel started",
         "trace": [
           {
@@ -2573,7 +2573,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @timonk",
         "trace": [
           {
@@ -2668,7 +2668,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R2",
+        "patternId": "P2",
         "reason": "Accepted challenge",
         "trace": [
           {
@@ -2689,7 +2689,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @bluedragon9",
         "trace": [
           {
@@ -2774,7 +2774,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R2",
+        "patternId": "P2",
         "reason": "Duel started",
         "trace": [
           {
@@ -2795,7 +2795,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @timonk",
         "trace": [
           {
@@ -2880,7 +2880,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Duel started",
         "trace": [
           {
@@ -2907,7 +2907,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R13",
+        "patternId": "P13",
         "reason": "Superseded by a new duel for @WonderingKid21",
         "trace": [
           {
@@ -2929,7 +2929,7 @@
       "restartEvents": [
         {
           "kind": "restart",
-          "patternId": "R10",
+          "patternId": "P10",
           "reason": "@WonderingKid21 confessed within grace period (day 1 ≤ 3). Restart 1 of 2.",
           "trace": [
             {
@@ -3001,7 +3001,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Duel started",
         "trace": [
           {
@@ -3028,7 +3028,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R13",
+        "patternId": "P13",
         "reason": "Superseded by a new duel for @blue-sky-900",
         "trace": [
           {
@@ -3107,7 +3107,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R3",
+        "patternId": "P3",
         "reason": "Duel started",
         "trace": [
           {
@@ -3134,7 +3134,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @ZenMode",
         "trace": [
           {
@@ -3233,7 +3233,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Duel started",
         "trace": [
           {
@@ -3260,7 +3260,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @WonderingKid21",
         "trace": [
           {
@@ -3331,7 +3331,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Duel started",
         "trace": [
           {
@@ -3358,7 +3358,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @bluedragon9",
         "trace": [
           {
@@ -3453,7 +3453,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Duel started",
         "trace": [
           {
@@ -3480,7 +3480,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @Toni7",
         "trace": [
           {
@@ -3579,7 +3579,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R3",
+        "patternId": "P3",
         "reason": "Duel started",
         "trace": [
           {
@@ -3606,7 +3606,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R13",
+        "patternId": "P13",
         "reason": "Superseded by a new duel for @blue-sky-900",
         "trace": [
           {
@@ -3709,7 +3709,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Duel started",
         "trace": [
           {
@@ -3736,7 +3736,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @bluedragon9",
         "trace": [
           {
@@ -3827,7 +3827,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R2",
+        "patternId": "P2",
         "reason": "Accepted challenge",
         "trace": [
           {
@@ -3848,7 +3848,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @Eric++;",
         "trace": [
           {
@@ -3933,7 +3933,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Duel started",
         "trace": [
           {
@@ -3960,7 +3960,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @LiquidLight",
         "trace": [
           {
@@ -4051,7 +4051,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R1",
+        "patternId": "P1",
         "reason": "Commissioned by @ZenMode",
         "trace": [
           {
@@ -4072,7 +4072,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R13",
+        "patternId": "P13",
         "reason": "Superseded by a new duel for @blue-sky-900",
         "trace": [
           {
@@ -4183,7 +4183,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R2",
+        "patternId": "P2",
         "reason": "Accepted challenge from @gummy3434",
         "trace": [
           {
@@ -4204,7 +4204,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @gummy3434",
         "trace": [
           {
@@ -4309,7 +4309,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Duel started",
         "trace": [
           {
@@ -4336,7 +4336,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R11",
+        "patternId": "P11",
         "reason": "Both silent for 14+ days — duel ruled no contest for both",
         "trace": [
           {
@@ -4457,7 +4457,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Duel started",
         "trace": [
           {
@@ -4484,7 +4484,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @Reghu",
         "trace": [
           {
@@ -4595,7 +4595,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Challenge issued by @bluedragon9",
         "trace": [
           {
@@ -4622,7 +4622,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @bluedragon9",
         "trace": [
           {
@@ -4717,7 +4717,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Duel started",
         "trace": [
           {
@@ -4744,7 +4744,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @Simorgh",
         "trace": [
           {
@@ -4815,7 +4815,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R4",
+        "patternId": "P4",
         "reason": "Challenge issued by @sisifus",
         "trace": [
           {
@@ -4842,7 +4842,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R6",
+        "patternId": "P6",
         "reason": "Concession by @bluedragon9",
         "trace": [
           {
@@ -4927,7 +4927,7 @@
       },
       "startEvent": {
         "kind": "start",
-        "patternId": "R2",
+        "patternId": "P2",
         "reason": "Challenge issued by @luxtorpeda",
         "trace": [
           {
@@ -4948,7 +4948,7 @@
       },
       "endEvent": {
         "kind": "end",
-        "patternId": "R9",
+        "patternId": "P9",
         "reason": "@bluedragon9 silent for 7+ days — win by silence for @luxtorpeda",
         "trace": [
           {
