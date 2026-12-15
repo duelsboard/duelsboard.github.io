@@ -12,7 +12,7 @@ const {
   computeCadenceFromPosts,
   computeUserPostCadence,
 } = require('../scripts/duels');
-const app = require('../app.js');
+const strip = require('../scripts/cadence/strip.js');
 
 const DAY = 86400;          // seconds
 const DAY_MS = 86400000;
@@ -116,17 +116,17 @@ test('adaptive cascade: short (<7-day) cadence produces no weeks/months/years', 
 test('intensity: a day bucket with 3 check-ins is full opacity, with 1 is 55%', () => {
   const color = 'var(--cadence)';
   assert.strictEqual(
-    app.cadenceBucketStyle(3, 'd', color),
+    strip.cadenceBucketStyle(3, 'd', color),
     'color-mix(in srgb, var(--cadence) 100%, transparent)',
     '3 day check-ins -> 100%');
   assert.strictEqual(
-    app.cadenceBucketStyle(1, 'd', color),
+    strip.cadenceBucketStyle(1, 'd', color),
     'color-mix(in srgb, var(--cadence) 55%, transparent)',
     '1 day check-in -> 55%');
-  assert.strictEqual(app.cadenceBucketStyle(0, 'd', color), 'var(--empty)', 'empty -> --empty');
+  assert.strictEqual(strip.cadenceBucketStyle(0, 'd', color), 'var(--empty)', 'empty -> --empty');
   // spot-check week tier boundary
   assert.strictEqual(
-    app.cadenceBucketStyle(4, 'w', color),
+    strip.cadenceBucketStyle(4, 'w', color),
     'color-mix(in srgb, var(--cadence) 100%, transparent)');
 });
 
@@ -157,7 +157,7 @@ test('renderCadenceStrip compact sums the two users per scale', () => {
     recentDays: { Alice: [0, 0, 0, 0, 0, 0, 3], Bob: [0, 0, 0, 0, 0, 0, 1] },
     weeks: { Alice: [1, 0, 2], Bob: [0, 1, 1] },
   };
-  const html = app.renderCadenceStrip(series, {
+  const html = strip.renderCadenceStrip(series, {
     variant: 'compact', unit: 'check-in', names: ['Alice', 'Bob'], nowTs: REF_MS,
   });
   assert.ok(html, 'compact html produced');
@@ -171,7 +171,7 @@ test('renderCadenceStrip compact sums the two users per scale', () => {
 });
 
 test('cadenceSumScales sums element-wise and right-anchors differing lengths', () => {
-  const summed = app.cadenceSumScales(
+  const summed = strip.cadenceSumScales(
     { recentDays: [1, 2], weeks: [3] },
     { recentDays: [0, 0, 4, 5] });
   // recentDays right-anchored to length 4: [1,2] aligns to the two newest slots,
@@ -186,7 +186,7 @@ test('renderCadenceStrip rich renders one row per participant with chart colors 
     recentDays: { KOmega: [0, 0, 1, 0, 2, 0, 0], timonk: [1, 0, 0, 0, 0, 3, 0] },
     weeks: { KOmega: [1, 1], timonk: [0, 2] },
   };
-  const html = app.renderCadenceStrip(series, {
+  const html = strip.renderCadenceStrip(series, {
     variant: 'rich', unit: 'check-in', names: ['KOmega', 'timonk'], nowTs: REF_MS,
   });
   const rowMatches = html.match(/class="t__row"/g) || [];
@@ -205,19 +205,19 @@ test('renderCadenceStrip rich renders one row per participant with chart colors 
 test('tooltip label formats match spec (day / cross-month week / month / year)', () => {
   // 12 Jun 2024 (day)
   const d = new Date(2024, 5, 12);
-  assert.strictEqual(app.cadenceLabel(d, 'd'), '12 Jun 2024');
-  assert.strictEqual(app.cadenceLabel(new Date(2024, 5, 1), 'm'), 'Jun 2024');
-  assert.strictEqual(app.cadenceLabel(new Date(2024, 0, 1), 'y'), '2024');
+  assert.strictEqual(strip.cadenceLabel(d, 'd'), '12 Jun 2024');
+  assert.strictEqual(strip.cadenceLabel(new Date(2024, 5, 1), 'm'), 'Jun 2024');
+  assert.strictEqual(strip.cadenceLabel(new Date(2024, 0, 1), 'y'), '2024');
   // same-month week range 3-9 Jun 2024
-  assert.strictEqual(app.cadenceLabel(new Date(2024, 5, 3), 'w'), '3\u20139 Jun 2024');
+  assert.strictEqual(strip.cadenceLabel(new Date(2024, 5, 3), 'w'), '3\u20139 Jun 2024');
   // cross-month week range 28 May - 3 Jun 2024
-  assert.strictEqual(app.cadenceLabel(new Date(2024, 4, 28), 'w'), '28 May \u2013 3 Jun 2024');
+  assert.strictEqual(strip.cadenceLabel(new Date(2024, 4, 28), 'w'), '28 May \u2013 3 Jun 2024');
 });
 
 test('renderCadenceStrip returns empty string for null/no-data series', () => {
-  assert.strictEqual(app.renderCadenceStrip(null, { variant: 'compact' }), '');
+  assert.strictEqual(strip.renderCadenceStrip(null, { variant: 'compact' }), '');
   const empty = { recentDays: { A: [0, 0, 0, 0, 0, 0, 0] }, weeks: { A: [0, 0] } };
-  assert.strictEqual(app.renderCadenceStrip(empty, { variant: 'compact', names: ['A'] }), '');
+  assert.strictEqual(strip.renderCadenceStrip(empty, { variant: 'compact', names: ['A'] }), '');
 });
 
 console.log(`\n  ${passed} passed, ${failed} failed\n`);

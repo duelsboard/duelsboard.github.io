@@ -1,39 +1,63 @@
-# C3 — Cadence geometry module (`scripts/cadence/`)
+# C3 — Cadence feature module (`scripts/cadence/`)
 
 ## Problem
-The **today-anchored** bucket cascade (last 7 days / 4 weeks / 12 months / years-older,
-right-aligned) is implemented **twice**: `scripts/duels.js` `bucketizeEpochs` produces the server
-**counts**, and `app.js` `cadenceBucketDate` / `cadenceZone` recompute the same boundaries to
-produce browser **tooltip labels** — self-declared "mirror" the comments admit it. Two
-implementations of one invariant ("where does bucket *i* of scale *s* begin") can drift, and only
-a whole-pipeline diff catches it. The **duel-anchored** twin was already hoisted into
-`cadence-core.js` (`decompose`, a SINGLE SOURCE); the today-anchored half was never unified.
+The cadence calendar truth was smeared across three places:
+- the **today-anchored** bucket cascade (last 7 days / 4 weeks / 12 months /
+  years-older, right-aligned) was implemented **twice** — `scripts/duels.js`
+  `bucketizeEpochs` for the server counts, and `app.js` `cadenceBucketDate` /
+  `cadenceZone` for the browser tooltip labels — self-declared "mirror"s that
+  could drift, caught only by a whole-pipeline diff;
+- the calendar math lived in a loose root file `cadence-core.js` (`decompose`),
+  not a named module like duel-rule and detection;
+- the browser strip renderer (`renderCadenceStrip` + scale-order / tooltip /
+  intensity helpers) was buried in the 1000-line `app.js`.
 
-## Solution
-Move the shared calendar truth into a proper module `scripts/cadence/` (dual-load, global
-`CadenceCore`) and add `todayRanges(nowSec)` returning the same per-scale range-list shape
-`decompose` already returns. `bucketizeEpochs` bins epochs against `todayRanges`; `app.js` labels
-buckets from `todayRanges`. One calendar truth, two consumers (server counts + browser labels).
+## Solution — one feature, two runtime-explicit modules under `scripts/cadence/`
+- **`index.js`** (Node module + the `window.CadenceCore` geometry global):
+  - GEOMETRY: `decompose` (duel-anchored), `midnight`, `DAY_SEC` moved out of the
+    root `cadence-core.js` (deleted), plus `todayRanges(nowSec)` — the same
+    per-scale range-list shape, today-anchored and capped (7 / 4 / 12 + older
+    years), right-aligned. `todayAnchors` is the single boundary source shared by
+    `todayRanges` and `bucketizeEpochs`, so counts and labels can never drift.
+  - COUNTING (Node only): `bucketizeEpochs`, `computeCadenceFromPosts`,
+    `computeUserPostCadence` moved out of `duels.js` behind a `computeCadence`
+    API. `computeCadenceFromPosts` reads check-ins via the detection module
+    (injected), so the cadence module never depends back on `duels.js`.
+- **`strip.js`** (browser-only renderer): `renderCadenceStrip`, `cadenceZone`, the
+  scale-order (`CADENCE_SCALE_ORDER`) and the tooltip-label / intensity helpers,
+  extracted verbatim out of `app.js`.
 
-## User stories
-1. As the board I want the server bucket counts and the browser tooltip dates to come from the same ranges so a strip can never be labelled with dates that don't match its dots.
-2. As a maintainer I want the 7/4/12/years cascade edited in one place, not mirrored in Node and browser.
-3. As a maintainer I want the cadence calendar math in a named module (like duel-rule and detection), not a loose root file.
+## Wiring (`index.html` `<script>` order is load-bearing)
+`index.js` → `strip.js` → `faq.js` → `app.js` → `modals.js`. `strip.js` reads
+`window.CadenceCore` (set by `index.js`); `app.js` + `modals.js` call
+`renderCadenceStrip` / `setCadenceRef`. `app.js` keeps a Node require fallback +
+re-exports the two entry points so `modals.js`'s dependency-injection still
+resolves them. A wrong order throws at `init()` — the trap this ordering avoids.
 
-## Implementation decisions
-- New module `scripts/cadence/index.js`, single file, dual-load (`module.exports` + `window.CadenceCore`, name kept).
-- Move `decompose`, `midnight`, `DAY_SEC` out of root `cadence-core.js` into it. **Delete** root `cadence-core.js`.
-- Add `todayRanges(nowSec)` → `{ yearRanges, monthRanges, weekRanges, dayRanges }`, capped 7 day / 4 week / 12 month ranges + older year-ranges, right-aligned to today. Reuse `decompose`'s range math where the spans line up; apply the caps/trim/omission rules that `bucketizeEpochs` uses today so counts are identical.
-- `scripts/duels.js`: `bucketizeEpochs` calls `todayRanges(ref)` and bins epochs into the returned ranges; requires `./cadence` (was `../cadence-core.js`).
-- `app.js`: `cadenceZone` label fallback reads `todayRanges` ranges; delete the `cadenceBucketDate` mirror; resolve `window.CadenceCore` (unchanged global) / `require('./scripts/cadence')` under Node.
-- Update the ONE `<script src>` in `index.html` (`cadence-core.js` → `scripts/cadence/index.js`) and every test `require('../cadence-core.js')` to the new path.
-- **Byte-exact, pure refactor**: server counts identical, browser tooltip labels identical, `views.json` regenerates identical (only `meta.lastUpdated`).
+## Decisions
+- Root `cadence-core.js` deleted; every `require('../cadence-core.js')` and the one
+  `<script src>` re-pointed to `scripts/cadence`.
+- `duels.js` re-exports the counting surface, so `pipeline.js` and the existing
+  tests keep requiring it unchanged (public surface stable).
+- `strip.js` exposes its renderer globally for the browser and a minimal
+  `module.exports` purely as a Node test seam (same idiom as `app.js`/`modals.js`).
+- `views.json` is NOT hand-edited.
 
 ## Testing
-- Keep green: `test/duel-window.test.js` (duel-anchored `decompose` + window tooltip dates), `test/cadence.test.js`, `test/cadence-geometry.test.js`, `test/mobile.test.js` cadence assertions. Re-point their `require` paths; behavior assertions must pass unchanged.
-- ADD `todayRanges` unit tests: day/week/month/year boundaries, the 7/4/12 caps, right-alignment to `nowSec`, and empty/short inputs.
-- Byte-exact gate: `node scripts/pipeline.js data/posts.json /tmp/views-c3.json` → diff vs `data/views.json` must be `meta.lastUpdated` only.
+- Server gate: `node scripts/pipeline.js data/posts.json /tmp/out.json` is
+  **byte-identical to pre-refactor** except `meta.lastUpdated` (the baseline, not
+  the committed `data/views.json` — the committed file is stale vs current code by
+  one C2 detection-trace change, unrelated to C3).
+- `test/cadence-today.test.js`: `todayRanges` shape, the 7 / 4 / 12 caps,
+  right-alignment, contiguity, and a single-source check that `bucketizeEpochs`
+  counts against the same boundaries `todayRanges` reports.
+- `test/cadence-strip-render.test.js`: byte-identical HTML snapshot for a compact
+  duel, a rich duel, and a flat post-cadence strip — the contract the renderer
+  extraction must preserve.
+- `test/duel-window.test.js` and `test/cadence.test.js` re-pointed from `app.js` /
+  `cadence-core.js` to `scripts/cadence` and `scripts/cadence/strip.js`.
 
 ## Out of scope
 - `staleness.js` (stays a root dual-load file — not cadence).
-- Any change to `decompose`'s existing behavior, the bucket counts, the cascade values, or cadence display styling.
+- Any change to `decompose`'s behaviour, the bucket counts, the cascade values, or
+  the strip's visual output.
