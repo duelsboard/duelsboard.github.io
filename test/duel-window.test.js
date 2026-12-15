@@ -2,7 +2,7 @@
 'use strict';
 
 // Duel-anchored cadence window (v10) — verifies the SINGLE-SOURCE geometry from
-// cadence-core.js used by both the pipeline (scripts/duels.js computes COUNTS with
+// the cadence module (scripts/cadence) is used by both the pipeline (scripts/duels.js computes COUNTS with
 // decompose) and the client renderer (app.js rebuilds tooltip DATES with the
 // SAME decompose), then checks the §3/§9 decomposition edge cases against
 // computeCadenceFromPosts.
@@ -10,7 +10,7 @@
 const assert = require('assert');
 const { computeCadenceFromPosts, binRanges, duelWindow } = require('../scripts/duels');
 const app = require('../app.js');
-const { decompose } = require('../cadence-core.js');
+const { decompose } = require('../scripts/cadence');
 
 const DAY = 86400;          // seconds
 let passed = 0;
@@ -54,7 +54,7 @@ const sum = a => (a || []).reduce((s, x) => s + x, 0);
 console.log('\nduel-window (v10)');
 
 // ===== (1) decompose SINGLE-SOURCE: §9 edge cases from the shared module =====
-test('decompose single-source: §9 edge cases verified against cadence-core.js', () => {
+test('decompose single-source: §9 edge cases verified against the cadence module', () => {
   const edges = [
     [Y(2024, 5, 12, 9), Y(2024, 5, 12, 18)],              // single day
     [Y(2024, 5, 10), Y(2024, 5, 14)],                     // < 7 days

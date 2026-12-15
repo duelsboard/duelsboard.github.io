@@ -189,7 +189,7 @@ function cadenceLabel(date, scale) {
 // (scripts/duels.js) uses the same module so counts and labels can never drift.
 var _cadenceCore = (typeof window !== 'undefined' && window.CadenceCore)
   ? window.CadenceCore
-  : (typeof require !== 'undefined' ? require('./cadence-core.js') : null);
+  : (typeof require !== 'undefined' ? require('./scripts/cadence/index.js') : null);
 var decompose = _cadenceCore ? _cadenceCore.decompose : null;
 
 // Precompute the per-scale [startMs,endMs) range lists for a stored duel window.
