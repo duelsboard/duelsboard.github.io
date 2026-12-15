@@ -5,7 +5,7 @@
 **Children**: [scripts](scripts/AGENTS.md) (the data pipeline that produces `data/views.json`).
 
 ## Interface
-- **Offers**: the live site (`index.html` + `app.js` + `modals.js` + `faq.js` + `style.css`), rendering the data contract below; a daily auto-refresh via [cron.yml](.github/workflows/cron.yml).
+- **Offers**: the live site (`index.html` + `staleness.js` + `scripts/cadence/index.js` + `scripts/cadence/strip.js` + `faq.js` + `app.js` + `modals.js` + `style.css`), rendering the data contract below; a daily auto-refresh via [cron.yml](.github/workflows/cron.yml).
 - **Needs**: [data/views.json](data/views.json) (stats + duels), [data/posts.json](data/posts.json) (source posts), [patterns.json](patterns.json) (detection-pattern text) — all produced/owned by `scripts/`; the forum thread reachable for scraping.
 
 ### The data contract (shared with scripts/, single source of truth)
@@ -25,4 +25,4 @@ flowchart TD
   W[cron.yml daily 06:00 UTC] -->|scrape + pipeline, commit to main| V
   V -.-> G[GitHub Pages serves main]
 ```
-Pipeline (`scripts/`) regenerates `data/` on a daily cron that commits only data to `main`; the frontend reads that data and never mutates it. The shared calendar math (`decompose`) lives once in `cadence-core.js`, loaded by both `app.js` (a browser `<script>`) and `scripts/duels.js` (`require`) — no bundler, one source.
+Pipeline (`scripts/`) regenerates `data/` on a daily cron that commits only data to `main`; the frontend reads that data and never mutates it. The shared cadence code — calendar geometry (`decompose`/`todayRanges`), server bucketing, and the browser strip renderer — lives once under `scripts/cadence/`, dual-loaded: the browser reads the `window.CadenceCore` geometry global (and loads `strip.js` as a `<script>`), and `scripts/duels.js` `require`s it — no bundler, one source.

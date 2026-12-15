@@ -5,7 +5,7 @@
 **Parent**: [scripts](../AGENTS.md)
 
 ## Interface
-- **Offers**: the shared **Duel rule** constants (`RULES`), and the lifecycle transitions `endDuel`, `supersedeDuel`, `graceRestart`, `thirdConfessionLoss`, `recordCheckIn`. Each transition mutates a **Duel** in place and returns a registry effect (who leaves the active set); the caller applies it.
+- **Offers**: the shared **Duel rule** constants (`RULES`), the lifecycle transitions `endDuel`, `supersedeDuel`, `graceRestart`, `thirdConfessionLoss`, `recordCheckIn` (each mutates a **Duel** in place and returns a registry effect — who leaves the active set; the caller applies it), and `restartReason(post, days, n)`, the pure P10-restart Reason builder (owned here; its text embeds the rule numbers).
 - **Needs**: a Duel in the shape `computeDuels` maintains — `status`, `outcome`, `winner`, dates, `startEvent` / `restartEvents` / `endEvent` — plus the event timestamp the transition keys on.
 
 ## Map

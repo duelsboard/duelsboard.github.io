@@ -32,10 +32,10 @@ flowchart LR
   det[detection classifyCheckIn] --> cc
   be --> V[views.json counts]
   cc --> V
-  dec --> wr[cadenceWindowRanges]
-  tr --> lab[today labels]
+  tr --> tst[server + test boundary oracle]
+  dec --> wr[cadenceWindowRanges: duel-window labels]
+  cbd[cadenceBucketDate: today-anchored labels] --> R
   wr --> R[renderCadenceStrip in strip.js]
-  lab --> R
   V --> R
   R --> UI[cadence strip]
 ```
