@@ -3,14 +3,14 @@
 async function loadRules(fetchImpl) {
   const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
   if (!f) return { version: 0, rules: [] };
-  const res = await f('rules.json?t=' + Date.now(), { cache: 'no-store' });
+  const res = await f('rules.json');
   return await res.json();
 }
 
 async function init() {
   const footer = document.getElementById('last-updated');
   try {
-    const res = await fetch('data/views.json?t=' + Date.now(), { cache: 'no-store' });
+    const res = await fetch('data/views.json');
     const data = await res.json();
     if (data.meta && data.meta.lastUpdated) {
       const ts = new Date(data.meta.lastUpdated);

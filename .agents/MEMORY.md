@@ -1,0 +1,45 @@
+# Duels Board memory
+
+## Aims
+- **Trustworthy view of the forum's duels**
+  - Gives the dueling community's members a live read on standings, each duel's history, and the reason behind every outcome.
+
+## Terms
+- **Duel**:
+  - A two-person accountability pairing detected from the forum thread, tracked to a **duel outcome**.
+- **Duel outcome**:
+  - How a duel ends — win, loss, draw, no-contest, or both-loss.
+- **Duel event**:
+  - A duel's start, restart or end, stored with its **pattern**, **reason** and **trace**.
+- **Duel rule**:
+  - One of the rules every duellist plays by, applied uniformly — weekly check-in, a 3-day grace (max 2 restarts), win +3 / draw +1 / loss −1.
+- **Pattern**:
+  - A thing the detector recognises in the thread — a challenge, concession, draw, silence — that stamps a **duel event**; the set is R1–R16.
+- **Reason**:
+  - The plain-language line shown for a **duel event**, e.g. "Challenge issued by @X".
+- **Check-in**:
+  - A **participant**'s **pattern**-recognised post asserting they've kept to their **duel**'s terms.
+- **Trace**:
+  - The deterministic, per-event record of which detection conditions matched.
+- **Participant**:
+  - A pseudonymous community member in the duels, identified by their forum username.
+  - _Avoid_: user (the code/DB name).
+- **Activity**:
+  - A **participant**'s overall check-in history across the thread.
+- **Cadence**:
+  - The dot-row visualising a duel's or a **participant**'s check-in cadence.
+
+## Decisions
+- **Accept missed duels over phantoms**
+  - When a pairing is uncertain the detector creates no duel; false negatives are tolerated because a wrong result damages trust more than a gap.
+- **No LLM in detection or attribution**
+  - Outcomes, reasons and traces are deterministic scripts run by cron; chosen for reproducibility and auditability, accepting lower recall on messy text.
+- **One shared ruleset, no per-duel terms**
+  - Detection assumes the single ruleset duellists actually follow; individually negotiated terms are out of scope, trading fidelity for no per-duel state.
+
+## Caveats
+- **Scheduled Actions run only from the default branch**
+  - The daily cron silently stops if the repo default branch ever moves off `main`; keep `main` default.
+- **GitHub Pages caches deployed assets ~10 minutes**
+  - Branch-deployed HTML/JS/CSS ship with `Cache-Control: max-age=600`, so a browser won't re-check them for ~10 min after loading — hard-refresh to see a fresh code deploy sooner.
+

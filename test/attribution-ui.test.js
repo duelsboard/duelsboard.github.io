@@ -11,7 +11,7 @@
  *     wired to the FAQ-open + auto-open + scroll handler;
  *   - the FAQ renders a grouped Rules reference with all 16 rules, each carrying
  *     id="rule-R<#>", in the specified group order;
- *   - rules.json is fetched with a cache-buster + no-store.
+ *   - rules.json is fetched plainly (no cache-buster).
  * Runs under plain Node; DOM assertions need jsdom (skip, not fail, if absent).
  */
 
@@ -209,25 +209,25 @@ test('FAQ deep link auto-opens the matching rule item (openFaqRule)', () => {
   if (typeof faq.closeFaq === 'function') faq.closeFaq();
 });
 
-// ================= 5. rules.json cache-busted fetch (async) =================
+// ================= 5. rules.json is fetched plainly (no cache-bust) =================
 // Runs last inside the async tail so its rejections are awaited, not swallowed.
-const asyncCacheBuster = () => {
+const asyncFetchRules = () => {
   let seenUrl = null, seenInit = null;
   const mockFetch = (url, init) => {
     seenUrl = url; seenInit = init;
     return Promise.resolve({ json: () => Promise.resolve({ version: 1, rules: [] }) });
   };
   return app.loadRules(mockFetch).then(out => {
-    assert.ok(seenUrl && /rules\.json\?t=\d+/.test(seenUrl), 'URL cache-busted with ?t=: ' + seenUrl);
-    assert.ok(seenInit && seenInit.cache === 'no-store', 'fetched with cache: no-store');
+    assert.strictEqual(seenUrl, 'rules.json', 'fetched plain rules.json (no cache-buster)');
+    assert.ok(!(seenInit && seenInit.cache === 'no-store'), 'no cache: no-store override');
     assert.ok(out && typeof out.version === 'number', 'parsed rules.json returned');
   });
 };
 
-// ===== Summary (async tail also runs the cache-buster test) =====
-Promise.resolve().then(asyncCacheBuster).then(
-  () => { passed++; console.log('  \u2713 rules.json is fetched with a cache-buster + no-store'); },
-  (e) => { failed++; console.error('  \u2717 rules.json is fetched with a cache-buster + no-store\n    ' + e.message); }
+// ===== Summary (async tail also runs the rules-fetch test) =====
+Promise.resolve().then(asyncFetchRules).then(
+  () => { passed++; console.log('  \u2713 rules.json is fetched plainly (no cache-buster)'); },
+  (e) => { failed++; console.error('  \u2717 rules.json is fetched plainly (no cache-buster)\n    ' + e.message); }
 ).then(() => {
   console.log(`\nAttribution UI tests: ${passed} passed, ${failed} failed, ${passed + failed} total`);
   process.exit(failed > 0 ? 1 : 0);
