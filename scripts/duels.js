@@ -10,6 +10,9 @@ const THREAD_PERMALINK_BASE = 'https://forum.nofap.com/index.php?threads/the-due
 const PATTERNS = require('../patterns.json');
 const PATTERN_BY_ID = Object.fromEntries(PATTERNS.patterns.map(r => [r.id, r]));
 
+// Shared Duel-rule constants + lifecycle transition verbs (see scripts/duel-rule).
+const { RULES, endDuel, supersedeDuel, graceRestart, thirdConfessionLoss, recordCheckIn, restartReason } = require('./duel-rule');
+
 // ===== Helpers =====
 
 function norm(s) {
@@ -77,39 +80,11 @@ function deriveStartReason(post) {
   return 'Duel started';
 }
 
-// Reason line for a grace-period restart event. `days` = days since (re)start,
-// `n` = which restart this is (1 or 2).
-function restartReason(post, days, n) {
-  const d = Math.max(0, Math.floor(days));
-  return '@' + post.author + ' confessed within grace period (day ' + d +
-    ' \u2264 3). Restart ' + n + ' of 2.';
-}
-
-// Push a restart event onto a duel and bump its restart counter. P10 grace restart.
-function applyGraceRestart(duel, post, days) {
-  duel.restarts++;
-  duel.startEpoch = post.epoch;
-  duel.startDate = post.timestamp;
-  const kw = (norm(post.body.trim()).match(/\b(relaps\w*|reset|slipped|broke my streak|failed)\w*/i) || [''])[0];
-  duel.restartEvents.push({
-    kind: 'restart',
-    patternId: 'P10',
-    reason: restartReason(post, days, duel.restarts),
-    trace: [
-      { postNumber: post.number, author: post.author, matched: kw, detail: 'confession by participant' },
-      { postNumber: duel.startEvent.post ? duel.startEvent.post.postNumber : post.number, author: duel.participants[0], matched: '(start)', detail: 'day ' + Math.max(0, Math.floor(days)) + ' \u2264 3, restart ' + duel.restarts + ' of 2' },
-    ],
-    post: buildPostRef(post),
-    restartNumber: duel.restarts,
-  });
-}
-
-// End a duel, recording both the backward-compat endPost and the endEvent.
-// `post` is a raw post object (or null); it is converted to a post ref.
-function setDuelEnd(duel, reason, post, patternId, trace) {
-  const ref = buildPostRef(post);
-  duel.endPost = ref;
-  duel.endEvent = { kind: 'end', patternId, reason, trace: trace || [], post: ref };
+// The confession keyword a P10 / P12 Duel-event trace records: the first match in the
+// author's normalized post text. Computed here and passed into the grace / third-confession
+// transitions so the rule module stays free of post-text detection.
+function confessionKeyword(post) {
+  return (norm(post.body.trim()).match(/\b(relaps\w*|reset|slipped|broke my streak|failed)\w*/i) || [''])[0];
 }
 
 function findLastPostBy(sorted, userIdx, duel) {
@@ -782,6 +757,16 @@ function hasSubsequentAcceptanceBy(sorted, idx, named) {
   return false;
 }
 
+// Apply a transition's registry effect: drop the named participants from the active
+// duel, then (when the duel itself ended) splice it out of the active-duel list.
+function applyRegistryEffect(duel, effect, userActiveDuel, activeDuels) {
+  for (const p of effect.removeParticipants) delete userActiveDuel[p];
+  if (effect.removeDuel) {
+    const idx = activeDuels.indexOf(duel);
+    if (idx !== -1) activeDuels.splice(idx, 1);
+  }
+}
+
 function computeDuels(posts) {
   const sorted = [...posts].sort((a, b) => a.epoch - b.epoch);
 
@@ -841,16 +826,12 @@ function computeDuels(posts) {
           for (const p of [p1, p2]) {
             const existing = userActiveDuel[p];
             if (existing && existing.status !== 'ended') {
-              existing.status = 'ended';
-              existing.outcome = 'no-contest';
-              existing.endDate = post.timestamp;
-              existing.winner = null;
-              setDuelEnd(existing, 'Superseded by a new duel for @' + p, findLastPostInDuel(sorted, existing), 'P13', [
-                { postNumber: post.number, author: post.author, matched: 'new duel @' + p1 + ' vs @' + p2, detail: 'supersedes active duel for @' + p + ' (strong detection)' },
-              ]);
-              delete userActiveDuel[p];
-              const idx = activeDuels.indexOf(existing);
-              if (idx !== -1) activeDuels.splice(idx, 1);
+              const effect = supersedeDuel(existing, {
+                supersededParticipant: p, newP1: p1, newP2: p2,
+                triggerPostNumber: post.number, triggerPostAuthor: post.author,
+                postRef: buildPostRef(findLastPostInDuel(sorted, existing)), endDate: post.timestamp,
+              });
+              applyRegistryEffect(existing, effect, userActiveDuel, activeDuels);
             }
           }
         }
@@ -920,72 +901,48 @@ function computeDuels(posts) {
         // Grace-period restart check
         if (endType === 'concession' && isConfession(post)) {
           const daysSinceStart = (post.epoch - duel.startEpoch) / 86400;
-          if (daysSinceStart <= 3 && duel.restarts < 2) {
-            applyGraceRestart(duel, post, daysSinceStart);
+          if (daysSinceStart <= RULES.graceWindowDays && duel.restarts < RULES.maxRestarts) {
+            const effect = graceRestart(duel, post, { postRef: buildPostRef(post), days: daysSinceStart, kw: confessionKeyword(post) });
+            applyRegistryEffect(duel, effect, userActiveDuel, activeDuels);
             continue;
-          } else if (duel.restarts >= 2 && daysSinceStart <= 3) {
+          } else if (duel.restarts >= RULES.maxRestarts && daysSinceStart <= RULES.graceWindowDays) {
             // 3rd grace confession → the confessor loses
-            const winner = duel.participants.find(p => p !== post.author);
-            duel.status = 'ended';
-            duel.outcome = 'win';
-            duel.winner = winner;
-            duel.endDate = post.timestamp;
-            duel.endEpoch = post.epoch;
-            setDuelEnd(duel, '@' + post.author + ' used all 2 grace restarts', post, 'P12', [
-              { postNumber: post.number, author: post.author, matched: (norm(post.body.trim()).match(/\b(relaps\w*|reset|slipped|broke my streak|failed)\w*/i) || [''])[0], detail: 'confession by participant' },
-              { postNumber: post.number, author: post.author, matched: 'restarts=2', detail: 'day ' + Math.max(0, Math.floor(daysSinceStart)) + ' \u2264 3 with both restarts used \u2192 confessor loses' },
-            ]);
-            for (const p of duel.participants) delete userActiveDuel[p];
-            const aidx = activeDuels.indexOf(duel);
-            if (aidx !== -1) activeDuels.splice(aidx, 1);
+            const effect = thirdConfessionLoss(duel, post, { postRef: buildPostRef(post), daysSinceStart, kw: confessionKeyword(post), endDetail: 'confession by participant' });
+            applyRegistryEffect(duel, effect, userActiveDuel, activeDuels);
             continue;
           }
         }
 
         switch (endType) {
           case 'draw':
-            duel.status = 'ended';
-            duel.outcome = 'draw';
-            duel.winner = null;
-            duel.endDate = post.timestamp;
-            duel.endEpoch = post.epoch;
-            setDuelEnd(duel, 'Called a draw', post, 'P7', endTrace(post, duel));
-            for (const p of duel.participants) delete userActiveDuel[p];
-            { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
+            applyRegistryEffect(duel, endDuel(duel, {
+              outcome: 'draw', winner: null, endDate: post.timestamp, endEpoch: post.epoch,
+              patternId: 'P7', reason: 'Called a draw', trace: endTrace(post, duel), postRef: buildPostRef(post),
+            }), userActiveDuel, activeDuels);
             break;
-          case 'concession':
+          case 'concession': {
             const w = duel.participants.find(p => p !== post.author);
-            duel.status = 'ended';
-            duel.outcome = 'win';
-            duel.winner = w || duel.participants[0];
-            duel.endDate = post.timestamp;
-            duel.endEpoch = post.epoch;
-            setDuelEnd(duel, 'Concession by @' + post.author, post, 'P6', endTrace(post, duel));
-            for (const p of duel.participants) delete userActiveDuel[p];
-            { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
+            applyRegistryEffect(duel, endDuel(duel, {
+              outcome: 'win', winner: w || duel.participants[0], endDate: post.timestamp, endEpoch: post.epoch,
+              patternId: 'P6', reason: 'Concession by @' + post.author, trace: endTrace(post, duel), postRef: buildPostRef(post),
+            }), userActiveDuel, activeDuels);
             break;
-          case 'default-win':
+          }
+          case 'default-win': {
             const dw = duel.participants.find(p => p !== post.author);
-            duel.status = 'ended';
-            duel.outcome = 'win';
-            duel.winner = dw || duel.participants[0];
-            duel.endDate = post.timestamp;
-            duel.endEpoch = post.epoch;
-            setDuelEnd(duel, 'Win by default for @' + (dw || duel.participants[0]), post, 'P8', endTrace(post, duel));
-            for (const p of duel.participants) delete userActiveDuel[p];
-            { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
+            applyRegistryEffect(duel, endDuel(duel, {
+              outcome: 'win', winner: dw || duel.participants[0], endDate: post.timestamp, endEpoch: post.epoch,
+              patternId: 'P8', reason: 'Win by default for @' + (dw || duel.participants[0]), trace: endTrace(post, duel), postRef: buildPostRef(post),
+            }), userActiveDuel, activeDuels);
             break;
+          }
           default:
             if (duel.participants.includes(post.author)) {
               const uw = duel.participants.find(p => p !== post.author);
-              duel.status = 'ended';
-              duel.outcome = 'win';
-              duel.winner = uw;
-              duel.endDate = post.timestamp;
-              duel.endEpoch = post.epoch;
-              setDuelEnd(duel, 'Concession by @' + post.author, post, 'P6', endTrace(post, duel));
-              for (const p of duel.participants) delete userActiveDuel[p];
-              { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
+              applyRegistryEffect(duel, endDuel(duel, {
+                outcome: 'win', winner: uw, endDate: post.timestamp, endEpoch: post.epoch,
+                patternId: 'P6', reason: 'Concession by @' + post.author, trace: endTrace(post, duel), postRef: buildPostRef(post),
+              }), userActiveDuel, activeDuels);
             }
             break;
         }
@@ -1000,23 +957,14 @@ function computeDuels(posts) {
       const duel = findDuelForPost(post, activeDuels);
       if (duel && duel.participants.includes(post.author)) {
         const daysSinceStart = (post.epoch - duel.startEpoch) / 86400;
-        if (daysSinceStart <= 3 && duel.restarts < 2) {
-          applyGraceRestart(duel, post, daysSinceStart);
+        if (daysSinceStart <= RULES.graceWindowDays && duel.restarts < RULES.maxRestarts) {
+          const effect = graceRestart(duel, post, { postRef: buildPostRef(post), days: daysSinceStart, kw: confessionKeyword(post) });
+          applyRegistryEffect(duel, effect, userActiveDuel, activeDuels);
           continue;
-        } else if (duel.restarts >= 2 && daysSinceStart <= 3) {
+        } else if (duel.restarts >= RULES.maxRestarts && daysSinceStart <= RULES.graceWindowDays) {
           // 3rd grace confession → confessor loses
-          const winner = duel.participants.find(p => p !== post.author);
-          duel.status = 'ended';
-          duel.outcome = 'win';
-          duel.winner = winner;
-          duel.endDate = post.timestamp;
-          duel.endEpoch = post.epoch;
-          setDuelEnd(duel, '@' + post.author + ' used all 2 grace restarts', post, 'P12', [
-            { postNumber: post.number, author: post.author, matched: (norm(post.body.trim()).match(/\b(relaps\w*|reset|slipped|broke my streak|failed)\w*/i) || [''])[0], detail: 'confession by participant (non-end path)' },
-            { postNumber: post.number, author: post.author, matched: 'restarts=2', detail: 'day ' + Math.max(0, Math.floor(daysSinceStart)) + ' \u2264 3 with both restarts used \u2192 confessor loses' },
-          ]);
-          for (const p of duel.participants) delete userActiveDuel[p];
-          { const aidx = activeDuels.indexOf(duel); if (aidx !== -1) activeDuels.splice(aidx, 1); }
+          const effect = thirdConfessionLoss(duel, post, { postRef: buildPostRef(post), daysSinceStart, kw: confessionKeyword(post), endDetail: 'confession by participant (non-end path)' });
+          applyRegistryEffect(duel, effect, userActiveDuel, activeDuels);
           continue;
         }
       }
@@ -1043,39 +991,43 @@ function computeDuels(posts) {
     const days1 = lastCI1 != null ? (lastEpoch - lastCI1) / 86400 : (lastEpoch - duel.startEpoch) / 86400;
     const days2 = lastCI2 != null ? (lastEpoch - lastCI2) / 86400 : (lastEpoch - duel.startEpoch) / 86400;
 
-    if (days1 > 14 && days2 > 14) {
-      duel.status = 'ended';
-      duel.outcome = 'both-loss';
-      duel.winner = null;
-      duel.endDate = sorted[sorted.length - 1].timestamp;
-      duel.endEpoch = lastEpoch;
-      setDuelEnd(duel, 'Both silent for 14+ days \u2014 duel ruled no contest for both', findLastPostInDuel(sorted, duel), 'P11', [
-        { postNumber: duel.startEvent.post ? duel.startEvent.post.postNumber : null, author: p1, matched: '(no check-in)', detail: '@' + p1 + ' silent ' + days1.toFixed(1) + 'd > 14' },
-        { postNumber: duel.startEvent.post ? duel.startEvent.post.postNumber : null, author: p2, matched: '(no check-in)', detail: '@' + p2 + ' silent ' + days2.toFixed(1) + 'd > 14' },
-      ]);
-    } else if (days1 > 7 && days2 <= 7) {
-      duel.status = 'ended';
-      duel.outcome = 'win';
-      duel.winner = p2;
-      duel.endDate = sorted[sorted.length - 1].timestamp;
-      duel.endEpoch = lastEpoch;
-      duel.detectionMethod = 'one-sided-silence';
-      setDuelEnd(duel, '@' + p1 + ' silent for 7+ days \u2014 win by silence for @' + p2, findLastPostBy(sorted, p2, duel), 'P9', [
-        { postNumber: duel.startEvent.post ? duel.startEvent.post.postNumber : null, author: p1, matched: '(no check-in)', detail: '@' + p1 + ' silent ' + days1.toFixed(1) + 'd > 7, @' + p2 + ' active ' + days2.toFixed(1) + 'd \u2264 7' },
-      ]);
-    } else if (days2 > 7 && days1 <= 7) {
-      duel.status = 'ended';
-      duel.outcome = 'win';
-      duel.winner = p1;
-      duel.endDate = sorted[sorted.length - 1].timestamp;
-      duel.endEpoch = lastEpoch;
-      duel.detectionMethod = 'one-sided-silence';
-      setDuelEnd(duel, '@' + p2 + ' silent for 7+ days \u2014 win by silence for @' + p1, findLastPostBy(sorted, p1, duel), 'P9', [
-        { postNumber: duel.startEvent.post ? duel.startEvent.post.postNumber : null, author: p2, matched: '(no check-in)', detail: '@' + p2 + ' silent ' + days2.toFixed(1) + 'd > 7, @' + p1 + ' active ' + days1.toFixed(1) + 'd \u2264 7' },
-      ]);
+    // Phase 3 ends an ongoing duel in place but does not mutate the active registries
+    // (the loop is iterating activeDuels), so endDuel's returned effect is intentionally
+    // not applied here -- matching today's behavior exactly.
+    if (days1 > RULES.silenceBothDays && days2 > RULES.silenceBothDays) {
+      endDuel(duel, {
+        outcome: 'both-loss', winner: null, endDate: sorted[sorted.length - 1].timestamp, endEpoch: lastEpoch,
+        patternId: 'P11',
+        reason: 'Both silent for ' + RULES.silenceBothDays + '+ days \u2014 duel ruled no contest for both',
+        postRef: buildPostRef(findLastPostInDuel(sorted, duel)),
+        trace: [
+          { postNumber: duel.startEvent.post ? duel.startEvent.post.postNumber : null, author: p1, matched: '(no check-in)', detail: '@' + p1 + ' silent ' + days1.toFixed(1) + 'd > ' + RULES.silenceBothDays },
+          { postNumber: duel.startEvent.post ? duel.startEvent.post.postNumber : null, author: p2, matched: '(no check-in)', detail: '@' + p2 + ' silent ' + days2.toFixed(1) + 'd > ' + RULES.silenceBothDays },
+        ],
+      });
+    } else if (days1 > RULES.silenceOneSidedDays && days2 <= RULES.silenceOneSidedDays) {
+      endDuel(duel, {
+        outcome: 'win', winner: p2, endDate: sorted[sorted.length - 1].timestamp, endEpoch: lastEpoch,
+        patternId: 'P9', detectionMethod: 'one-sided-silence',
+        reason: '@' + p1 + ' silent for ' + RULES.silenceOneSidedDays + '+ days \u2014 win by silence for @' + p2,
+        postRef: buildPostRef(findLastPostBy(sorted, p2, duel)),
+        trace: [
+          { postNumber: duel.startEvent.post ? duel.startEvent.post.postNumber : null, author: p1, matched: '(no check-in)', detail: '@' + p1 + ' silent ' + days1.toFixed(1) + 'd > ' + RULES.silenceOneSidedDays + ', @' + p2 + ' active ' + days2.toFixed(1) + 'd \u2264 ' + RULES.silenceOneSidedDays },
+        ],
+      });
+    } else if (days2 > RULES.silenceOneSidedDays && days1 <= RULES.silenceOneSidedDays) {
+      endDuel(duel, {
+        outcome: 'win', winner: p1, endDate: sorted[sorted.length - 1].timestamp, endEpoch: lastEpoch,
+        patternId: 'P9', detectionMethod: 'one-sided-silence',
+        reason: '@' + p2 + ' silent for ' + RULES.silenceOneSidedDays + '+ days \u2014 win by silence for @' + p1,
+        postRef: buildPostRef(findLastPostBy(sorted, p1, duel)),
+        trace: [
+          { postNumber: duel.startEvent.post ? duel.startEvent.post.postNumber : null, author: p2, matched: '(no check-in)', detail: '@' + p2 + ' silent ' + days2.toFixed(1) + 'd > ' + RULES.silenceOneSidedDays + ', @' + p1 + ' active ' + days1.toFixed(1) + 'd \u2264 ' + RULES.silenceOneSidedDays },
+        ],
+      });
     } else {
       const maxSilence = Math.max(days1, days2);
-      duel.status = maxSilence > 7 ? 'stale' : 'active';
+      duel.status = maxSilence > RULES.silenceOneSidedDays ? 'stale' : 'active';
     }
   }
 
@@ -1092,17 +1044,7 @@ function computeDuels(posts) {
   return duels;
 }
 
-function recordCheckIn(duel, post) {
-  const author = post.author;
-  duel.checkInCount++;
-  duel.checkInsByUser[author] = (duel.checkInsByUser[author] || 0) + 1;
-  if (duel.checkInDates[author]) duel.checkInDates[author].push(post.epoch);
-  duel.lastCheckIn = post.timestamp;
-  duel.lastCheckInEpoch = post.epoch;
-  duel.lastCheckInBy = author;
-  duel.lastCheckInByUser[author] = post.timestamp;
-  duel.lastCheckInEpochByUser[author] = post.epoch;
-}
+// recordCheckIn now lives in scripts/duel-rule (imported above).
 
 // ===== Cadence cascade (bucketize into days / weeks / months / years) =====
 
@@ -1308,7 +1250,7 @@ function computeDuelStats(duels, users) {
     if (duel.duration > stats[p1].longestDuelDuration) stats[p1].longestDuelDuration = duel.duration;
     if (duel.duration > stats[p2].longestDuelDuration) stats[p2].longestDuelDuration = duel.duration;
 
-    const weeks = Math.floor(duel.duration / 7);
+    const weeks = Math.floor(duel.duration / RULES.weekDays);
 
     if (duel.status === 'active' || duel.status === 'stale') {
       stats[p1].activeDuelId = duel.id;
@@ -1324,16 +1266,16 @@ function computeDuelStats(duels, users) {
     // Ended duels
     if (duel.outcome === 'draw') {
       stats[p1].draws++; stats[p2].draws++;
-      stats[p1].points += 1; stats[p2].points += 1;
+      stats[p1].points += RULES.points.draw; stats[p2].points += RULES.points.draw;
     } else if (duel.outcome === 'no-contest') {
       // 0 points
     } else if (duel.outcome === 'both-loss') {
       stats[p1].losses++; stats[p2].losses++;
-      stats[p1].points -= 1; stats[p2].points -= 1;
+      stats[p1].points += RULES.points.loss; stats[p2].points += RULES.points.loss;
     } else if ((duel.outcome === 'win' || duel.outcome === 'loss') && duel.winner) {
       const loser = duel.participants.find(p => p !== duel.winner);
-      if (stats[duel.winner]) { stats[duel.winner].wins++; stats[duel.winner].points += 3; }
-      if (loser && stats[loser]) { stats[loser].losses++; stats[loser].points -= 1; }
+      if (stats[duel.winner]) { stats[duel.winner].wins++; stats[duel.winner].points += RULES.points.win; }
+      if (loser && stats[loser]) { stats[loser].losses++; stats[loser].points += RULES.points.loss; }
     }
 
     // Weekly accrual for ended duels
