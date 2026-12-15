@@ -14,10 +14,13 @@
 flowchart TD
   S[scrape.js] -->|new pages, dedup by id| P[posts.json]
   P --> D[duels.js computeDuels]
+  DET[detection/ classify*] -->|verdict records| D
+  U[util.js] --> DET
+  U --> D
   D -->|applies the Duel rule via verbs| DR[duel-rule/]
   R[patterns.json] --> D
   D --> V[views.json]
   P --> A[duels.js computeUserActivity]
   A --> V
 ```
-`scrape.js` appends new posts (re-scraping the still-filling last page and deduping by post id). `duels.js` is the state machine: `isCheckIn` classifies posts, `computeDuels` builds duels + lifecycle events (delegating every end / supersede / restart / check-in transition and the rule numbers to the [duel-rule](duel-rule/AGENTS.md) module), `computeCadenceFromPosts` sizes each duel's `cadence` to its own **duel window** via `decompose()`, and `computeUserActivity` builds the today-anchored per-user strip. `pipeline.js` wires them and writes `views.json`.
+`scrape.js` appends new posts (re-scraping the still-filling last page and deduping by post id). `duels.js` is the state machine: each post's verdict comes from the [detection](detection/AGENTS.md) module's `classify*` classifiers (shared post-text helpers in [util.js](util.js)), `isCheckIn`/`isStart`/`isEnd`/`isConfession` are one-line projections over them, `computeDuels` builds duels + lifecycle events from the verdict records (delegating every end / supersede / restart / check-in transition and the rule numbers to the [duel-rule](duel-rule/AGENTS.md) module), `computeCadenceFromPosts` sizes each duel's `cadence` to its own **duel window** via `decompose()`, and `computeUserActivity` builds the today-anchored per-user strip. `pipeline.js` wires them and writes `views.json`.

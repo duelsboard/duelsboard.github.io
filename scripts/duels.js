@@ -12,26 +12,20 @@ const PATTERN_BY_ID = Object.fromEntries(PATTERNS.patterns.map(r => [r.id, r]));
 
 // Shared Duel-rule constants + lifecycle transition verbs (see scripts/duel-rule).
 const { RULES, endDuel, supersedeDuel, graceRestart, thirdConfessionLoss, recordCheckIn, restartReason } = require('./duel-rule');
+// Shared post-text helpers (norm / firstLine / bodyMentionNames / stripAtMentions /
+// parseMentionsFromBody / editDistance) live in scripts/util.js, shared with detection.
+const { norm, bodyMentionNames, parseMentionsFromBody, editDistance } = require('./util');
+
+// Post-detectable Duel event classifiers (one per event kind), see scripts/detection.
+// deriveStartReason is required from its submodule (not the index) only to keep it on
+// duels.js's stable export surface; classifyStart produces the start Reason.
+const { classifyStart, classifyEnd, classifyCheckIn, classifyConfession, classifyStartEligibility } = require('./detection');
+const { deriveStartReason } = require('./detection/classify-start');
 
 // ===== Helpers =====
 
-function norm(s) {
-  return s.replace(/[\u2018\u2019\u201B]/g, "'");
-}
-
-// Unicode-tolerant @mention extractor from the author's OWN text. The scraper
-// already strips quoted blockquotes from `body`, so a name appearing here as
-// `@Name` is a genuine mention by the author — NOT a quote-header / quoted-text
-// artifact that pollutes the `mentions` metadata array (spec §5b).
-function bodyMentionNames(body) {
-  const out = [];
-  const re = /@([\p{L}\p{N}][\p{L}\p{N}._+\-]*)/gu;
-  let m;
-  while ((m = re.exec(body))) {
-    out.push(m[1].replace(/[.!?:;]+$/, ''));
-  }
-  return out;
-}
+// Post-text helpers norm / bodyMentionNames / stripAtMentions / firstLine /
+// parseMentionsFromBody / editDistance moved to scripts/util.js (see the require above).
 
 function buildPostRef(post) {
   if (!post) return null;
@@ -45,47 +39,8 @@ function buildPostRef(post) {
   };
 }
 
-// ===== Lifecycle event reason derivation =====
-
-// Derive a human-readable reason for how a duel started, from post text
-// heuristics. Detection branches in isStart() do not distinguish these, so we
-// classify from the body/mentions of the triggering post.
-function deriveStartReason(post) {
-  const body = norm(post.body);
-  const author = post.author;
-  const mentions = parseMentionsFromBody(post.body).filter(m => m !== author);
-
-  // Organizer commission: ZenMode posting a "X vs Y" or explicit commission.
-  if (author === 'ZenMode' &&
-      /(commission|game\s+on|begins|starts|officially|\bvs\b|can\s+duel)/i.test(body)) {
-    return 'Commissioned by @' + author;
-  }
-
-  // Acceptance of a pending challenge.
-  if (/\bi\s+accept\b|\bwe\s+accept\b|\bchallenge\s+accepted\b|\bi'?d\s+be\s+happy\s+to\s+duel\b/i.test(body)) {
-    const other = mentions[0];
-    return other ? 'Accepted challenge from @' + other : 'Accepted challenge';
-  }
-
-  // Any author commissioning a named matchup.
-  if (/\bcommission/i.test(body)) {
-    return 'Commissioned by @' + author;
-  }
-
-  // Challenge: a @mention plus duel/challenge vocabulary issued by the author.
-  if (mentions.length > 0 && /(duel|challenge|fight|match)/i.test(body)) {
-    return 'Challenge issued by @' + author;
-  }
-
-  return 'Duel started';
-}
-
-// The confession keyword a P10 / P12 Duel-event trace records: the first match in the
-// author's normalized post text. Computed here and passed into the grace / third-confession
-// transitions so the rule module stays free of post-text detection.
-function confessionKeyword(post) {
-  return (norm(post.body.trim()).match(/\b(relaps\w*|reset|slipped|broke my streak|failed)\w*/i) || [''])[0];
-}
+// Start Reason derivation + the confession keyword are owned by scripts/detection
+// (classifyStart builds the Reason; classifyConfession carries the keyword).
 
 function findLastPostBy(sorted, userIdx, duel) {
   // Find the chronologically-last post by userIdx that falls within duel's time range
@@ -113,338 +68,39 @@ function findLastPostInDuel(sorted, duel) {
   return last;
 }
 
-function stripAtMentions(text) {
-  return text.replace(/@[\w.+-]+\s*[,;:!?.\s]*[-–—:]?\s*/gi, '').trim();
-}
+// ===== Detection projections =====
 
-function firstLine(body) {
-  return body.split('\n')[0].trim();
-}
-
-function parseMentionsFromBody(body) {
-  const matches = body.match(/@([\w.+-]+)/g);
-  if (!matches) return [];
-  return matches.map(m => m.slice(1));
-}
-
-function editDistance(a, b) {
-  const m = a.length, n = b.length;
-  if (Math.abs(m - n) > 2) return 99;
-  const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
-  for (let i = 0; i <= m; i++) dp[i][0] = i;
-  for (let j = 0; j <= n; j++) dp[0][j] = j;
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      dp[i][j] = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
-      );
-    }
-  }
-  return dp[m][n];
-}
-
-// ===== Check-in Detection (Method C) =====
-
+// isCheckIn / isStart / isEnd / isConfession are one-line projections over the
+// detection classifiers, kept on duels.js's surface (pipeline + tests require them).
+// A classifier returns null when its event kind does not apply -> the projection is false.
 function isCheckIn(post) {
-  const stripped = stripAtMentions(firstLine(post.body));
-  if (/^(Re)?\s*[Cc]heck(\s?-?\s*(in|ing(\s+in)?))\b/i.test(stripped)) return true;
-
-  const body = post.body.trim();
-  if (body.length < 100 && /\bcheck[\s-]*in\b/i.test(body)) return true;
-  if (/^day\s*\d+/i.test(stripped) && body.length < 200) return true;
-
-  if (/^day\s*\d+\b/i.test(stripped)) return true;
-  if (body.length < 300 && /\bchecking?\s+in\b.*\bday\s*\d+/i.test(body)) return true;
-
-  const lines = body.split('\n').map(l => l.trim()).filter(Boolean);
-  if (lines.length <= 3 && lines.some(l => /^day\s*\d+\b/i.test(stripAtMentions(l)))) return true;
-
-  if (body.length < 200 && /\b(checking\s+in|check[\s-]*in)\b/i.test(body)) {
-    if (/will\s+be\s+checking|going\s+to\s+check|check\s+in\s+(if|whether|how|when)/i.test(body)) return false;
-    return true;
-  }
-
-  return false;
+  return classifyCheckIn(post) != null;
 }
-
-// ===== Start Detection (Method C) =====
 
 function isStart(post, idx, posts) {
-  // stA: organizer commission
-  if (post.author === 'ZenMode' && post.number !== 1 && post.number !== 1683) {
-    const body = post.body;
-    if (/commissioned/i.test(body) ||
-        /\bvs\b.{0,30}\b(begins|start|match|officially)/i.test(body) ||
-        /game\s+on\b/i.test(body) ||
-        /\bcan\s+duel\s+@\w+/i.test(body)) {
-      return true;
-    }
-  }
-
-  // stB: explicit acceptance phrases
-  const bodyN = norm(post.body.trim());
-  const patterns = [
-    /\bI\s+accept\s+(the\s+)?challenge\b/i,
-    /\bchallenge\s+accepted\b/i,
-    /\bI\s+accept\b/i,
-    /\bYes[.]?\s*Let'?s\s+(do\s+it|duel|start|begin)/i,
-    /\bI\s+would\s+be\s+happy\s+to\s+duel\b/i,
-    /\bour\s+duel\s+(has\s+)?(begun|started)/i,
-  ];
-  if (patterns.some(re => re.test(bodyN))) return true;
-
-  // stC: context acceptance
-  if (/\bI'?m\s+(in[.!?\b]|ready|up\s+for\s+it|down)/i.test(bodyN) && bodyN.length < 150) {
-    if (/I'?m\s+in\s+(a|an|the|this|more)/i.test(bodyN)) {
-      if (!/I'?m\s+in[.!]/i.test(bodyN)) return false;
-    }
-    const recent = posts.slice(Math.max(0, idx - 5), idx);
-    if (recent.some(p => /duel|challenge|match|fight|partner/i.test(p.body) && p.author !== post.author)) return true;
-  }
-
-  if (/\blet'?s\s+(do\s+(it|this)|duel|fight)\b/i.test(bodyN) && bodyN.length < 150) {
-    const recent = posts.slice(Math.max(0, idx - 4), idx);
-    const proposals = recent.filter(p =>
-      /duel|challenge|fight|match|partner|ready|available/i.test(p.body) && p.author !== post.author
-    );
-    if (proposals.length > 0) {
-      const prevSame = recent.filter(p => p.author === post.author);
-      if (prevSame.length === 0 || !prevSame.some(p => /let'?s\s+do/i.test(p.body))) {
-        return true;
-      }
-    }
-  }
-
-  // stD: broader patterns
-  if (/\blet'?s\s+duel\b/i.test(bodyN) && post.mentions && post.mentions.length > 0) return true;
-  if (/\bI'?ll\s+duel\s+(him|her|you|@)/i.test(bodyN)) return true;
-  if (/\b(start|begin|commenc)\w*\s+(my\s+)?(first\s+)?duel\b/i.test(bodyN)) return true;
-  if (post.author === 'ZenMode' && /\blet'?s\s+duel\b/i.test(bodyN)) return true;
-
-  return false;
+  return classifyStart(post, idx, posts) != null;
 }
-
-// Classify WHICH start branch fired, for a post already known to be a start
-// (isStart returned true). Pure labeling: it never decides start/no-start.
-// Returns { patternId, trace } or null if no branch can be pinpointed (caller falls
-// back to a generic start pattern). Mirrors isStart's branch order.
-function classifyStart(post, idx, posts) {
-  const body = post.body;
-  const bodyN = norm(post.body.trim());
-
-  // stA organizer commission -> P1
-  if (post.author === 'ZenMode' && post.number !== 1 && post.number !== 1683) {
-    let kw = null;
-    if (/commissioned/i.test(body)) kw = 'commissioned';
-    if (!kw) { const m = body.match(/\bvs\b.{0,30}\b(begins|start|match|officially)/i); if (m) kw = m[0]; }
-    if (!kw && /game\s+on\b/i.test(body)) kw = 'game on';
-    if (!kw) { const m = body.match(/\bcan\s+duel\s+@\w+/i); if (m) kw = m[0]; }
-    if (kw) {
-      return { patternId: 'P1', trace: [
-        { postNumber: post.number, author: post.author, matched: kw, detail: 'organizer commission (excludes #1, #1683)' },
-      ] };
-    }
-  }
-
-  // stB explicit acceptance -> P2
-  const accPatterns = [
-    /\bI\s+accept\s+(the\s+)?challenge\b/i,
-    /\bchallenge\s+accepted\b/i,
-    /\bI\s+accept\b/i,
-    /\bYes[.]?\s*Let'?s\s+(do\s+it|duel|start|begin)/i,
-    /\bI\s+would\s+be\s+happy\s+to\s+duel\b/i,
-    /\bour\s+duel\s+(has\s+)?(begun|started)/i,
-  ];
-  for (const re of accPatterns) {
-    const m = bodyN.match(re);
-    if (m) return { patternId: 'P2', trace: [
-      { postNumber: post.number, author: post.author, matched: m[0], detail: 'explicit acceptance' },
-    ] };
-  }
-
-  // stC1 "I'm in / ready / down / up for it" -> P3
-  if (/\bI'?m\s+(in[.!?\b]|ready|up\s+for\s+it|down)/i.test(bodyN) && bodyN.length < 150) {
-    const recent = posts.slice(Math.max(0, idx - 5), idx);
-    for (let j = recent.length - 1; j >= 0; j--) {
-      const p = recent[j];
-      if (p.author !== post.author && /duel|challenge|match|fight|partner/i.test(p.body)) {
-        const kw = (bodyN.match(/I'?m\s+(in|ready|up for it|down)/i) || [''])[0];
-        return { patternId: 'P3', trace: [
-          { postNumber: post.number, author: post.author, matched: kw, detail: 'length ' + bodyN.length + ' < 150' },
-          { postNumber: p.number, author: p.author, matched: (p.body.match(/duel|challenge|match|fight|partner/i) || [''])[0], detail: (idx - (posts.indexOf(p))) + ' posts before, different author' },
-        ] };
-      }
-    }
-  }
-
-  // stC2 "let's do it / duel / fight" -> P4
-  if (/\blet'?s\s+(do\s+(it|this)|duel|fight)\b/i.test(bodyN) && bodyN.length < 150) {
-    const recent = posts.slice(Math.max(0, idx - 4), idx);
-    const proposals = recent.filter(p =>
-      /duel|challenge|fight|match|partner|ready|available/i.test(p.body) && p.author !== post.author);
-    if (proposals.length > 0) {
-      const prevSame = recent.filter(p => p.author === post.author);
-      if (prevSame.length === 0 || !prevSame.some(p => /let'?s\s+do/i.test(p.body))) {
-        const prop = proposals[proposals.length - 1];
-        const kw = (bodyN.match(/let'?s\s+(do it|do this|duel|fight)/i) || [''])[0];
-        return { patternId: 'P4', trace: [
-          { postNumber: post.number, author: post.author, matched: kw, detail: 'length ' + bodyN.length + ' < 150' },
-          { postNumber: prop.number, author: prop.author, matched: (prop.body.match(/duel|challenge|fight|match|partner|ready|available/i) || [''])[0], detail: (idx - posts.indexOf(prop)) + ' posts before, different author' },
-        ] };
-      }
-    }
-  }
-
-  // stD broad phrase -> P5 (computeDuels may upgrade a directed-mention case to P14)
-  let kw5 = null;
-  if (/\blet'?s\s+duel\b/i.test(bodyN) && post.mentions && post.mentions.length > 0) kw5 = "let's duel + mention";
-  if (!kw5 && /\bI'?ll\s+duel\s+(him|her|you|@)/i.test(bodyN)) kw5 = (bodyN.match(/I'?ll duel (him|her|you|@)/i) || [''])[0];
-  if (!kw5) { const m = bodyN.match(/\b(start|begin|commenc)\w*\s+(my\s+)?(first\s+)?duel\b/i); if (m) kw5 = m[0]; }
-  if (!kw5 && post.author === 'ZenMode' && /\blet'?s\s+duel\b/i.test(bodyN)) kw5 = "let's duel";
-  if (kw5) return { patternId: 'P5', trace: [
-    { postNumber: post.number, author: post.author, matched: kw5, detail: 'broad start phrase' },
-  ] };
-
-  return null; // labeling could not pinpoint; caller uses generic fallback
-}
-
-// Literal keyword that made isEnd/classifyEnd fire (first hit, same order as isEnd).
-function matchedEndKeyword(post) {
-  const body = norm(post.body.trim());
-  const groups = [
-    /\byou\s+(win|won|take)\b/i, /\byou\s+are\s+the\s+winner\b/i, /\byou'?ve\s+(won|taken)\b/i,
-    /\bi(?:'ve)?\s+(lose|lost|forfeit|concede)\b/i, /\bforfeit\b/i, /\bi\s+admit\s+my\s+(first\s+)?defeat\b/i,
-    /\bvictory\s+is\s+yours\b/i, /\b(no\s*contest|call\s+it\s+a\s+draw|rule\s+it\s+a\s+(draw|no\s*contest)|it\s+(was|is)\s+a\s+draw)/i,
-    /\bI\s+give\s+you\s+(this\s+)?(first\s+)?(win|victory)\b/i, /\bthis\s+(round|duel)\s+goes\s+to\s+you\b/i,
-    /\bI'?m\s+out\s+of\s+the\s+duel\b/i, /\bYou\s+take\s+the\s+win\b/i, /\bI\s+cannot\s+take\s+this\s+win\b/i,
-    /\bI\s+lose\s+the\s+duel\b/i, /\bending\s+of\s+the\s+duel\b/i, /\bdraw\b/i, /\bi\s+(reset|relapsed?)\b/i,
-  ];
-  for (const re of groups) { const m = body.match(re); if (m) return m[0]; }
-  if (/relaps/i.test(body)) return 'relapse';
-  return '(end)';
-}
-
-// End-detection pattern id from classifyEnd's type, given whether a draw/no-contest
-// phrasing is present. draw->P7, default-win->P8, else->P6 (concession).
-function endPatternId(post, type) {
-  if (type === 'draw') return 'P7';
-  if (type === 'default-win') return 'P8';
-  return 'P6';
-}
-
-// End-detection trace: the matched keyword + the participant-membership guard.
-function endTrace(post, duel, matched) {
-  const other = duel.participants.find(p => p !== post.author) || duel.participants.find(p => p !== duel.participants[0]);
-  return [
-    { postNumber: post.number, author: post.author, matched: matched || matchedEndKeyword(post), detail: 'end phrase in post' },
-    { postNumber: post.number, author: post.author, matched: duel.participants.join(' vs '), detail: 'author is a participant; opponent @' + other },
-  ];
-}
-
-// ===== End Detection (Method C + D) =====
 
 function isEnd(post, idx, posts) {
-  if (post.number === 1) return false;
-  const body = norm(post.body.trim());
-
-  // Negation guards
-  const negations = [
-    /\b(not|never|don'?t|won'?t|didn'?t|no\s+intention)\b.{0,25}(let|going\s+to\s+let|make|make\s+sure)\b.{0,25}\b(win|winning)\b/i,
-    /\bno\s+(intention|plans?|desire|way)\b.{0,30}\bwin/i,
-    /suppose\s+to\s+relapse\s+to\s+lose/i,
-    /\bbelieve\b.{0,40}\bwin\b/i,
-    /\bthink\b.{0,40}\bwin\b/i,
-    /\bwon'?t\s+(really\s+)?(create|make|bring)\b/i,
-    /\bI\s+lost\s+my\s+(fire|hope|way|weight|mind|faith|touch|inner)\b/i,
-    /\byou\s+(win|won)\b.{0,30}(and\s+(agree|decided|chose)|wasn'?t|right\?|right\s*\?)/i,
-    /\bI\s+guess\s+you\s+are\s+the\s+winner\b.{0,30}(history|longest|one\s+of)/i,
-  ];
-  if (negations.some(re => re.test(body))) return false;
-
-  // endA core
-  if (/\byou\s+(win|won|take)\b/i.test(body) ||
-      /\byou\s+are\s+the\s+winner\b/i.test(body) ||
-      /\byou'?ve\s+(won|taken)\b/i.test(body) ||
-      /\bi(?:'ve)?\s+(lose|lost|forfeit|concede)\b/i.test(body) ||
-      /\bforfeit\b/i.test(body) ||
-      /\bi\s+admit\s+my\s+(first\s+)?defeat\b/i.test(body) ||
-      /\bvictory\s+is\s+yours\b/i.test(body)) {
-    return true;
-  }
-
-  // endB
-  if (/\b(no\s*contest|call\s+it\s+a\s+draw|rule\s+it\s+a\s+(draw|no\s*contest)|it\s+(was|is)\s+a\s+draw)/i.test(body) ||
-      /\bI\s+give\s+you\s+(this\s+)?(first\s+)?(win|victory)\b/i.test(body) ||
-      /\bthis\s+(round|duel)\s+goes\s+to\s+you\b/i.test(body) ||
-      /\bI'?m\s+out\s+of\s+the\s+duel\b/i.test(body) ||
-      /\bYou\s+take\s+the\s+win\b/i.test(body) ||
-      /\bI\s+cannot\s+take\s+this\s+win\b/i.test(body) ||
-      /\bI\s+lose\s+the\s+duel\b/i.test(body) ||
-      /\bI\s*(?:'ve)?\s+lost\s+the\s+duel\b/i.test(body) ||
-      /\bending\s+of\s+the\s+duel\b/i.test(body)) {
-    return true;
-  }
-
-  // endC: contextual relapse
-  if (/relaps/i.test(body) && body.length < 250) {
-    if (/within\s*(3|three)\s*days|grace\s*period|last\s*chance|continue|restart|not\s*(yet\s*)?over/i.test(body)) return false;
-    if (/(since|after|before|my\s*last|the\s*last)\s*relaps/i.test(body)) return false;
-    if (/want\s+to\s+start|looking\s+for|any(one)?\s*(up|want|wish)/i.test(body)) return false;
-    if (/is\s+it\s+a\s+relapse|what\s+happened.*relapse/i.test(body)) return false;
-    if (/no\s+relap/i.test(body)) return false;
-    if (/suppose\s+to\s+relapse/i.test(body)) return false;
-    if (/we\s+can\s+(run|continue)\s*(it)?\s*(again)?/i.test(body) && !/sorry.*(duel|weak)/i.test(body)) return false;
-    if (/lets?\s+(go\s+on|keep|continue)/i.test(body)) return false;
-    if (body.length < 30 && !/you|win|rematch|re-?match|lose|lost|duel|round|draw/i.test(body)) return false;
-
-    if (/rematch|re-?match|another\s*(round|go)|again|next\s*(challenge|fight|duel)/i.test(body)) return true;
-    if (/lose|lost|this\s*(one|round|duel)\s*goes|the\s*winner|winner\s+of\s+this/i.test(body)) return true;
-    if (/sorry.*(weak|short|end).*duel|sorry.*the\s*duel/i.test(body)) return true;
-    if (/it'?s\s+over/i.test(body)) return true;
-  }
-
-  if (/\bi\s+(reset|relapsed?)\b/i.test(body) && /good\s*luck.*next\s*(fight|duel|challenge)/i.test(body)) return true;
-  if (/win\s+(the\s+)?duel\s+by\s+default|Do\s+I\s+win/i.test(body)) return true;
-  if (/\bdraw\b/i.test(body) && body.length < 200 && /(it'?s|was|we|shall|guess|call|rule)/i.test(body)) return true;
-
-  // endD
-  if (/\byou\s+(win|won)\b/i.test(body) && body.length < 300) {
-    if (/\bnot\b.*\bwin\b/i.test(body)) return false;
-    if (/\bcan\b.*\bwin\b/i.test(body)) return false;
-    if (/\bno\s+(intention|way)\b/i.test(body)) return false;
-    if (/\bbelieve\b|\bthink\b|\bhope\b/i.test(body)) return false;
-    if (/suppose\s+to.*lose/i.test(body)) return false;
-    if (/\bguess\s+you\s+are\s+the\s+winner\b.{0,30}(history|longest)/i.test(body)) return false;
-    return true;
-  }
-
-  return false;
+  return classifyEnd(post) != null;
 }
-
-// ===== Draw Detection =====
-
-function isDraw(post) {
-  const body = norm(post.body.trim());
-  return /\bcall\s+it\s+a\s+draw/i.test(body) ||
-    /\brule\s+it\s+a\s+(draw|no\s*contest)/i.test(body) ||
-    /\bit'?s\s+(a\s+)?draw/i.test(body) ||
-    /\bno\s*contest\b/i.test(body) ||
-    /\b(both|we\s+both)\s+(relapsed|lost|failed)/i.test(body) ||
-    /\bshall\s+we\s+(call\s+it\s+)?a\s+draw/i.test(body) ||
-    /\bit\s+(was|is)\s+a\s+draw/i.test(body);
-}
-
-// ===== Grace Period Confession =====
 
 function isConfession(post) {
-  const body = norm(post.body.trim());
-  if (body.length > 250) return false;
-  if (!/\b(relaps|reset|slipped|broke\s+my\s+streak|failed)\w*/i.test(body)) return false;
-  if (/\b(you\s+win|I\s+forfeit|I\s+concede|admit\s+my\s+defeat)\b/i.test(body)) return false;
-  return true;
+  return classifyConfession(post) != null;
 }
+
+// End Trace for a settled Duel: the classifier's end-phrase step (its matched names the
+// literal that actually fired) plus the participant-membership attribution guard.
+function endTrace(post, duel, cls) {
+  const other = duel.participants.find(p => p !== post.author) || duel.participants.find(p => p !== duel.participants[0]);
+  return cls.trace.concat([
+    { postNumber: post.number, author: post.author, matched: duel.participants.join(' vs '), detail: 'author is a participant; opponent @' + other },
+  ]);
+}
+
+// The old isEnd gate, the dead isDraw duplicate, the classifyEnd type decision and the
+// dead endPatternId merged into scripts/detection/classify-end.js; isEnd / isConfession
+// are the projections above.
 
 // ===== Participant Extraction =====
 
@@ -612,54 +268,7 @@ function extractParticipants(post, idx, posts) {
   return null;
 }
 
-// ===== End Type Classification =====
-
-function classifyEnd(post) {
-  const body = norm(post.body.trim());
-
-  if (/\bcall\s+it\s+a\s+draw/i.test(body) ||
-      /\brule\s+it\s+a\s+(draw|no\s*contest)/i.test(body) ||
-      /\bit'?s\s+(a\s+)?draw/i.test(body) ||
-      /\bno\s*contest\b/i.test(body) ||
-      /\b(both|we\s+both)\s+(relapsed|lost|failed)/i.test(body) ||
-      /\bshall\s+we\s+(call\s+it\s+)?a\s+draw/i.test(body) ||
-      /\bit\s+(was|is)\s+a\s+draw/i.test(body)) {
-    return 'draw';
-  }
-
-  if (/\bi(?:'ve)?\s+(lose|lost|forfeit|concede)\b/i.test(body) ||
-      /\bforfeit\b/i.test(body) ||
-      /\bi\s+admit\s+my\s+(first\s+)?defeat\b/i.test(body) ||
-      /\bI\s+lose\s+the\s+duel\b/i.test(body) ||
-      /\bI\s+give\s+you\s+(this\s+)?(first\s+)?(win|victory)\b/i.test(body) ||
-      /\bthis\s+(round|duel)\s+goes\s+to\s+you\b/i.test(body) ||
-      /\bI'?m\s+out\s+of\s+the\s+duel\b/i.test(body) ||
-      /\bI\s+cannot\s+take\s+this\s+win\b/i.test(body)) {
-    return 'concession';
-  }
-
-  if (/\byou\s+(win|won|take)\b/i.test(body) ||
-      /\byou\s+are\s+the\s+winner\b/i.test(body) ||
-      /\byou'?ve\s+(won|taken)\b/i.test(body) ||
-      /\bvictory\s+is\s+yours\b/i.test(body) ||
-      /\bYou\s+take\s+the\s+win\b/i.test(body)) {
-    return 'concession';
-  }
-
-  if (/relaps/i.test(body) && body.length < 250) {
-    if (/rematch|re-?match|another\s*(round|go)|again|next\s*(challenge|fight|duel)/i.test(body) ||
-        /lose|lost|this\s*(one|round|duel)\s*goes|the\s*winner|winner\s+of\s+this/i.test(body) ||
-        /sorry.*(weak|short|end).*duel|sorry.*the\s*duel/i.test(body) ||
-        /it'?s\s+over/i.test(body)) {
-      return 'concession';
-    }
-  }
-
-  if (/\bi\s+(reset|relapsed?)\b/i.test(body) && /good\s*luck.*next\s*(fight|duel|challenge)/i.test(body)) return 'concession';
-  if (/win\s+(the\s+)?duel\s+by\s+default|Do\s+I\s+win/i.test(body)) return 'default-win';
-
-  return 'unknown';
-}
+// classifyEnd (the endType decision) lives in scripts/detection/classify-end.js.
 
 // ===== Duel Context Matching =====
 
@@ -770,11 +379,12 @@ function applyRegistryEffect(duel, effect, userActiveDuel, activeDuels) {
 function computeDuels(posts) {
   const sorted = [...posts].sort((a, b) => a.epoch - b.epoch);
 
-  // Phase 1: Label all posts
+  // Phase 1: Classify every post with the detection classifiers. A null verdict means
+  // that event kind does not apply; the boolean gates below are the != null projections.
   const labels = sorted.map((post, idx) => ({
-    isCheckIn: isCheckIn(post),
-    isStart: isStart(post, idx, sorted),
-    isEnd: isEnd(post, idx, sorted),
+    checkIn: classifyCheckIn(post),
+    start: classifyStart(post, idx, sorted),
+    end: classifyEnd(post),
   }));
 
   // Phase 2: Process chronologically
@@ -788,7 +398,7 @@ function computeDuels(posts) {
     const label = labels[i];
 
     // --- Start detection ---
-    if (label.isStart) {
+    if (label.start) {
       const participants = extractParticipants(post, i, sorted);
       if (participants) {
         const [p1, p2] = participants;
@@ -813,12 +423,10 @@ function computeDuels(posts) {
         );
         if (existingPair) continue;
 
-        // For weaker detection methods (context-based), require both users
-        // to be free of active duels. This prevents FP from cancelling real duels.
-        const weakDetection = !/\bvs\b/i.test(post.body) && !(post.mentions && post.mentions.length > 0) &&
-                             !parseMentionsFromBody(post.body).length &&
-                             post.author !== 'ZenMode';
-        if (weakDetection) {
+        // Strong start (organizer / vs / a genuine @mention) may auto-cancel a
+        // participant's prior active duel; a weak, context-only start may not.
+        const { strong } = classifyStartEligibility(post);
+        if (!strong) {
           // Only create if neither participant has an active duel
           if (userActiveDuel[p1] || userActiveDuel[p2]) continue;
         } else {
@@ -836,21 +444,10 @@ function computeDuels(posts) {
           }
         }
 
-        // Deterministic pattern attribution + trace for the start event.
-        const reason = deriveStartReason(post);
-        const cls = classifyStart(post, i, sorted);
-        let patternId = cls && cls.patternId ? cls.patternId : null;
-        let trace = cls && cls.trace ? cls.trace.slice() : null;
-        // Directed-challenge start (author's own genuine @challenge) -> proposal P14.
-        if (patternId && patternId !== 'P1' && patternId !== 'P2' && patternId !== 'P3' && patternId !== 'P4' &&
-            reason.indexOf('Challenge issued') === 0) {
-          patternId = 'P14';
-          trace = [{ postNumber: post.number, author: post.author, matched: reason.replace(' by @' + post.author, ''), detail: 'directed @challenge by author' }];
-        }
-        if (!patternId) patternId = 'P5';
-        if (!trace || trace.length === 0) {
-          trace = [{ postNumber: post.number, author: post.author, matched: reason.toLowerCase(), detail: 'start detected' }];
-        }
+        // Deterministic pattern attribution + trace for the start event: read the
+        // verdict record the classifier produced (patternId / reason / trace, incl.
+        // the P14 directed-challenge relabel that classify-start owns).
+        const { patternId, reason, trace } = label.start;
 
         const duel = {
           id: nextId++,
@@ -885,7 +482,7 @@ function computeDuels(posts) {
         userActiveDuel[p1] = duel;
         userActiveDuel[p2] = duel;
 
-        if (label.isCheckIn && post.author !== 'ZenMode') {
+        if (label.checkIn && post.author !== 'ZenMode') {
           recordCheckIn(duel, post);
         }
         continue;
@@ -893,23 +490,27 @@ function computeDuels(posts) {
     }
 
     // --- End detection ---
-    if (label.isEnd) {
+    if (label.end) {
       const duel = findDuelForPost(post, activeDuels);
       if (duel) {
-        const endType = classifyEnd(post);
+        const { endType, patternId } = label.end;
 
-        // Grace-period restart check
-        if (endType === 'concession' && isConfession(post)) {
-          const daysSinceStart = (post.epoch - duel.startEpoch) / 86400;
-          if (daysSinceStart <= RULES.graceWindowDays && duel.restarts < RULES.maxRestarts) {
-            const effect = graceRestart(duel, post, { postRef: buildPostRef(post), days: daysSinceStart, kw: confessionKeyword(post) });
-            applyRegistryEffect(duel, effect, userActiveDuel, activeDuels);
-            continue;
-          } else if (duel.restarts >= RULES.maxRestarts && daysSinceStart <= RULES.graceWindowDays) {
-            // 3rd grace confession → the confessor loses
-            const effect = thirdConfessionLoss(duel, post, { postRef: buildPostRef(post), daysSinceStart, kw: confessionKeyword(post), endDetail: 'confession by participant' });
-            applyRegistryEffect(duel, effect, userActiveDuel, activeDuels);
-            continue;
+        // Grace-period restart check: a concession that is really a Confession inside
+        // the grace window restarts the duel (or, on the 3rd, the confessor loses).
+        if (endType === 'concession') {
+          const confession = classifyConfession(post);
+          if (confession) {
+            const daysSinceStart = (post.epoch - duel.startEpoch) / 86400;
+            if (daysSinceStart <= RULES.graceWindowDays && duel.restarts < RULES.maxRestarts) {
+              const effect = graceRestart(duel, post, { postRef: buildPostRef(post), days: daysSinceStart, kw: confession.matched });
+              applyRegistryEffect(duel, effect, userActiveDuel, activeDuels);
+              continue;
+            } else if (duel.restarts >= RULES.maxRestarts && daysSinceStart <= RULES.graceWindowDays) {
+              // 3rd grace confession → the confessor loses
+              const effect = thirdConfessionLoss(duel, post, { postRef: buildPostRef(post), daysSinceStart, kw: confession.matched, endDetail: 'confession by participant' });
+              applyRegistryEffect(duel, effect, userActiveDuel, activeDuels);
+              continue;
+            }
           }
         }
 
@@ -917,14 +518,14 @@ function computeDuels(posts) {
           case 'draw':
             applyRegistryEffect(duel, endDuel(duel, {
               outcome: 'draw', winner: null, endDate: post.timestamp, endEpoch: post.epoch,
-              patternId: 'P7', reason: 'Called a draw', trace: endTrace(post, duel), postRef: buildPostRef(post),
+              patternId, reason: 'Called a draw', trace: endTrace(post, duel, label.end), postRef: buildPostRef(post),
             }), userActiveDuel, activeDuels);
             break;
           case 'concession': {
             const w = duel.participants.find(p => p !== post.author);
             applyRegistryEffect(duel, endDuel(duel, {
               outcome: 'win', winner: w || duel.participants[0], endDate: post.timestamp, endEpoch: post.epoch,
-              patternId: 'P6', reason: 'Concession by @' + post.author, trace: endTrace(post, duel), postRef: buildPostRef(post),
+              patternId, reason: 'Concession by @' + post.author, trace: endTrace(post, duel, label.end), postRef: buildPostRef(post),
             }), userActiveDuel, activeDuels);
             break;
           }
@@ -932,16 +533,17 @@ function computeDuels(posts) {
             const dw = duel.participants.find(p => p !== post.author);
             applyRegistryEffect(duel, endDuel(duel, {
               outcome: 'win', winner: dw || duel.participants[0], endDate: post.timestamp, endEpoch: post.epoch,
-              patternId: 'P8', reason: 'Win by default for @' + (dw || duel.participants[0]), trace: endTrace(post, duel), postRef: buildPostRef(post),
+              patternId, reason: 'Win by default for @' + (dw || duel.participants[0]), trace: endTrace(post, duel, label.end), postRef: buildPostRef(post),
             }), userActiveDuel, activeDuels);
             break;
           }
           default:
+            // Residual 'unknown' end: the OUTCOME policy (forced concession win) is unchanged.
             if (duel.participants.includes(post.author)) {
               const uw = duel.participants.find(p => p !== post.author);
               applyRegistryEffect(duel, endDuel(duel, {
                 outcome: 'win', winner: uw, endDate: post.timestamp, endEpoch: post.epoch,
-                patternId: 'P6', reason: 'Concession by @' + post.author, trace: endTrace(post, duel), postRef: buildPostRef(post),
+                patternId, reason: 'Concession by @' + post.author, trace: endTrace(post, duel, label.end), postRef: buildPostRef(post),
               }), userActiveDuel, activeDuels);
             }
             break;
@@ -953,25 +555,28 @@ function computeDuels(posts) {
     // --- Grace-period confession (independent of end detection) ---
     // A confession that was NOT caught by end detection (excluded by "grace period"/"continue" guards)
     // can still trigger a grace-period restart if within 3 days of start.
-    if (!label.isEnd && !label.isStart && isConfession(post)) {
-      const duel = findDuelForPost(post, activeDuels);
-      if (duel && duel.participants.includes(post.author)) {
-        const daysSinceStart = (post.epoch - duel.startEpoch) / 86400;
-        if (daysSinceStart <= RULES.graceWindowDays && duel.restarts < RULES.maxRestarts) {
-          const effect = graceRestart(duel, post, { postRef: buildPostRef(post), days: daysSinceStart, kw: confessionKeyword(post) });
-          applyRegistryEffect(duel, effect, userActiveDuel, activeDuels);
-          continue;
-        } else if (duel.restarts >= RULES.maxRestarts && daysSinceStart <= RULES.graceWindowDays) {
-          // 3rd grace confession → confessor loses
-          const effect = thirdConfessionLoss(duel, post, { postRef: buildPostRef(post), daysSinceStart, kw: confessionKeyword(post), endDetail: 'confession by participant (non-end path)' });
-          applyRegistryEffect(duel, effect, userActiveDuel, activeDuels);
-          continue;
+    if (!label.end && !label.start) {
+      const confession = classifyConfession(post);
+      if (confession) {
+        const duel = findDuelForPost(post, activeDuels);
+        if (duel && duel.participants.includes(post.author)) {
+          const daysSinceStart = (post.epoch - duel.startEpoch) / 86400;
+          if (daysSinceStart <= RULES.graceWindowDays && duel.restarts < RULES.maxRestarts) {
+            const effect = graceRestart(duel, post, { postRef: buildPostRef(post), days: daysSinceStart, kw: confession.matched });
+            applyRegistryEffect(duel, effect, userActiveDuel, activeDuels);
+            continue;
+          } else if (duel.restarts >= RULES.maxRestarts && daysSinceStart <= RULES.graceWindowDays) {
+            // 3rd grace confession → confessor loses
+            const effect = thirdConfessionLoss(duel, post, { postRef: buildPostRef(post), daysSinceStart, kw: confession.matched, endDetail: 'confession by participant' });
+            applyRegistryEffect(duel, effect, userActiveDuel, activeDuels);
+            continue;
+          }
         }
       }
     }
 
     // --- Check-ins ---
-    if (label.isCheckIn) {
+    if (label.checkIn) {
       const duel = findDuelForPost(post, activeDuels);
       if (duel && duel.participants.includes(post.author)) {
         recordCheckIn(duel, post);
@@ -1327,7 +932,6 @@ module.exports = {
   isCheckIn,
   isStart,
   isEnd,
-  isDraw,
   isConfession,
   extractParticipants,
   classifyEnd,
