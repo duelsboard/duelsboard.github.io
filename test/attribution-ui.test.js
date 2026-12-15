@@ -7,10 +7,10 @@
  *     more" control (line 2 under the existing badge+reason line);
  *   - clicking "Learn more" opens an anchored popover with the rule's static
  *     shortDesc + a monospace "Debug" trace block (post #N @author lines);
- *   - the popover's "Full definition in FAQ →" link targets #rule-<id> and is
+ *   - the popover's "Full definition in FAQ →" link targets #pattern-<id> and is
  *     wired to the FAQ-open + auto-open + scroll handler;
- *   - the FAQ renders a grouped Rules reference with all 16 rules, each carrying
- *     id="rule-P<#>", in the specified group order;
+ *   - the FAQ renders a grouped Patterns reference with all 16 rules, each carrying
+ *     id="pattern-P<#>", in the specified group order;
  *   - patterns.json is fetched plainly (no cache-buster).
  * Runs under plain Node; DOM assertions need jsdom (skip, not fail, if absent).
  */
@@ -56,19 +56,19 @@ const faq = require('../faq.js');
 const app = require('../app.js');
 
 // Feed the rule lookup into both layers before rendering.
-if (typeof modals.setRules === 'function') modals.setRules(patternsData.patterns);
+if (typeof modals.setPatterns === 'function') modals.setPatterns(patternsData.patterns);
 
 console.log('Attribution UI tests:\n');
 
 // ================= 1. rule chip + Learn more per event =================
-test('duel modal renders a "Rule <id>" chip + Learn more per lifecycle event', () => {
+test('duel modal renders a "Pattern <id>" chip + Learn more per lifecycle event', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
   const el = modals.buildDuelModal(duel);
-  const chips = Array.from(el.querySelectorAll('.rule-chip')).map(c => c.textContent);
-  assert.ok(chips.includes('Rule ' + duel.startEvent.patternId), 'start rule chip present: ' + chips);
-  assert.ok(chips.includes('Rule ' + duel.endEvent.patternId), 'end rule chip present: ' + chips);
+  const chips = Array.from(el.querySelectorAll('.pattern-chip')).map(c => c.textContent);
+  assert.ok(chips.includes('Pattern ' + duel.startEvent.patternId), 'start pattern chip present: ' + chips);
+  assert.ok(chips.includes('Pattern ' + duel.endEvent.patternId), 'end pattern chip present: ' + chips);
 
-  const learn = el.querySelectorAll('.rule-learn-more');
+  const learn = el.querySelectorAll('.pattern-learn-more');
   const eventCount = 2; // one start + one end, restarts filtered to 0
   assert.strictEqual(learn.length, eventCount, 'one Learn more control per event');
   // Line 1 (badge + reason) is preserved alongside line 2.
@@ -87,8 +87,8 @@ test('a missing patternId degrades gracefully (no chip, no Learn more)', () => {
     restartEvents: [], endEvent: null,
   };
   const el = modals.buildDuelModal(synthetic);
-  assert.strictEqual(el.querySelectorAll('.rule-chip').length, 0, 'no rule chip when patternId absent');
-  assert.strictEqual(el.querySelectorAll('.rule-learn-more').length, 0, 'no Learn more when patternId absent');
+  assert.strictEqual(el.querySelectorAll('.pattern-chip').length, 0, 'no pattern chip when patternId absent');
+  assert.strictEqual(el.querySelectorAll('.pattern-learn-more').length, 0, 'no Learn more when patternId absent');
 });
 
 // ================= 2. popover: shortDesc + trace =================
@@ -97,19 +97,19 @@ test('clicking Learn more opens a popover with shortDesc + a Debug trace line', 
   const el = modals.buildDuelModal(duel);
   document.body.appendChild(el);
   try {
-    const startBtn = Array.from(el.querySelectorAll('.rule-learn-more'))
-      .find(b => b.getAttribute('data-rule-id') === duel.startEvent.patternId);
+    const startBtn = Array.from(el.querySelectorAll('.pattern-learn-more'))
+      .find(b => b.getAttribute('data-pattern-id') === duel.startEvent.patternId);
     assert.ok(startBtn, 'start Learn more button found');
     startBtn.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
 
-    const pop = document.querySelector('.rule-popover');
+    const pop = document.querySelector('.pattern-popover');
     assert.ok(pop, 'a popover is revealed');
     const rule = patternsData.patterns.find(r => r.id === duel.startEvent.patternId);
     const txt = pop.textContent;
     assert.ok(rule && txt.includes(rule.shortDesc), 'popover shows the rule shortDesc');
 
     // Debug block is titled "Debug" and carries the trace in monospace form.
-    const debug = pop.querySelector('.rule-popover__debug');
+    const debug = pop.querySelector('.pattern-popover__debug');
     assert.ok(debug, 'popover has a Debug block');
     assert.ok(pop.textContent.includes('Debug'), 'block is titled Debug');
     const tr = duel.startEvent.trace[0];
@@ -119,37 +119,37 @@ test('clicking Learn more opens a popover with shortDesc + a Debug trace line', 
   } finally {
     document.body.removeChild(el);
     // close any popover left open so it does not leak into later tests
-    const leftover = document.querySelector('.rule-popover');
+    const leftover = document.querySelector('.pattern-popover');
     if (leftover) leftover.remove();
     document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   }
 });
 
 // ================= 3. FAQ deep-link wiring from the popover =================
-test('popover FAQ link targets #rule-<id> and calls the FAQ-open handler', () => {
+test('popover FAQ link targets #pattern-<id> and calls the FAQ-open handler', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
   const el = modals.buildDuelModal(duel);
   document.body.appendChild(el);
   try {
-    const btn = Array.from(el.querySelectorAll('.rule-learn-more'))
-      .find(b => b.getAttribute('data-rule-id') === duel.endEvent.patternId);
+    const btn = Array.from(el.querySelectorAll('.pattern-learn-more'))
+      .find(b => b.getAttribute('data-pattern-id') === duel.endEvent.patternId);
     btn.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
 
-    const link = document.querySelector('.rule-popover__faq');
+    const link = document.querySelector('.pattern-popover__faq');
     assert.ok(link, 'popover shows the FAQ link');
-    assert.strictEqual(link.getAttribute('href'), '#rule-' + duel.endEvent.patternId, 'anchor targets #rule-<id>');
-    assert.strictEqual(link.getAttribute('data-rule-ref'), duel.endEvent.patternId, 'data-rule-ref set');
+    assert.strictEqual(link.getAttribute('href'), '#pattern-' + duel.endEvent.patternId, 'anchor targets #pattern-<id>');
+    assert.strictEqual(link.getAttribute('data-pattern-ref'), duel.endEvent.patternId, 'data-pattern-ref set');
 
-    // The click wiring: closes the popover and calls window.openFaqRule(id).
+    // The click wiring: closes the popover and calls window.openFaqPattern(id).
     let calledWith = null;
-    const prev = global.window.openFaqRule;
-    global.window.openFaqRule = (id) => { calledWith = id; };
+    const prev = global.window.openFaqPattern;
+    global.window.openFaqPattern = (id) => { calledWith = id; };
     try {
       link.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
-      assert.strictEqual(calledWith, duel.endEvent.patternId, 'openFaqRule called with the rule id');
-      assert.ok(!document.querySelector('.rule-popover'), 'popover closed after clicking the FAQ link');
+      assert.strictEqual(calledWith, duel.endEvent.patternId, 'openFaqPattern called with the pattern id');
+      assert.ok(!document.querySelector('.pattern-popover'), 'popover closed after clicking the FAQ link');
     } finally {
-      global.window.openFaqRule = prev;
+      global.window.openFaqPattern = prev;
     }
   } finally {
     document.body.removeChild(el);
@@ -166,26 +166,26 @@ const EXPECTED_ORDER = ['P1', 'P2', 'P3', 'P4', 'P5',   // Starts
                         'P9', 'P11',                      // Silence
                         'P16'];                           // Activity
 
-test('FAQ renders a Rules section with all 16 rules with id="rule-P<#>"', () => {
+test('FAQ renders a Patterns section with all 16 patterns with id="pattern-P<#>"', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
-  faq.setRules(patternsData.patterns);
-  const html = faq.rulesSectionHTML(patternsData.patterns);
+  faq.setPatterns(patternsData.patterns);
+  const html = faq.patternsSectionHTML(patternsData.patterns);
   // Match faq.js's escapeHtml so names containing quotes compare correctly.
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const ids = (html.match(/id="rule-(P\d+)"/g) || []).map(s => s.replace(/.*rule-/, '').replace(/"$/, ''));
-  assert.strictEqual(ids.length, 16, 'exactly 16 rule items, got ' + ids.length);
+  const ids = (html.match(/id="pattern-(P\d+)"/g) || []).map(s => s.replace(/.*pattern-/, '').replace(/"$/, ''));
+  assert.strictEqual(ids.length, 16, 'exactly 16 pattern items, got ' + ids.length);
   for (const r of patternsData.patterns) {
-    assert.ok(html.includes('id="rule-' + r.id + '"'), 'item present for ' + r.id);
+    assert.ok(html.includes('id="pattern-' + r.id + '"'), 'item present for ' + r.id);
     assert.ok(html.includes(esc(r.name)), 'name rendered for ' + r.id);
   }
 });
 
 test('FAQ Rules section is grouped in the specified order', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
-  faq.setRules(patternsData.patterns);
-  const html = faq.rulesSectionHTML(patternsData.patterns);
-  const ids = (html.match(/id="rule-(P\d+)"/g) || []).map(s => s.replace(/.*rule-/, '').replace(/"$/, ''));
+  faq.setPatterns(patternsData.patterns);
+  const html = faq.patternsSectionHTML(patternsData.patterns);
+  const ids = (html.match(/id="pattern-(P\d+)"/g) || []).map(s => s.replace(/.*pattern-/, '').replace(/"$/, ''));
   assert.deepStrictEqual(ids, EXPECTED_ORDER, 'rules appear in group order Starts→…→Activity');
   // Group headings appear, in order.
   const headings = ['Starts', 'Proposals', 'Concession', 'Draw', 'Restart', 'Cancel', 'Silence', 'Activity'];
@@ -198,12 +198,12 @@ test('FAQ Rules section is grouped in the specified order', () => {
   }
 });
 
-test('FAQ deep link auto-opens the matching rule item (openFaqRule)', () => {
+test('FAQ deep link auto-opens the matching pattern item (openFaqPattern)', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
-  faq.setRules(patternsData.patterns);
-  const item = faq.openFaqRule('P4');
-  assert.ok(item, 'openFaqRule returned the rule item');
-  assert.strictEqual(item.id, 'rule-P4', 'matched the id="rule-P4" anchor');
+  faq.setPatterns(patternsData.patterns);
+  const item = faq.openFaqPattern('P4');
+  assert.ok(item, 'openFaqPattern returned the pattern item');
+  assert.strictEqual(item.id, 'pattern-P4', 'matched the id="pattern-P4" anchor');
   assert.strictEqual(item.open, true, 'the accordion item is auto-opened');
   // clean up the FAQ overlay for later tests
   if (typeof faq.closeFaq === 'function') faq.closeFaq();
@@ -217,7 +217,7 @@ const asyncFetchRules = () => {
     seenUrl = url; seenInit = init;
     return Promise.resolve({ json: () => Promise.resolve({ version: 1, patterns: [] }) });
   };
-  return app.loadRules(mockFetch).then(out => {
+  return app.loadPatterns(mockFetch).then(out => {
     assert.strictEqual(seenUrl, 'patterns.json', 'fetched plain patterns.json (no cache-buster)');
     assert.ok(!(seenInit && seenInit.cache === 'no-store'), 'no cache: no-store override');
     assert.ok(out && typeof out.version === 'number', 'parsed patterns.json returned');

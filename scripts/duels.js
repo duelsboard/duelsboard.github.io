@@ -8,7 +8,7 @@ const THREAD_PERMALINK_BASE = 'https://forum.nofap.com/index.php?threads/the-due
 // Single source of truth for rule metadata. The detector imports the SAME file the
 // frontend later reads (spec §4/§6). IDs are immutable; gaps allowed.
 const PATTERNS = require('../patterns.json');
-const RULE_BY_ID = Object.fromEntries(PATTERNS.patterns.map(r => [r.id, r]));
+const PATTERN_BY_ID = Object.fromEntries(PATTERNS.patterns.map(r => [r.id, r]));
 
 // ===== Helpers =====
 
@@ -855,7 +855,7 @@ function computeDuels(posts) {
           }
         }
 
-        // Deterministic rule attribution + trace for the start event.
+        // Deterministic pattern attribution + trace for the start event.
         const reason = deriveStartReason(post);
         const cls = classifyStart(post, i, sorted);
         let patternId = cls && cls.patternId ? cls.patternId : null;

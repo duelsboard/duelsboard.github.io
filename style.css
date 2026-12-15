@@ -1356,14 +1356,14 @@ footer {
 }
 
 /* ---------- Rule attribution (line 2) + "Learn more" popover ---------- */
-.post-card__rule {
+.post-card__pattern {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
   margin-top: 0.25rem;
 }
-.rule-chip {
+.pattern-chip {
   display: inline-block;
   font-size: 0.62rem;
   font-weight: 700;
@@ -1375,7 +1375,7 @@ footer {
   padding: 0.08rem 0.5rem;
   white-space: nowrap;
 }
-.rule-learn-more {
+.pattern-learn-more {
   border: none;
   background: none;
   padding: 0;
@@ -1386,14 +1386,14 @@ footer {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.rule-learn-more:hover { opacity: 0.8; }
-.rule-learn-more:focus-visible {
+.pattern-learn-more:hover { opacity: 0.8; }
+.pattern-learn-more:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-.rule-popover {
+.pattern-popover {
   z-index: 1000;
   background: var(--bg);
   color: var(--fg);
@@ -1403,7 +1403,7 @@ footer {
   font-size: 0.8rem;
   overflow: hidden;
 }
-.rule-popover__head {
+.pattern-popover__head {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -1411,13 +1411,13 @@ footer {
   border-bottom: 1px solid var(--border);
   background: var(--card-bg);
 }
-.rule-popover__name {
+.pattern-popover__name {
   font-weight: 600;
   font-size: 0.74rem;
   flex: 1 1 auto;
   min-width: 0;
 }
-.rule-popover__close {
+.pattern-popover__close {
   margin-left: auto;
   border: none;
   background: none;
@@ -1427,10 +1427,10 @@ footer {
   cursor: pointer;
   padding: 0 0.2rem;
 }
-.rule-popover__close:hover { color: var(--fg); }
-.rule-popover__body { padding: 0.6rem 0.65rem; }
-.rule-popover__desc { margin: 0 0 0.6rem; color: var(--fg); }
-.rule-popover__trace-title {
+.pattern-popover__close:hover { color: var(--fg); }
+.pattern-popover__body { padding: 0.6rem 0.65rem; }
+.pattern-popover__desc { margin: 0 0 0.6rem; color: var(--fg); }
+.pattern-popover__trace-title {
   font-size: 0.62rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -1438,7 +1438,7 @@ footer {
   color: var(--muted);
   margin-bottom: 0.25rem;
 }
-.rule-popover__debug {
+.pattern-popover__debug {
   margin: 0;
   padding: 0.5rem 0.6rem;
   background: var(--card-bg);
@@ -1451,7 +1451,7 @@ footer {
   word-break: break-word;
   overflow-x: auto;
 }
-.rule-popover__faq {
+.pattern-popover__faq {
   display: inline-block;
   margin-top: 0.6rem;
   font-size: 0.74rem;
@@ -1461,16 +1461,16 @@ footer {
 }
 
 /* ---------- FAQ Rules reference accordion ---------- */
-.faq-rules__group {
+.faq-patterns__group {
   margin: 1rem 0 0.4rem;
 }
-.faq-rule {
+.faq-pattern {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   margin-bottom: 0.4rem;
   overflow: hidden;
 }
-.faq-rule__summary {
+.faq-pattern__summary {
   cursor: pointer;
   list-style: none;
   display: flex;
@@ -1479,20 +1479,20 @@ footer {
   padding: 0.5rem 0.65rem;
   background: var(--card-bg);
 }
-.faq-rule__summary::-webkit-details-marker { display: none; }
-.faq-rule__summary:hover { background: var(--border); }
-.faq-rule__name { font-weight: 600; font-size: 0.85rem; }
-.faq-rule__body {
+.faq-pattern__summary::-webkit-details-marker { display: none; }
+.faq-pattern__summary:hover { background: var(--border); }
+.faq-pattern__name { font-weight: 600; font-size: 0.85rem; }
+.faq-pattern__body {
   padding: 0.55rem 0.65rem;
   border-top: 1px solid var(--border);
 }
-.faq-rule__short { margin: 0 0 0.5rem; color: var(--fg); font-size: 0.82rem; }
-.faq-rule__long {
+.faq-pattern__short { margin: 0 0 0.5rem; color: var(--fg); font-size: 0.82rem; }
+.faq-pattern__long {
   font-size: 0.8rem;
   line-height: 1.5;
   color: var(--fg);
 }
-.faq-rule__long code {
+.faq-pattern__long code {
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -1502,5 +1502,5 @@ footer {
 }
 .md-bullet { color: var(--muted); }
 /* Highlight a rule item reached via a popover deep link. */
-.faq-rule[open] { box-shadow: inset 3px 0 0 var(--primary); }
+.faq-pattern[open] { box-shadow: inset 3px 0 0 var(--primary); }
 
