@@ -1,9 +1,9 @@
-// Fetch rules.json cache-busted + no-store (never stale). Injectable fetch for
-// tests; defaults to the global fetch. Returns the parsed object {version,rules}.
+// Fetch patterns.json cache-busted + no-store (never stale). Injectable fetch for
+// tests; defaults to the global fetch. Returns the parsed object {version,patterns}.
 async function loadRules(fetchImpl) {
   const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
-  if (!f) return { version: 0, rules: [] };
-  const res = await f('rules.json');
+  if (!f) return { version: 0, patterns: [] };
+  const res = await f('patterns.json');
   return await res.json();
 }
 
@@ -40,14 +40,14 @@ async function init() {
 
     if (typeof wireTempoInteractions === 'function') wireTempoInteractions();
 
-    // Load rules.json (cache-busted) and hand the lookup to the modal layer
-    // (rule chips + "Learn more" popovers) and the FAQ (Rules reference), then
+    // Load patterns.json (cache-busted) and hand the lookup to the modal layer
+    // (rule chips + "Learn more" popovers) and the FAQ (Detection patterns), then
     // give the duel data to the router so hash routes resolve. Skipped in Node.
     let rules = null;
     try { rules = await loadRules(); } catch (e) { rules = null; }
     if (typeof window !== 'undefined' && rules) {
-      if (window.DuelsModals && window.DuelsModals.setRules) window.DuelsModals.setRules(rules.rules || rules);
-      if (window.Faq && window.Faq.setRules) window.Faq.setRules(rules.rules || rules);
+      if (window.DuelsModals && window.DuelsModals.setRules) window.DuelsModals.setRules(rules.patterns || rules);
+      if (window.Faq && window.Faq.setRules) window.Faq.setRules(rules.patterns || rules);
     }
     // Hand data to the modal/router module so hash routes (#user/.., #duel/..)
     // can resolve and open on load. Skipped in Node tests.
@@ -89,7 +89,7 @@ function renderActiveDuels(duels) {
         <span class="duel-card__day-num">${dayCount}</span>
         <span class="duel-card__day-label">${dayCount === 1 ? 'day' : 'days'}</span>
       </div>
-      <div class="duel-card__tempo">${renderTempoStrip(duel.sparkline, { variant: 'compact', unit: 'check-in', names: duel.participants })}</div>
+      <div class="duel-card__cadence">${renderCadenceStrip(duel.cadence, { variant: 'compact', unit: 'check-in', names: duel.participants })}</div>
       <div class="duel-card__last">Last check-in: ${lastCI}</div>
     `;
 
@@ -98,7 +98,7 @@ function renderActiveDuels(duels) {
 }
 
 // ===== Tempo strip (v9) =====
-// Replaces the old merged binary sparkline. One component, two render modes
+// Replaces the old merged binary cadence. One component, two render modes
 // (compact = one summed row, single hue; rich = one row per person + legend).
 // See spec §2/§4/§5/§6. Pure string builder (runs under Node for tests); the
 // tooltip + responsive-fit behaviours wire up in the browser section below.
@@ -184,12 +184,12 @@ function tempoLabel(date, scale) {
 }
 
 // ===== Duel-window geometry (v10 §3/§10) =====
-// Shared calendar decomposition from tempo-core.js — loaded via <script> tag
+// Shared calendar decomposition from cadence-core.js — loaded via <script> tag
 // before app.js in the browser, or require()'d here in Node. The pipeline
 // (scripts/duels.js) uses the same module so counts and labels can never drift.
-var _tempoCore = (typeof window !== 'undefined' && window.TempoCore)
-  ? window.TempoCore
-  : (typeof require !== 'undefined' ? require('./tempo-core.js') : null);
+var _tempoCore = (typeof window !== 'undefined' && window.CadenceCore)
+  ? window.CadenceCore
+  : (typeof require !== 'undefined' ? require('./cadence-core.js') : null);
 var decompose = _tempoCore ? _tempoCore.decompose : null;
 
 // Precompute the per-scale [startMs,endMs) range lists for a stored duel window.
@@ -283,14 +283,14 @@ function tempoHasAny(arrays) {
 }
 
 /**
- * renderTempoStrip(series, opts)
+ * renderCadenceStrip(series, opts)
  *  series: EITHER a per-author object { recentDays:{u:[..]}, weeks:{..}, ... }
  *          (duel tempo) OR a flat single-user object { recentDays:[..], weeks:[..], ... }
  *          (a user's thread `activity`).
  *  opts:  { variant:'compact'|'rich', unit:'check-in'|'post',
  *           names:[usernames], colorMap:{user:cssColor}, who?:string, nowTs?:number }
  */
-function renderTempoStrip(series, opts) {
+function renderCadenceStrip(series, opts) {
   opts = opts || {};
   if (!series) return '';
   const variant = opts.variant === 'rich' ? 'rich' : 'compact';
@@ -311,7 +311,7 @@ function renderTempoStrip(series, opts) {
     if (!tempoHasAny(arrays)) return '';
     const name = names[0] || '';
     const who = opts.who != null ? opts.who : (name ? '@' + name + ' ' : '');
-    const color = colorMap[name] || 'var(--tempo)';
+    const color = colorMap[name] || 'var(--cadence)';
     const track = tempoTrack(arrays, color, who, unit, ref, winRanges);
     if (variant === 'rich') {
       return '<div class="t__rows">' +
@@ -330,7 +330,7 @@ function renderTempoStrip(series, opts) {
     let summed = {};
     for (const p of people) summed = tempoSumScales(summed, seriesToFlat(series, p));
     if (!tempoHasAny(summed)) return '';
-    return tempoTrack(summed, 'var(--tempo)', opts.who != null ? opts.who : 'combined ', unit, ref, winRanges);
+    return tempoTrack(summed, 'var(--cadence)', opts.who != null ? opts.who : 'combined ', unit, ref, winRanges);
   }
 
   // rich: one row per person, own colour, legend.
@@ -382,7 +382,7 @@ function renderEmptyStates(data) {
  *   hero,            when expandable: this column's cell is the mobile hero
  *                    (always visible) and renders a .cell-label + .cell-value
  *   band,            when expandable: this column renders as an always-visible,
- *                    full-width .row-tempo band (never a hero/aux/detail cell)
+ *                    full-width .row-cadence band (never a hero/aux/detail cell)
  * }]
  * options: { pageSize, pageSizes, defaultSort:{key,dir}, searchable:[keys],
  *            searchPlaceholder, tableClass, expandable }
@@ -648,7 +648,7 @@ function createTable(container, columns, data, options) {
       const bandCol = columns.find(c => c.band);
       let bandEl = null;
       if (bandCol) {
-        bandEl = h('div', 'row-tempo' + (bandCol.cls ? ' ' + bandCol.cls : ''));
+        bandEl = h('div', 'row-cadence' + (bandCol.cls ? ' ' + bandCol.cls : ''));
         bandEl.style.order = columns.indexOf(bandCol); // last item in the row grid
         bandEl.innerHTML = cellHtml(bandCol, row, ctx);
       }
@@ -673,11 +673,11 @@ function createTable(container, columns, data, options) {
       rowEl.addEventListener('click', e => {
         // Let taps on real links (usernames, duel ids) navigate normally.
         if (e.target && e.target.closest && e.target.closest('a')) return;
-        // A tap that lands on the timeline band (.row-tempo strip or any bucket /
+        // A tap that lands on the timeline band (.row-cadence strip or any bucket /
         // tooltip trigger inside it) shows only the shared hover/tap tooltip and
         // must NOT toggle the accordion. The band is a direct child of the row, so
         // its click otherwise bubbles up here and expands the row on mobile.
-        if (e.target && e.target.closest && e.target.closest('.row-tempo')) return;
+        if (e.target && e.target.closest && e.target.closest('.row-cadence')) return;
         toggleExpand(rowEl);
       });
 
@@ -823,7 +823,7 @@ function renderParticipants(users) {
   const columns = [
     { key: 'rank', label: '#', cls: 'col-rank', hero: true, track: '1.5rem', sortable: false, searchable: false,
       render: (row, ctx) => String(ctx.index + 1) },
-    { key: 'username', label: 'User', cls: 'col-name', hero: true,
+    { key: 'username', label: 'Participant', cls: 'col-name', hero: true,
       value: u => u.username,
       render: u => `<a href="#user/${encodeURIComponent(u.username)}" class="duel-card__user">@${escapeHtml(u.username)}</a>` },
     { key: 'points', label: 'Points', cls: 'col-points', hero: true,
@@ -846,8 +846,8 @@ function renderParticipants(users) {
       value: u => u.firstSeen, sortValue: u => dateMs(u.firstSeen), render: u => formatDate(u.firstSeen) },
     // tempo: always-visible, full-width band (grid span on desktop, full-width
     // scrollable strip on mobile) — never a hero/aux/detail cell.
-    { key: 'tempo', label: 'Timeline', cls: 'col-tempo', sortable: false, searchable: false, band: true,
-      render: u => renderTempoStrip(u.activity, { variant: 'compact', unit: 'post', names: [u.username] }) },
+    { key: 'cadence', label: 'Cadence', cls: 'col-cadence', sortable: false, searchable: false, band: true,
+      render: u => renderCadenceStrip(u.postCadence, { variant: 'compact', unit: 'post', names: [u.username] }) },
   ];
   return createTable(container, columns, users, {
     pageSize: 10,
@@ -868,8 +868,8 @@ function renderParticipants(users) {
  * diverge. The modal variant differs ONLY by passing rows already filtered to
  * the selected user; columns/order/behavior are identical (the participants
  * column is kept — every row shows who was in the duel).
- * The tempo/sparkline column is flagged band: it renders as an always-visible
- * full-width .row-tempo band (CSS grid-column: 1 / -1, scrollable) on desktop and
+ * The tempo/cadence column is flagged band: it renders as an always-visible
+ * full-width .row-cadence band (CSS grid-column: 1 / -1, scrollable) on desktop and
  * a full-width strip on mobile — not a hero/inline cell. */
 function mountDuelsTable(container, rows, optionsOverride) {
   const columns = [
@@ -914,17 +914,17 @@ function mountDuelsTable(container, rows, optionsOverride) {
       render: d => formatDate(d.endDate) },
     { key: 'checkInCount', label: 'Checks', cls: 'col-duel-checkins',
       value: d => d.checkInCount },
-    // tempo/sparkline: always-visible, full-width band (grid span on desktop,
+    // tempo/cadence: always-visible, full-width band (grid span on desktop,
     // full-width scrollable strip on mobile) — never a hero/aux/detail cell.
-    { key: 'sparkline', label: 'Timeline', cls: 'col-spark',
+    { key: 'cadence', label: 'Cadence', cls: 'col-cadence',
       sortable: false, searchable: false, band: true,
-      render: d => renderTempoStrip(d.sparkline, { variant: 'compact', unit: 'check-in', names: d.participants }) },
+      render: d => renderCadenceStrip(d.cadence, { variant: 'compact', unit: 'check-in', names: d.participants }) },
   ];
   const options = Object.assign({
     pageSize: 10,
     defaultSort: { key: 'startDate', dir: 'desc' },
     searchable: ['id', 'participants'],
-    searchPlaceholder: 'Search @user or #N…',
+    searchPlaceholder: 'Search participant or #N…',
     tableClass: 'table--duels',
     expandable: true,
     emptyText: 'No duels recorded yet.',
@@ -993,8 +993,8 @@ let __tempoTipPinned = false;
 function tempoTipEl() {
   if (__tempoTip && document.body.contains(__tempoTip)) return __tempoTip;
   __tempoTip = document.createElement('div');
-  __tempoTip.className = 'tempo-tip';
-  __tempoTip.id = 'tempo-tip';
+  __tempoTip.className = 'cadence-tip';
+  __tempoTip.id = 'cadence-tip';
   document.body.appendChild(__tempoTip);
   return __tempoTip;
 }
@@ -1054,7 +1054,7 @@ function wireTempoInteractions() {
 // Export pure logic for Node testing; browser gets window globals.
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    createTable, renderAllDuels, renderParticipants, renderTempoStrip, setTempoRef,
+    createTable, renderAllDuels, renderParticipants, renderCadenceStrip, setTempoRef,
     mountDuelsTable, loadRules,
     tempoSum, tempoSumScales, tempoOpacity, tempoBucketStyle, tempoLabel,
     tempoBucketDate, formatDate, escapeHtml, dateMs, capitalize, timeAgoShort,
@@ -1063,7 +1063,7 @@ if (typeof module !== 'undefined' && module.exports) {
 }
 if (typeof window !== 'undefined') {
   window.createTable = createTable;
-  window.renderTempoStrip = renderTempoStrip;
+  window.renderCadenceStrip = renderCadenceStrip;
   window.mountDuelsTable = mountDuelsTable;
   window.setTempoRef = setTempoRef;
 }

@@ -5,8 +5,8 @@
  * Tests for the rule-attribution + detection-bug-fix backend half (spec §4-§7).
  * Covers: unresolved-opponent → no duel; quote-header mention contamination;
  * end post by a non-participant; conditional commission without acceptance;
- * every regenerated views.json lifecycle event carries a valid ruleId + trace;
- * and rules.json schema integrity. Runs under plain Node.
+ * every regenerated views.json lifecycle event carries a valid patternId + trace;
+ * and patterns.json schema integrity. Runs under plain Node.
  */
 
 const fs = require('fs');
@@ -119,15 +119,15 @@ test('Bug D: conditional "if X accepts, game on" with no acceptance by X creates
   assert.strictEqual(duels.length, 0, 'no duel from an unaccepted conditional commission');
 });
 
-// ===== rules.json schema integrity =====
-test('rules.json parses; every rule has id/group/name/shortDesc/longDesc', () => {
-  const raw = fs.readFileSync(path.join(__dirname, '..', 'rules.json'), 'utf8');
+// ===== patterns.json schema integrity =====
+test('patterns.json parses; every rule has id/group/name/shortDesc/longDesc', () => {
+  const raw = fs.readFileSync(path.join(__dirname, '..', 'patterns.json'), 'utf8');
   const data = JSON.parse(raw);
-  assert.strictEqual(typeof data.version, 'number', 'rules.json has numeric version');
-  assert.ok(Array.isArray(data.rules) && data.rules.length > 0, 'rules[] present');
+  assert.strictEqual(typeof data.version, 'number', 'patterns.json has numeric version');
+  assert.ok(Array.isArray(data.patterns) && data.patterns.length > 0, 'rules[] present');
   const groups = new Set(['start', 'proposal', 'concession', 'draw', 'restart', 'cancel', 'silence', 'checkin']);
   const ids = new Set();
-  for (const r of data.rules) {
+  for (const r of data.patterns) {
     assert.ok(/^R\d+$/.test(r.id), 'rule id format R<number>: ' + r.id);
     assert.ok(!ids.has(r.id), 'rule ids unique, dup: ' + r.id);
     ids.add(r.id);
@@ -138,20 +138,20 @@ test('rules.json parses; every rule has id/group/name/shortDesc/longDesc', () =>
   }
 });
 
-test('rules.json covers every outcome group the detector emits', () => {
-  const groups = new Set(RULES.rules.map(r => r.group));
+test('patterns.json covers every outcome group the detector emits', () => {
+  const groups = new Set(RULES.patterns.map(r => r.group));
   for (const g of ['start', 'proposal', 'concession', 'draw', 'restart', 'cancel', 'silence', 'checkin']) {
-    assert.ok(groups.has(g), `group "${g}" is represented in rules.json`);
+    assert.ok(groups.has(g), `group "${g}" is represented in patterns.json`);
   }
 });
 
-// ===== Regenerated views.json: every lifecycle event carries valid ruleId + trace =====
+// ===== Regenerated views.json: every lifecycle event carries valid patternId + trace =====
 function collectEvents(d) {
   return [d.startEvent, d.endEvent, ...(d.restartEvents || [])].filter(Boolean);
 }
 
-test('every lifecycle event in views.json has a valid ruleId, non-empty trace, and reason', () => {
-  const ruleIds = new Set(RULES.rules.map(r => r.id));
+test('every lifecycle event in views.json has a valid patternId, non-empty trace, and reason', () => {
+  const patternIds = new Set(RULES.patterns.map(r => r.id));
   const views = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'views.json'), 'utf8'));
   assert.ok(views.duels.length > 0, 'views.json has duels');
   let seen = 0;
@@ -161,7 +161,7 @@ test('every lifecycle event in views.json has a valid ruleId, non-empty trace, a
     assert.ok(Array.isArray(d.restartEvents), `duel ${d.id} has restartEvents array`);
     for (const e of collectEvents(d)) {
       seen++;
-      assert.ok(e.ruleId && ruleIds.has(e.ruleId), `duel ${d.id} event ${e.kind} ruleId ${e.ruleId} exists in rules.json`);
+      assert.ok(e.patternId && patternIds.has(e.patternId), `duel ${d.id} event ${e.kind} patternId ${e.patternId} exists in patterns.json`);
       assert.ok(Array.isArray(e.trace) && e.trace.length > 0, `duel ${d.id} event ${e.kind} has non-empty trace`);
       for (const t of e.trace) {
         assert.ok(typeof t.author === 'string', 'trace entry has author');
@@ -173,14 +173,14 @@ test('every lifecycle event in views.json has a valid ruleId, non-empty trace, a
   assert.ok(seen >= 27, 'saw lifecycle events across the board, got ' + seen);
 });
 
-test('ruleId attribution is deterministic across repeated runs of the real posts.json', () => {
+test('patternId attribution is deterministic across repeated runs of the real posts.json', () => {
   const posts = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'posts.json'), 'utf8'));
   const signature = duels => duels.map(d =>
-    collectEvents(d).map(e => `${d.id}:${e.kind}:${e.ruleId}:${JSON.stringify(e.trace)}`).join('|')
+    collectEvents(d).map(e => `${d.id}:${e.kind}:${e.patternId}:${JSON.stringify(e.trace)}`).join('|')
   ).join('\n');
   const a = signature(computeDuels(posts));
   const b = signature(computeDuels(posts));
-  assert.strictEqual(a, b, 'two runs produce identical ruleId + trace output');
+  assert.strictEqual(a, b, 'two runs produce identical patternId + trace output');
   assert.ok(/R\d+/.test(a), 'signature contains rule ids');
 });
 

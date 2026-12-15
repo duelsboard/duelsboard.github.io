@@ -214,9 +214,9 @@ test('renderAllDuels wires into #all-duels-container and renders badge/outcome',
   const fixtures = [
     { id: 1, participants: ['Alice', 'Bob'], status: 'ended', outcome: 'win',
       winner: 'Alice', startDate: '2024-05-03T07:53:35-0400', duration: 13, checkInCount: 4,
-      sparkline: { weeks: [1, 0], recentDays: [0, 1, 0, 0, 0, 0, 0] } },
+      cadence: { weeks: [1, 0], recentDays: [0, 1, 0, 0, 0, 0, 0] } },
     { id: 2, participants: ['Carol', 'Dave'], status: 'active', outcome: '', winner: null,
-      startDate: '2024-06-06T12:15:22-0400', duration: 31, checkInCount: 10, sparkline: null },
+      startDate: '2024-06-06T12:15:22-0400', duration: 31, checkInCount: 10, cadence: null },
   ];
   const t = renderAllDuels(fixtures);
   assert.ok(t, 'returns a controller');
@@ -237,7 +237,7 @@ test('cellless outcome/winner render no header/row cell but stay as sort options
   const fixtures = [
     { id: 1, participants: ['Alice', 'Bob'], status: 'ended', outcome: 'win', winner: 'Alice',
       startDate: '2024-05-03T07:53:35-0400', duration: 13, checkInCount: 4,
-      sparkline: { weeks: [1, 0], recentDays: [0, 1] } },
+      cadence: { weeks: [1, 0], recentDays: [0, 1] } },
   ];
   const t = renderAllDuels(fixtures);
   const container = document.getElementById('all-duels-container');

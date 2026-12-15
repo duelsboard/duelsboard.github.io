@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rules": [
+  "patterns": [
     {
       "id": "R1",
       "group": "start",

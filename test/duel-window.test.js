@@ -2,15 +2,15 @@
 'use strict';
 
 // Duel-anchored tempo window (v10) — verifies the SINGLE-SOURCE geometry from
-// tempo-core.js used by both the pipeline (scripts/duels.js computes COUNTS with
+// cadence-core.js used by both the pipeline (scripts/duels.js computes COUNTS with
 // decompose) and the client renderer (app.js rebuilds tooltip DATES with the
 // SAME decompose), then checks the §3/§9 decomposition edge cases against
-// computeSparklineFromPosts.
+// computeCadenceFromPosts.
 
 const assert = require('assert');
-const { computeSparklineFromPosts, binRanges, duelWindow } = require('../scripts/duels');
+const { computeCadenceFromPosts, binRanges, duelWindow } = require('../scripts/duels');
 const app = require('../app.js');
-const { decompose } = require('../tempo-core.js');
+const { decompose } = require('../cadence-core.js');
 
 const DAY = 86400;          // seconds
 let passed = 0;
@@ -30,7 +30,7 @@ function canon(R) { return JSON.stringify(RANGES.map(k => R[k])); }
 const NOW = Y(2026, 5, 20, 12);   // 2026-06-20 12:00 local
 
 // Helper: build a duel + check-in posts and run the pipeline path.
-function sparklineOf(spec) {
+function cadenceOf(spec) {
   const duel = {
     participants: ['A', 'B'],
     startEpoch: spec.left - DAY,
@@ -39,7 +39,7 @@ function sparklineOf(spec) {
   };
   const posts = (spec.checkins || []).map((t, i) => ({ author: 'A', epoch: t, body: 'check-in', number: i + 1, id: i + 1 }));
   // refEpoch == board "now"; a live duel's right edge extends here.
-  return computeSparklineFromPosts(duel, posts, spec.now != null ? spec.now : NOW);
+  return computeCadenceFromPosts(duel, posts, spec.now != null ? spec.now : NOW);
 }
 function lens(sp) {
   return {
@@ -54,7 +54,7 @@ const sum = a => (a || []).reduce((s, x) => s + x, 0);
 console.log('\nduel-window (v10)');
 
 // ===== (1) decompose SINGLE-SOURCE: §9 edge cases from the shared module =====
-test('decompose single-source: §9 edge cases verified against tempo-core.js', () => {
+test('decompose single-source: §9 edge cases verified against cadence-core.js', () => {
   const edges = [
     [Y(2024, 5, 12, 9), Y(2024, 5, 12, 18)],              // single day
     [Y(2024, 5, 10), Y(2024, 5, 14)],                     // < 7 days
@@ -83,7 +83,7 @@ test('decompose single-source: §9 edge cases verified against tempo-core.js', (
 // ===== (2) single-day duel -> exactly 1 recentDays bucket, nothing else =====
 test('single-day duel -> exactly 1 recentDays bucket, no weeks/months/years', () => {
   const day = Y(2024, 5, 12);
-  const sp = sparklineOf({ status: 'ended', left: day, right: day, checkins: [day + 3600, day + 7200] });
+  const sp = cadenceOf({ status: 'ended', left: day, right: day, checkins: [day + 3600, day + 7200] });
   const L = lens(sp);
   assert.strictEqual(L.recentDays, 1, 'one day bucket');
   assert.strictEqual(L.weeks, 0, 'no weeks');
@@ -96,7 +96,7 @@ test('single-day duel -> exactly 1 recentDays bucket, no weeks/months/years', ()
 test('span < 7 days -> day buckets only (no weeks/months/years)', () => {
   const start = Y(2024, 5, 10);
   const end = Y(2024, 5, 14);            // inclusive 5-day span
-  const sp = sparklineOf({ status: 'ended', left: start, right: end, checkins: [start, end] });
+  const sp = cadenceOf({ status: 'ended', left: start, right: end, checkins: [start, end] });
   const L = lens(sp);
   assert.strictEqual(L.recentDays, 5, '5 inclusive calendar-day buckets');
   assert.strictEqual(L.weeks, 0);
@@ -139,7 +139,7 @@ test('"1 year 1 week 3 days" span -> 1 year, 1 week, 3 day buckets', () => {
 test('active duel -> window.live true and right edge = now (grey trail allowed)', () => {
   const firstCI = NOW - 10 * DAY;
   const lastCI = NOW - 4 * DAY;           // idle since here, but still "live"
-  const sp = sparklineOf({ status: 'active', now: NOW, left: firstCI, right: lastCI, checkins: [firstCI, lastCI] });
+  const sp = cadenceOf({ status: 'active', now: NOW, left: firstCI, right: lastCI, checkins: [firstCI, lastCI] });
   assert.ok(sp.window, 'window present');
   assert.strictEqual(sp.window.live, true, 'active duel -> live');
   // Right edge aligned to local midnight of NOW.
@@ -156,7 +156,7 @@ test('active duel -> window.live true and right edge = now (grey trail allowed)'
 test('ended duel -> window.live false and right edge = last check-in (no trail past it)', () => {
   const firstCI = NOW - 20 * DAY;
   const lastCI = NOW - 6 * DAY;
-  const sp = sparklineOf({ status: 'ended', now: NOW, left: firstCI, right: lastCI, checkins: [firstCI, lastCI] });
+  const sp = cadenceOf({ status: 'ended', now: NOW, left: firstCI, right: lastCI, checkins: [firstCI, lastCI] });
   assert.ok(sp.window, 'window present');
   assert.strictEqual(sp.window.live, false, 'ended duel -> not live');
   const lastMid = new Date(lastCI * 1000); const lastMidnight = new Date(lastMid.getFullYear(), lastMid.getMonth(), lastMid.getDate());
@@ -165,12 +165,12 @@ test('ended duel -> window.live false and right edge = last check-in (no trail p
   assert.ok(sp.recentDays.A[sp.recentDays.A.length - 1] > 0, 'newest bucket holds the last check-in (no trailing grey)');
 });
 
-// ===== (7) no check-ins -> sparkline null (renderer draws nothing) =====
-test('no check-ins -> sparkline null and renderer draws nothing', () => {
+// ===== (7) no check-ins -> cadence null (renderer draws nothing) =====
+test('no check-ins -> cadence null and renderer draws nothing', () => {
   const duel = { participants: ['A', 'B'], startEpoch: NOW - 9 * DAY, endEpoch: NOW, status: 'active' };
-  const sp = computeSparklineFromPosts(duel, [], NOW);
+  const sp = computeCadenceFromPosts(duel, [], NOW);
   assert.strictEqual(sp, null, 'no check-ins -> null');
-  assert.strictEqual(app.renderTempoStrip(sp, { variant: 'compact', names: ['A', 'B'] }), '', 'renderer draws nothing for null');
+  assert.strictEqual(app.renderCadenceStrip(sp, { variant: 'compact', names: ['A', 'B'] }), '', 'renderer draws nothing for null');
 });
 
 // ===== (8) renderer rebuilds bucket dates from the stored window =====
@@ -178,8 +178,8 @@ test('renderer derives tooltip dates from the duel window (same geometry as coun
   // A 3-day ended duel: check-ins only on day 1 and day 3.
   const start = Y(2024, 5, 10);            // 2024-06-10
   const end = Y(2024, 5, 12);              // 2024-06-12
-  const sp = sparklineOf({ status: 'ended', now: NOW, left: start, right: end, checkins: [start, end] });
-  const html = app.renderTempoStrip(sp, { variant: 'compact', unit: 'check-in', names: ['A', 'B'] });
+  const sp = cadenceOf({ status: 'ended', now: NOW, left: start, right: end, checkins: [start, end] });
+  const html = app.renderCadenceStrip(sp, { variant: 'compact', unit: 'check-in', names: ['A', 'B'] });
   // Newest bucket (day 3) must be labelled by its window date, NOT today-anchored.
   assert.ok(/12 Jun 2024/.test(html), 'newest day bucket labelled 12 Jun 2024 (window-derived)');
   assert.ok(/10 Jun 2024/.test(html), 'oldest day bucket labelled 10 Jun 2024 (window-derived)');
@@ -190,7 +190,7 @@ test('no-window series keeps the today-anchored labels untouched', () => {
   const series = { recentDays: [0, 0, 0, 0, 0, 0, 1] };   // flat (user activity), no window
   const ref = new Date(NOW * 1000).getTime();             // "now" = NOW
   // The last bucket is "today" -> tempoBucketDate today-anchor gives NOW's date.
-  const html = app.renderTempoStrip(series, { variant: 'compact', unit: 'post', names: ['Carl'], nowTs: ref });
+  const html = app.renderCadenceStrip(series, { variant: 'compact', unit: 'post', names: ['Carl'], nowTs: ref });
   const refDate = new Date(NOW * 1000);
   const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const expectLabel = `${refDate.getDate()} ${M[refDate.getMonth()]} ${refDate.getFullYear()}`;

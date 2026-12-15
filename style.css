@@ -10,7 +10,7 @@
   --danger: #dc2626;
   --chart-1: #2563eb;
   --chart-2: #db2777;
-  --tempo: var(--primary);
+  --cadence: var(--primary);
   --empty: var(--border);
   --radius: 8px;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -29,7 +29,7 @@
     --danger: #f87171;
     --chart-1: #60a5fa;
     --chart-2: #f472b6;
-    --tempo: var(--primary);
+    --cadence: var(--primary);
     --empty: var(--border);
   }
 }
@@ -417,9 +417,9 @@ footer {
   color: var(--muted);
 }
 
-/* --- Tempo strip (v9) ---
+/* --- Cadence strip (v9) ---
  * Bucket size + shape encode the time scale; bucket intensity encodes count.
- * Order left→right: years │ months │ weeks │ days. See tempo-viz spec §2. */
+ * Order left→right: years │ months │ weeks │ days. See cadence-viz spec §2. */
 .t {
   display: inline-flex;
   align-items: center;
@@ -515,7 +515,7 @@ footer {
 .t__legend .t__b { cursor: default; }
 
 /* Shared tooltip (fixed, follows hovered/pinned bucket). */
-.tempo-tip {
+.cadence-tip {
   position: fixed;
   z-index: 1500;
   background: var(--fg);
@@ -532,11 +532,11 @@ footer {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.tempo-tip.is-visible { opacity: 1; }
+.cadence-tip.is-visible { opacity: 1; }
 
 /* Compact strip containers: horizontally scrollable at natural size when the
  * strip overflows (no scaling, no mid-bucket clip; touch-drag on mobile). */
-.duel-card__tempo {
+.duel-card__cadence {
   display: flex;
   align-items: center;
   min-height: 20px;
@@ -545,7 +545,7 @@ footer {
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
 }
-.col-tempo {
+.col-cadence {
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
@@ -554,7 +554,7 @@ footer {
   align-items: center;
   min-height: 20px;
 }
-.tempo-modal {
+.cadence-modal {
   padding: 0.4rem 0;
   min-width: 0;
 }
@@ -804,8 +804,8 @@ footer {
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
-/* Tempo strip: natural size, scrolls horizontally when it can't fit. */
-.table--duels .col-spark {
+/* Cadence strip: natural size, scrolls horizontally when it can't fit. */
+.table--duels .col-cadence {
   display: flex;
   align-items: center;
   min-height: 20px;
@@ -819,10 +819,10 @@ footer {
  * Visible column order (DOM = array order): id, participants, result, days,
  * status, start, end, checks, spark (the cellless outcome/winner add no track).
  * Leading heroes (id, participants, result, days) are always visible on desktop
- * AND mobile, in this same order (per-cell style.order pin). ALL visible non-tempo
+ * AND mobile, in this same order (per-cell style.order pin). ALL visible non-cadence
  * columns stay inline at every width >=520 (no intermediate hiding): the header +
  * rows carry a min-width floor, so a narrow window scrolls horizontally (see
- * .table overflow-x) instead of squeezing. The spark/tempo column is last, on its
+ * .table overflow-x) instead of squeezing. The spark/cadence column is last, on its
  * own full-width line (grid-column: 1 / -1), always visible. The <520px accordion
  * is separate.
  */
@@ -841,12 +841,12 @@ footer {
   .table--duels .table-row { min-width: 46rem; }
 }
 
-/* Tempo always on its own full-width line (never adds an inline track). */
-.table--duels .table-row .col-spark {
+/* Cadence always on its own full-width line (never adds an inline track). */
+.table--duels .table-row .col-cadence {
   grid-column: 1 / -1;
   padding-top: 0.25rem;
 }
-.table--duels .table-header .col-spark { display: none; }
+.table--duels .table-header .col-cadence { display: none; }
 
 /* Full (>=780): same 8 inline tracks, just wider participants + date columns. */
 @container (min-width: 780px) {
@@ -858,7 +858,7 @@ footer {
 }
 
 /* ============================================================
- * Ticket 05: Modal shell (user/duel), stat grid, large sparkline,
+ * Ticket 05: Modal shell (user/duel), stat grid, large cadence,
  * past-duels table. All rules additive; nothing above is touched.
  * The shell mirrors the FAQ modal pattern (.faq-overlay/.faq-modal).
  * ============================================================ */
@@ -1047,12 +1047,12 @@ footer {
 
 /* --- Participants responsive grid (mobile-first) ---
  * Column order (DOM = array order): rank, user, points, wld (W-L-D), posts,
- * streak, checkins, lastSeen, firstSeen, tempo.
+ * streak, checkins, lastSeen, firstSeen, cadence.
  * Leading heroes (rank, user, points, wld, posts) are always visible on
- * desktop AND mobile in this same order (per-cell style.order pin). ALL non-tempo
+ * desktop AND mobile in this same order (per-cell style.order pin). ALL non-cadence
  * columns stay inline at every width >=520 (no intermediate hiding): the header +
  * rows carry a min-width floor, so a narrow window scrolls horizontally (see
- * .table overflow-x) instead of squeezing. tempo is on its own full-width line.
+ * .table overflow-x) instead of squeezing. cadence is on its own full-width line.
  */
 .table--users .table-header,
 .table--users .table-row {
@@ -1066,10 +1066,10 @@ footer {
   .table--users .table-header,
   .table--users .table-row { min-width: 46rem; }
 }
-/* Tempo strip goes on its own full-width line, so it never adds an inline cell
- * beyond the grid track count. Mirrors the .table--duels .col-spark pattern. */
-.table--users .table-row .col-tempo { grid-column: 1 / -1; padding-top: 0.25rem; }
-.table--users .table-header .col-tempo { display: none; }
+/* Cadence strip goes on its own full-width line, so it never adds an inline cell
+ * beyond the grid track count. Mirrors the .table--duels .col-cadence pattern. */
+.table--users .table-row .col-cadence { grid-column: 1 / -1; padding-top: 0.25rem; }
+.table--users .table-header .col-cadence { display: none; }
 
 .table--users .col-streak { text-align: end; }
 .streak-num {
@@ -1114,10 +1114,10 @@ footer {
 .cell-label { display: none; }
 .cell-value { display: inline; }
 
-/* Always-visible tempo band: a full-width grid item (its own line) on the
+/* Always-visible cadence band: a full-width grid item (its own line) on the
  * desktop. Not a grid track — it spans (grid-column: 1 / -1). Horizontally
  * scrollable at natural size when it overflows. */
-.table.js-expandable .row-tempo {
+.table.js-expandable .row-cadence {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -1182,8 +1182,8 @@ footer {
   .cell-value { display: inline; }
   .table.js-expandable .cell-aux { display: none; }
 
-  /* Always-visible tempo band: full-width below the visible cells, scrollable. */
-  .table.js-expandable .row-tempo {
+  /* Always-visible cadence band: full-width below the visible cells, scrollable. */
+  .table.js-expandable .row-cadence {
     width: 100%;
     padding: 0.35rem 0.6rem 0.5rem;
   }

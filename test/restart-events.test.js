@@ -210,7 +210,7 @@ test('duel modal orders events chronologically and omits End for active duels', 
   const duel = {
     id: 500, participants: ['Alice', 'Bob'], status: 'active', outcome: '', winner: null,
     startDate: '2026-01-01T00:00:00Z', restarts: 1, checkInCount: 2,
-    sparkline: null,
+    cadence: null,
     startEvent: { kind: 'start', reason: 'START-REASON-ZZZ', post: ref(1, '2026-01-01T00:00:00Z') },
     restartEvents: [
       { kind: 'restart', reason: 'RESTART-REASON-YYY', post: ref(2, '2026-01-03T00:00:00Z'), restartNumber: 1 },
