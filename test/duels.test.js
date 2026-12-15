@@ -2,7 +2,7 @@
 'use strict';
 
 const assert = require('assert');
-const { computeDuels, processDuels, isCheckIn, isStart, isEnd, classifyEnd } = require('../scripts/duels');
+const { computeDuels, processDuels, isCheckIn } = require('../scripts/duels');
 
 let passed = 0;
 let failed = 0;
@@ -324,25 +324,9 @@ test('Check-in detection: random text is not a check-in', () => {
   assert.strictEqual(isCheckIn({ body: 'Hello how are you doing today everyone' }), false);
 });
 
-test('End detection: "You win" triggers end', () => {
-  const post = makePost(2, 'Bob', 'You win. I give you the victory.', 5);
-  assert.strictEqual(isEnd(post, 1, [post]), true);
-});
-
-test('End detection: "I forfeit" triggers end', () => {
-  const post = makePost(2, 'Bob', 'I forfeit the duel.', 5);
-  assert.strictEqual(isEnd(post, 1, [post]), true);
-});
-
-test('classifyEnd correctly identifies draws', () => {
-  const post = { body: "Shall we call it a draw?", number: 5, author: 'Test' };
-  assert.strictEqual(classifyEnd(post), 'draw');
-});
-
-test('classifyEnd correctly identifies concessions', () => {
-  const post = { body: "I lost the duel.", number: 5, author: 'Test' };
-  assert.strictEqual(classifyEnd(post), 'concession');
-});
+// Shallow per-branch isStart / isEnd / classifyEnd unit tests were replaced by
+// classify*-level tests in test/detection-classify.test.js (they are now projections
+// over the classifiers, tested at that seam instead).
 
 test('Multiple duels for same user (sequential) track correctly', () => {
   const posts = [
