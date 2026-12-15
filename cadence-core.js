@@ -1,5 +1,5 @@
 /**
- * Tempo-core: shared calendar decomposition for duel-window tempo geometry.
+ * Cadence-core: shared calendar decomposition for duel-window cadence geometry.
  * SINGLE SOURCE used by both the Node pipeline (scripts/duels.js) and the
  * browser renderer (app.js). Loaded as a <script> before app.js for the
  * browser, and require()'d by scripts/duels.js for Node.
@@ -57,5 +57,5 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = { decompose, midnight, DAY_SEC };
 }
 if (typeof window !== 'undefined') {
-  window.TempoCore = { decompose: decompose, midnight: midnight, DAY_SEC: DAY_SEC };
+  window.CadenceCore = { decompose: decompose, midnight: midnight, DAY_SEC: DAY_SEC };
 }

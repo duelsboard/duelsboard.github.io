@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  var RULES = [];   // populated by setRules() (app.js fetches rules.json once)
+  var RULES = [];   // populated by setRules() (app.js fetches patterns.json once)
 
   // FAQ grouping: group key -> { heading, order }. Order here IS the display order.
   var GROUPS = [
@@ -36,8 +36,8 @@
   // Build the whole Rules-reference section HTML from a rules array. Pure.
   function rulesSectionHTML(rules) {
     if (!Array.isArray(rules) || rules.length === 0) {
-      return '<section class="faq-section faq-rules"><h3>Rules reference</h3>' +
-        '<p class="faq-note">Rules are loading\u2026</p></section>';
+      return '<section class="faq-section faq-rules"><h3>Detection patterns</h3>' +
+        '<p class="faq-note">Detection patterns are loading\u2026</p></section>';
     }
     var byGroup = {};
     rules.forEach(function (r) {
@@ -46,7 +46,7 @@
       (byGroup[g] = byGroup[g] || []).push(r);
     });
 
-    var parts = ['<section class="faq-section faq-rules"><h3>Rules reference</h3>'];
+    var parts = ['<section class="faq-section faq-rules"><h3>Detection patterns</h3>'];
     GROUPS.forEach(function (grp) {
       var items = byGroup[grp.key];
       if (!items || !items.length) return;
@@ -72,7 +72,7 @@
 
   function setRules(input) {
     RULES = Array.isArray(input) ? input
-      : (input && Array.isArray(input.rules) ? input.rules : []);
+      : (input && Array.isArray(input.patterns) ? input.patterns : []);
     return RULES;
   }
 
@@ -157,7 +157,7 @@
     const container = document.createElement('div');
     container.innerHTML = FAQ_HTML;
     const overlay = container.firstElementChild;
-    // Inject the grouped Rules reference (from rules.json) into the slot.
+    // Inject the grouped Rules reference (from patterns.json) into the slot.
     const slot = overlay.querySelector('#faq-rules-slot');
     if (slot) slot.outerHTML = rulesSectionHTML(RULES);
     document.body.appendChild(overlay);
@@ -187,10 +187,10 @@
   }
 
   // Deep link: open the FAQ, expand the matching rule item, scroll it into view.
-  function openFaqRule(ruleId) {
+  function openFaqRule(patternId) {
     var overlay = openFaq();
-    if (!overlay || !ruleId) return;
-    var item = overlay.querySelector('#rule-' + ruleId);
+    if (!overlay || !patternId) return;
+    var item = overlay.querySelector('#rule-' + patternId);
     if (!item) return;
     item.open = true;
     // Scroll after layout settles; jsdom lacks scrollIntoView so guard it.

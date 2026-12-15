@@ -50,7 +50,7 @@ function computeUsers(posts) {
     const user = userMap[username];
     const activity = computeUserActivity(username, posts, refEpoch);
     if (activity) {
-      user.activity = activity;
+      user.postCadence = activity;
       user.firstPostDate = activity.firstPostDate;
     }
   }
@@ -73,7 +73,7 @@ function run(inputPath, outputPath) {
   const views = {
     meta: {
       lastUpdated: new Date().toISOString(),
-      schemaVersion: 3,
+      schemaVersion: 4,
       refEpoch: posts.length > 0 ? Math.max(...posts.map(p => p.epoch)) : Math.floor(Date.now() / 1000),
       totalPosts: posts.length,
       totalUsers: users.length

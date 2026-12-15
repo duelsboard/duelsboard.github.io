@@ -5,7 +5,7 @@
 //
 // Each desktop table is a CSS grid: one track per INLINE visible cell, on a
 // fixed number of tracks. A column that spans the full width (`grid-column:
-// 1 / -1`, e.g. the tempo strip) or is hidden (`display: none`) does NOT occupy
+// 1 / -1`, e.g. the cadence strip) or is hidden (`display: none`) does NOT occupy
 // an inline track. If a new column is added to a table without a matching grid
 // track, span rule, or hide rule, the header drifts out of alignment with the
 // rows — the bug this test exists to catch.
@@ -202,7 +202,7 @@ const duelsCols = colsFor(appSrc, 'function mountDuelsTable(', 'createTable(');
 console.log('\ntable grid alignment');
 
 test('users table (table--users): inline cells match tracks at 520 and 780', () => {
-  assert.ok(usersCols.some(c => c.cls === 'col-tempo'), 'tempo column present in users table');
+  assert.ok(usersCols.some(c => c.cls === 'col-cadence'), 'tempo column present in users table');
   assert.ok(usersCols.some(c => c.cls === 'col-wld'), 'merged W-L-D column present in users table');
   assert.ok(!usersCols.some(c => ['col-w', 'col-l', 'col-d'].includes(c.cls)),
     'the separate W/L/D columns are gone');
@@ -211,7 +211,7 @@ test('users table (table--users): inline cells match tracks at 520 and 780', () 
 });
 
 test('duels table (table--duels): inline cells match tracks at 520 and 780', () => {
-  assert.ok(duelsCols.some(c => c.cls === 'col-spark'), 'spark column present in duels table');
+  assert.ok(duelsCols.some(c => c.cls === 'col-cadence'), 'spark column present in duels table');
   assert.ok(duelsCols.some(c => c.cls === 'col-result'), 'merged Result column present in duels table');
   checkVariant('.table--duels', duelsCols, 520);
   checkVariant('.table--duels', duelsCols, 780);
@@ -287,23 +287,23 @@ test('sanity: the guard actually detects a misaligned column', () => {
   assert.ok(threw, 'guard fails when a column has no matching track/hide/span rule');
 });
 
-test('tempo is an always-visible full-width band (.row-tempo), not a hero/inline cell', () => {
-  // createTable builds a dedicated .row-tempo band appended to the row itself.
-  assert.ok(/h\(\s*'div'\s*,\s*'row-tempo'/.test(appSrc),
-    'createTable constructs a .row-tempo band element');
+test('tempo is an always-visible full-width band (.row-cadence), not a hero/inline cell', () => {
+  // createTable builds a dedicated .row-cadence band appended to the row itself.
+  assert.ok(/h\(\s*'div'\s*,\s*'row-cadence'/.test(appSrc),
+    'createTable constructs a .row-cadence band element');
   assert.ok(/bandCol[\s\S]{0,80}rowEl\.appendChild\(bandEl\)/.test(appSrc) ||
     /rowEl\.appendChild\(bandEl\)/.test(appSrc),
     'the band is appended directly to the row (not into summary/hero/detail)');
   // Both tempo columns are flagged band and NOT hero.
-  assert.ok(/key:\s*'tempo'[\s\S]{0,120}band:\s*true/.test(appSrc),
+  assert.ok(/key:\s*'cadence'[\s\S]{0,120}band:\s*true/.test(appSrc),
     'users tempo column is flagged band');
-  assert.ok(/key:\s*'sparkline'[\s\S]{0,120}band:\s*true/.test(appSrc),
-    'duels sparkline column is flagged band');
-  assert.ok(!/key:\s*'sparkline'[\s\S]{0,120}hero:\s*true/.test(appSrc),
-    'duels sparkline column is no longer hero');
+  assert.ok(/key:\s*'cadence'[\s\S]{0,120}band:\s*true/.test(appSrc),
+    'duels cadence column is flagged band');
+  assert.ok(!/key:\s*'cadence'[\s\S]{0,120}hero:\s*true/.test(appSrc),
+    'duels cadence column is no longer hero');
   // The band spans the grid on desktop (grid-column: 1 / -1).
-  assert.ok(/\.row-tempo\b[^}]*grid-column:\s*1\s*\/\s*-1/.test(CSS),
-    '.row-tempo spans the full grid width (grid-column: 1 / -1)');
+  assert.ok(/\.row-cadence\b[^}]*grid-column:\s*1\s*\/\s*-1/.test(CSS),
+    '.row-cadence spans the full grid width (grid-column: 1 / -1)');
   // Chips are gone from CSS entirely.
   assert.ok(!/row-chip/.test(CSS), 'no .row-chip / .row-chips CSS rules remain');
 });

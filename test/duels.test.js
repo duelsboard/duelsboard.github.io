@@ -269,7 +269,7 @@ test('Duel with stale status: last check-in 7-14 days ago', () => {
   assert.strictEqual(duels[0].status, 'active');
 });
 
-test('Sparkline is computed correctly', () => {
+test('Cadence is computed correctly', () => {
   const posts = [
     makeStartPost(1, 'Alice', 'Bob', 0),
     makePost(2, 'Alice', 'Check in', 1),
@@ -286,10 +286,10 @@ test('Sparkline is computed correctly', () => {
   const { duels } = processDuels(posts, users);
   assert.strictEqual(duels.length, 1);
 
-  const spark = duels[0].sparkline;
-  assert.ok(spark, 'sparkline should exist');
+  const spark = duels[0].cadence;
+  assert.ok(spark, 'cadence should exist');
   assert.ok(spark.window && spark.window.live === true,
-    'sparkline carries a live window (§2: check-ins within 7d -> active -> right edge = now)');
+    'cadence carries a live window (§2: check-ins within 7d -> active -> right edge = now)');
   assert.ok(spark.recentDays && !Array.isArray(spark.recentDays),
     'recentDays is a per-author map, not a flat array');
   const authors = Object.keys(spark.recentDays);

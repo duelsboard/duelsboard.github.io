@@ -7,8 +7,8 @@ const THREAD_PERMALINK_BASE = 'https://forum.nofap.com/index.php?threads/the-due
 
 // Single source of truth for rule metadata. The detector imports the SAME file the
 // frontend later reads (spec §4/§6). IDs are immutable; gaps allowed.
-const RULES = require('../rules.json');
-const RULE_BY_ID = Object.fromEntries(RULES.rules.map(r => [r.id, r]));
+const RULES = require('../patterns.json');
+const RULE_BY_ID = Object.fromEntries(RULES.patterns.map(r => [r.id, r]));
 
 // ===== Helpers =====
 
@@ -93,7 +93,7 @@ function applyGraceRestart(duel, post, days) {
   const kw = (norm(post.body.trim()).match(/\b(relaps\w*|reset|slipped|broke my streak|failed)\w*/i) || [''])[0];
   duel.restartEvents.push({
     kind: 'restart',
-    ruleId: 'R10',
+    patternId: 'R10',
     reason: restartReason(post, days, duel.restarts),
     trace: [
       { postNumber: post.number, author: post.author, matched: kw, detail: 'confession by participant' },
@@ -106,10 +106,10 @@ function applyGraceRestart(duel, post, days) {
 
 // End a duel, recording both the backward-compat endPost and the endEvent.
 // `post` is a raw post object (or null); it is converted to a post ref.
-function setDuelEnd(duel, reason, post, ruleId, trace) {
+function setDuelEnd(duel, reason, post, patternId, trace) {
   const ref = buildPostRef(post);
   duel.endPost = ref;
-  duel.endEvent = { kind: 'end', ruleId, reason, trace: trace || [], post: ref };
+  duel.endEvent = { kind: 'end', patternId, reason, trace: trace || [], post: ref };
 }
 
 function findLastPostBy(sorted, userIdx, duel) {
@@ -253,7 +253,7 @@ function isStart(post, idx, posts) {
 
 // Classify WHICH start branch fired, for a post already known to be a start
 // (isStart returned true). Pure labeling: it never decides start/no-start.
-// Returns { ruleId, trace } or null if no branch can be pinpointed (caller falls
+// Returns { patternId, trace } or null if no branch can be pinpointed (caller falls
 // back to a generic start rule). Mirrors isStart's branch order.
 function classifyStart(post, idx, posts) {
   const body = post.body;
@@ -267,7 +267,7 @@ function classifyStart(post, idx, posts) {
     if (!kw && /game\s+on\b/i.test(body)) kw = 'game on';
     if (!kw) { const m = body.match(/\bcan\s+duel\s+@\w+/i); if (m) kw = m[0]; }
     if (kw) {
-      return { ruleId: 'R1', trace: [
+      return { patternId: 'R1', trace: [
         { postNumber: post.number, author: post.author, matched: kw, detail: 'organizer commission (excludes #1, #1683)' },
       ] };
     }
@@ -284,7 +284,7 @@ function classifyStart(post, idx, posts) {
   ];
   for (const re of accPatterns) {
     const m = bodyN.match(re);
-    if (m) return { ruleId: 'R2', trace: [
+    if (m) return { patternId: 'R2', trace: [
       { postNumber: post.number, author: post.author, matched: m[0], detail: 'explicit acceptance' },
     ] };
   }
@@ -296,7 +296,7 @@ function classifyStart(post, idx, posts) {
       const p = recent[j];
       if (p.author !== post.author && /duel|challenge|match|fight|partner/i.test(p.body)) {
         const kw = (bodyN.match(/I'?m\s+(in|ready|up for it|down)/i) || [''])[0];
-        return { ruleId: 'R3', trace: [
+        return { patternId: 'R3', trace: [
           { postNumber: post.number, author: post.author, matched: kw, detail: 'length ' + bodyN.length + ' < 150' },
           { postNumber: p.number, author: p.author, matched: (p.body.match(/duel|challenge|match|fight|partner/i) || [''])[0], detail: (idx - (posts.indexOf(p))) + ' posts before, different author' },
         ] };
@@ -314,7 +314,7 @@ function classifyStart(post, idx, posts) {
       if (prevSame.length === 0 || !prevSame.some(p => /let'?s\s+do/i.test(p.body))) {
         const prop = proposals[proposals.length - 1];
         const kw = (bodyN.match(/let'?s\s+(do it|do this|duel|fight)/i) || [''])[0];
-        return { ruleId: 'R4', trace: [
+        return { patternId: 'R4', trace: [
           { postNumber: post.number, author: post.author, matched: kw, detail: 'length ' + bodyN.length + ' < 150' },
           { postNumber: prop.number, author: prop.author, matched: (prop.body.match(/duel|challenge|fight|match|partner|ready|available/i) || [''])[0], detail: (idx - posts.indexOf(prop)) + ' posts before, different author' },
         ] };
@@ -328,7 +328,7 @@ function classifyStart(post, idx, posts) {
   if (!kw5 && /\bI'?ll\s+duel\s+(him|her|you|@)/i.test(bodyN)) kw5 = (bodyN.match(/I'?ll duel (him|her|you|@)/i) || [''])[0];
   if (!kw5) { const m = bodyN.match(/\b(start|begin|commenc)\w*\s+(my\s+)?(first\s+)?duel\b/i); if (m) kw5 = m[0]; }
   if (!kw5 && post.author === 'ZenMode' && /\blet'?s\s+duel\b/i.test(bodyN)) kw5 = "let's duel";
-  if (kw5) return { ruleId: 'R5', trace: [
+  if (kw5) return { patternId: 'R5', trace: [
     { postNumber: post.number, author: post.author, matched: kw5, detail: 'broad start phrase' },
   ] };
 
@@ -353,7 +353,7 @@ function matchedEndKeyword(post) {
 
 // End-detection rule id from classifyEnd's type, given whether a draw/no-contest
 // phrasing is present. draw->R7, default-win->R8, else->R6 (concession).
-function endRuleId(post, type) {
+function endPatternId(post, type) {
   if (type === 'draw') return 'R7';
   if (type === 'default-win') return 'R8';
   return 'R6';
@@ -858,15 +858,15 @@ function computeDuels(posts) {
         // Deterministic rule attribution + trace for the start event.
         const reason = deriveStartReason(post);
         const cls = classifyStart(post, i, sorted);
-        let ruleId = cls && cls.ruleId ? cls.ruleId : null;
+        let patternId = cls && cls.patternId ? cls.patternId : null;
         let trace = cls && cls.trace ? cls.trace.slice() : null;
         // Directed-challenge start (author's own genuine @challenge) -> proposal R14.
-        if (ruleId && ruleId !== 'R1' && ruleId !== 'R2' && ruleId !== 'R3' && ruleId !== 'R4' &&
+        if (patternId && patternId !== 'R1' && patternId !== 'R2' && patternId !== 'R3' && patternId !== 'R4' &&
             reason.indexOf('Challenge issued') === 0) {
-          ruleId = 'R14';
+          patternId = 'R14';
           trace = [{ postNumber: post.number, author: post.author, matched: reason.replace(' by @' + post.author, ''), detail: 'directed @challenge by author' }];
         }
-        if (!ruleId) ruleId = 'R5';
+        if (!patternId) patternId = 'R5';
         if (!trace || trace.length === 0) {
           trace = [{ postNumber: post.number, author: post.author, matched: reason.toLowerCase(), detail: 'start detected' }];
         }
@@ -894,7 +894,7 @@ function computeDuels(posts) {
           detectionMethod: 'start-detected',
           startPost: buildPostRef(post),
           endPost: null,
-          startEvent: { kind: 'start', ruleId, reason, trace, post: buildPostRef(post) },
+          startEvent: { kind: 'start', patternId, reason, trace, post: buildPostRef(post) },
           endEvent: null,
           restartEvents: [],
         };
@@ -1199,9 +1199,9 @@ function bucketizeEpochs(epochs, refEpoch) {
 
 // ===== Duel-window tempo geometry (v10 spec §3/§10) =====
 // SINGLE SOURCE for the pipeline (counts) AND the client renderer (tooltip
-// labels). The geometry is shared via tempo-core.js (same file app.js uses).
+// labels). The geometry is shared via cadence-core.js (same file app.js uses).
 
-const { decompose, midnight, DAY_SEC } = require('../tempo-core.js');
+const { decompose, midnight, DAY_SEC } = require('../cadence-core.js');
 
 // ISO string for the LOCAL-midnight instant of `sec` (epoch seconds). Round-trips
 // exactly through new Date(iso).getTime()/1000 for the client's decompose().
@@ -1230,7 +1230,7 @@ function duelWindow(checkinSecs, status, nowSec) {
 // window + per-author integer count arrays whose LENGTHS already encode the §3
 // decomposition. Every row shares one bucket layout (§5); only intensities
 // differ. Returns null when the duel has no check-ins (renderer draws nothing).
-function computeSparklineFromPosts(duel, posts, refEpoch) {
+function computeCadenceFromPosts(duel, posts, refEpoch) {
   const D = 86400;
   const duelStart = duel.startEpoch || new Date(duel.startDate).getTime() / 1000;
   const duelEnd = duel.endEpoch || (duel.endDate ? new Date(duel.endDate).getTime() / 1000 : refEpoch);
@@ -1364,9 +1364,9 @@ function processDuels(posts, users) {
     user.activeDuelId = s.activeDuelId;
   }
 
-  // Compute sparklines, then strip internal fields
+  // Compute cadences, then strip internal fields
   for (const duel of duels) {
-    duel.sparkline = computeSparklineFromPosts(duel, posts, lastEpoch);
+    duel.cadence = computeCadenceFromPosts(duel, posts, lastEpoch);
     // Strip internal fields from output
     delete duel.startEpoch;
     delete duel.endEpoch;
@@ -1393,7 +1393,7 @@ module.exports = {
   bodyMentionNames,
   RULES,
   computeDuelStats,
-  computeSparklineFromPosts,
+  computeCadenceFromPosts,
   computeUserActivity,
   bucketizeEpochs,
   decompose,

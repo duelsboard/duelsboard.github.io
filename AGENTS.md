@@ -6,23 +6,23 @@
 
 ## Interface
 - **Offers**: the live site (`index.html` + `app.js` + `modals.js` + `faq.js` + `style.css`), rendering the data contract below; a daily auto-refresh via [cron.yml](.github/workflows/cron.yml).
-- **Needs**: [data/views.json](data/views.json) (stats + duels), [data/posts.json](data/posts.json) (source posts), [rules.json](rules.json) (rule text) — all produced/owned by `scripts/`; the forum thread reachable for scraping.
+- **Needs**: [data/views.json](data/views.json) (stats + duels), [data/posts.json](data/posts.json) (source posts), [patterns.json](patterns.json) (detection-pattern text) — all produced/owned by `scripts/`; the forum thread reachable for scraping.
 
 ### The data contract (shared with scripts/, single source of truth)
-- `data/views.json`: `{ meta, users[], duels[], activeDuels[] }`. Each duel carries lifecycle events (`startEvent`/`restartEvents`/`endEvent`) with `{ kind, ruleId, reason, trace[], post }`, a `sparkline` (per-author `years`/`months`/`weeks`/`recentDays` counts) and a duel-anchored `sparkline.window = { startIso, endIso, live }`. Each user carries `activity` (today-anchored). Bump `meta.schemaVersion` when the shape changes.
-- `rules.json`: `{ version, rules:[{ id, group, name, shortDesc, longDesc }] }`, immutable `R#` ids. Pipeline imports it (`require('../rules.json')`); the frontend fetches `/rules.json` for the modal chips + FAQ reference.
+- `data/views.json`: `{ meta, users[], duels[], activeDuels[] }`. Each duel carries lifecycle events (`startEvent`/`restartEvents`/`endEvent`) with `{ kind, patternId, reason, trace[], post }`, a `cadence` (per-author `years`/`months`/`weeks`/`recentDays` counts) and a duel-anchored `cadence.window = { startIso, endIso, live }`. Each user carries `postCadence` (today-anchored). Bump `meta.schemaVersion` when the shape changes.
+- `patterns.json`: `{ version, patterns:[{ id, group, name, shortDesc, longDesc }] }`, immutable `R#` ids. Pipeline imports it (`require('../patterns.json')`); the frontend fetches `/patterns.json` for the modal chips + FAQ reference.
 
 ## Map
 ```mermaid
 flowchart TD
   T[Forum thread HTML] -->|scrape.js incremental| P[posts.json]
   P -->|duels.js detect + attribute| V[views.json]
-  R[rules.json] -->|ids + text| D[duels.js]
+  R[patterns.json] -->|ids + text| D[duels.js]
   D --> V
-  V -->|app.js createTable / renderTempoStrip| UI[Tables + tempo strips]
-  V --> M[modals.js duel/user modals + rule popovers]
-  R --> F[faq.js rules reference]
+  V -->|app.js createTable / renderCadenceStrip| UI[Tables + cadence strips]
+  V --> M[modals.js duel/user modals + pattern popovers]
+  R --> F[faq.js detection patterns]
   W[cron.yml daily 06:00 UTC] -->|scrape + pipeline, commit to main| V
   V -.-> G[GitHub Pages serves main]
 ```
-Pipeline (`scripts/`) regenerates `data/` on a daily cron that commits only data to `main`; the frontend reads that data and never mutates it. The shared calendar math (`decompose`) lives once in `tempo-core.js`, loaded by both `app.js` (a browser `<script>`) and `scripts/duels.js` (`require`) — no bundler, one source.
+Pipeline (`scripts/`) regenerates `data/` on a daily cron that commits only data to `main`; the frontend reads that data and never mutates it. The shared calendar math (`decompose`) lives once in `cadence-core.js`, loaded by both `app.js` (a browser `<script>`) and `scripts/duels.js` (`require`) — no bundler, one source.

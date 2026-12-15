@@ -187,10 +187,10 @@ test('participants default-sorts by currentStreak desc', () => {
 const ACT_USER = { username: 'alice', checkIns: 40, totalPosts: 80, wins: 3, losses: 1,
   draws: 2, points: 42, currentStreak: 5, firstSeen: '2024-01-01T00:00:00Z',
   lastSeen: '2024-06-01T00:00:00Z',
-  activity: { recentDays: [1, 2, 0, 3], weeks: [2, 1], months: [5], years: [9] } };
+  postCadence: { recentDays: [1, 2, 0, 3], weeks: [2, 1], months: [5], years: [9] } };
 const ACT_DUEL = { id: 7, participants: ['alice', 'bob'], status: 'ended', outcome: 'win',
   winner: 'alice', startDate: '2024-05-01T00:00:00Z', duration: 13, checkInCount: 6,
-  sparkline: { recentDays: { alice: [1, 0, 2], bob: [0, 1, 1] }, years: { alice: [3], bob: [2] } } };
+  cadence: { recentDays: { alice: [1, 0, 2], bob: [0, 1, 1] }, years: { alice: [3], bob: [2] } } };
 
 test('mobile rows produce NO .row-chips / .row-chip node (users + duels)', () => {
   const u = renderParticipants([ACT_USER]).getRowEls()[0];
@@ -216,7 +216,7 @@ function heroLabelMap(row, classes) {
 test('users hero cells each carry a .cell-label matching the column label', () => {
   const row = renderParticipants([ACT_USER]).getRowEls()[0];
   assert.deepStrictEqual(heroLabelMap(row, ['col-rank', 'col-name', 'col-points', 'col-wld', 'col-posts']),
-    { 'col-rank': '#', 'col-name': 'User', 'col-points': 'Points', 'col-wld': 'W-L-D',
+    { 'col-rank': '#', 'col-name': 'Participant', 'col-points': 'Points', 'col-wld': 'W-L-D',
       'col-posts': 'Posts' },
     'every visible (hero) users column is named');
 });
@@ -249,8 +249,8 @@ test('cellless outcome/winner render nowhere (no hero, no detail)', () => {
 
 // ================= always-visible full-width tempo band =================
 function checkTempoBand(row, cls) {
-  const band = row.querySelector('.row-tempo');
-  assert.ok(band, 'a .row-tempo band exists');
+  const band = row.querySelector('.row-cadence');
+  assert.ok(band, 'a .row-cadence band exists');
   assert.ok(band.classList.contains(cls), 'band keeps the column class ' + cls);
   assert.strictEqual(band.parentElement.classList.contains('table-row'), true,
     'band is a direct child of the row (not inside summary/hero/detail)');
@@ -259,28 +259,28 @@ function checkTempoBand(row, cls) {
   assert.ok(band.querySelector('.t__b'), 'band renders tempo buckets');
 }
 
-test('users row shows a full-width .row-tempo band from activity (not in hero/detail)', () => {
+test('users row shows a full-width .row-cadence band from activity (not in hero/detail)', () => {
   const row = renderParticipants([ACT_USER]).getRowEls()[0];
-  checkTempoBand(row, 'col-tempo');
-  assert.strictEqual(row.querySelector('.row-detail .col-tempo'), null,
+  checkTempoBand(row, 'col-cadence');
+  assert.strictEqual(row.querySelector('.row-detail .col-cadence'), null,
     'tempo does not also appear as a detail item');
 });
 
-test('duels row shows a full-width .row-tempo band from sparkline (not in hero/detail)', () => {
+test('duels row shows a full-width .row-cadence band from cadence (not in hero/detail)', () => {
   const row = renderAllDuels([ACT_DUEL]).getRowEls()[0];
-  checkTempoBand(row, 'col-spark');
-  assert.strictEqual(row.querySelector('.row-hero .col-spark'), null,
-    'sparkline is no longer a hero cell');
+  checkTempoBand(row, 'col-cadence');
+  assert.strictEqual(row.querySelector('.row-hero .col-cadence'), null,
+    'cadence is no longer a hero cell');
 });
 
 // ---- mobile tap on the timeline band must NOT expand the accordion ----
-// The .row-tempo band is a direct child of the row, so its click bubbles into the
+// The .row-cadence band is a direct child of the row, so its click bubbles into the
 // row's expand-toggle handler. On the accordion (mobile) that would both show the
 // shared tooltip AND wrongly expand the row. The band tap must show tooltip only.
 test('tapping the timeline band shows info only — does NOT expand the row; hero tap still toggles', () => {
   const t = renderAllDuels([ACT_DUEL]);
   const row = t.getRowEls()[0];
-  const band = row.querySelector('.row-tempo');
+  const band = row.querySelector('.row-cadence');
   const bucket = band && band.querySelector('.t__b');
   assert.ok(band, 'timeline band present in the row');
   assert.ok(bucket, 'timeline band renders a tappable bucket');
@@ -353,10 +353,10 @@ function detailValueByLabel(row, label) {
 test('duels detail includes End: em-dash for an active duel, a date for an ended one', () => {
   const active = { id: 11, participants: ['a', 'b'], status: 'active', outcome: '', winner: null,
     startDate: '2026-11-27T12:00:00Z', duration: 5, checkInCount: 3,
-    sparkline: { recentDays: { a: [1], b: [0] } } };
+    cadence: { recentDays: { a: [1], b: [0] } } };
   const ended = { id: 12, participants: ['a', 'b'], status: 'ended', outcome: 'win', winner: 'a',
     startDate: '2024-05-03T12:00:00Z', endDate: '2024-05-16T12:00:00Z', duration: 13, checkInCount: 4,
-    sparkline: { recentDays: { a: [1], b: [0] } } };
+    cadence: { recentDays: { a: [1], b: [0] } } };
   const rActive = renderAllDuels([active]).getRowEls()[0];
   assert.strictEqual(detailValueByLabel(rActive, 'End'), '\u2014',
     'active duel (no endDate) shows an em-dash in the End detail row');

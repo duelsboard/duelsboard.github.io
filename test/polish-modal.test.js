@@ -43,10 +43,10 @@ const modals = require('../modals.js');
 const FIXTURE_DUELS = [
   { id: 1, participants: ['Alice', 'Bob'], status: 'ended', outcome: 'win', winner: 'Alice',
     startDate: '2024-05-03T07:53:35-0400', duration: 13, checkInCount: 4, restarts: 0,
-    sparkline: { weeks: [1, 0], recentDays: [0, 1, 0, 0, 0, 0, 0] } },
+    cadence: { weeks: [1, 0], recentDays: [0, 1, 0, 0, 0, 0, 0] } },
   { id: 2, participants: ['Alice', 'Carol'], status: 'ended', outcome: 'draw', winner: null,
     startDate: '2024-06-06T12:15:22-0400', duration: 31, checkInCount: 10, restarts: 0,
-    sparkline: null },
+    cadence: null },
 ];
 const USER = { username: 'Alice', checkIns: 12, totalPosts: 30,
   firstSeen: '2024-07-18T16:08:09-0400', lastSeen: '2026-11-24T17:28:00-0500',
@@ -79,10 +79,10 @@ test('user-modal past-duels table is expandable (.row-summary present)', () => {
 // ================= 2. column order (shared builder) =================
 // Visible header order: the merged Result column replaces the old separate
 // Outcome + Winner header cells. outcome/winner are cellless — no header cell —
-// but remain sort options (checked separately below). The Timeline (tempo) band
+// but remain sort options (checked separately below). The Cadence (tempo) band
 // stays a (CSS-hidden) header cell, so it still appears in the DOM header list.
 const DUELS_ORDER = ['ID', 'Participants', 'Result', 'Days',
-  'Status', 'Start', 'End', 'Checks', 'Timeline'];
+  'Status', 'Start', 'End', 'Checks', 'Cadence'];
 
 test('all-duels table headers lead with ID, Participants, Result (shared order)', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }

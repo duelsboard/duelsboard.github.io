@@ -9,7 +9,7 @@ const assert = require('assert');
 const path = require('path');
 const {
   bucketizeEpochs,
-  computeSparklineFromPosts,
+  computeCadenceFromPosts,
   computeUserActivity,
 } = require('../scripts/duels');
 const app = require('../app.js');
@@ -42,7 +42,7 @@ function checkIn(author, offsetDays, extra) {
   return Object.assign({ author, epoch: REF - offsetDays * DAY, body: 'check-in' }, extra || {});
 }
 
-console.log('\ntempo strip');
+console.log('\ncadence strip');
 
 // ---- (a) per-author split (duel-anchored window, v10) --------------------
 test('per-author split: duel-anchored window -> one bucket per span day, A>0 / B all-zero', () => {
@@ -58,7 +58,7 @@ test('per-author split: duel-anchored window -> one bucket per span day, A>0 / B
     checkIn('Alice', 2),
     checkIn('Alice', 2),   // two on the same (earlier) day -> count of 2
   ];
-  const spark = computeSparklineFromPosts(duel, posts, REF);
+  const spark = computeCadenceFromPosts(duel, posts, REF);
 
   assert.ok(spark.window, 'duel-anchored window present');
   assert.strictEqual(spark.window.live, false, 'ended duel -> not live');
@@ -76,13 +76,13 @@ test('per-author split: duel-anchored window -> one bucket per span day, A>0 / B
   assert.strictEqual(spark.years, undefined, 'no years (span < 7 days)');
 });
 
-test('no check-ins -> duel sparkline is null (renders nothing)', () => {
+test('no check-ins -> duel cadence is null (renders nothing)', () => {
   const duel = { participants: ['Alice', 'Bob'], startEpoch: REF - 3 * DAY, endEpoch: REF, status: 'ended' };
   const posts = [
     { author: 'Alice', epoch: REF - 1 * DAY, body: 'a long ordinary reply about duel strategy with plenty of unrelated words here and no marker at all whatsoever' },
   ];
-  const spark = computeSparklineFromPosts(duel, posts, REF);
-  assert.strictEqual(spark, null, 'duel with no check-ins yields null sparkline');
+  const spark = computeCadenceFromPosts(duel, posts, REF);
+  assert.strictEqual(spark, null, 'duel with no check-ins yields null cadence');
 });
 
 // ---- (b) adaptive cascade -------------------------------------------------
@@ -114,20 +114,20 @@ test('adaptive cascade: short (<7-day) activity produces no weeks/months/years',
 
 // ---- (c) intensity mapping -----------------------------------------------
 test('intensity: a day bucket with 3 check-ins is full opacity, with 1 is 55%', () => {
-  const color = 'var(--tempo)';
+  const color = 'var(--cadence)';
   assert.strictEqual(
     app.tempoBucketStyle(3, 'd', color),
-    'color-mix(in srgb, var(--tempo) 100%, transparent)',
+    'color-mix(in srgb, var(--cadence) 100%, transparent)',
     '3 day check-ins -> 100%');
   assert.strictEqual(
     app.tempoBucketStyle(1, 'd', color),
-    'color-mix(in srgb, var(--tempo) 55%, transparent)',
+    'color-mix(in srgb, var(--cadence) 55%, transparent)',
     '1 day check-in -> 55%');
   assert.strictEqual(app.tempoBucketStyle(0, 'd', color), 'var(--empty)', 'empty -> --empty');
   // spot-check week tier boundary
   assert.strictEqual(
     app.tempoBucketStyle(4, 'w', color),
-    'color-mix(in srgb, var(--tempo) 100%, transparent)');
+    'color-mix(in srgb, var(--cadence) 100%, transparent)');
 });
 
 // ---- (d) per-user activity counts ALL posts ------------------------------
@@ -152,12 +152,12 @@ test('per-user activity counts ALL posts, not only check-ins', () => {
 });
 
 // ---- (e) compact sums two users per scale --------------------------------
-test('renderTempoStrip compact sums the two users per scale', () => {
+test('renderCadenceStrip compact sums the two users per scale', () => {
   const series = {
     recentDays: { Alice: [0, 0, 0, 0, 0, 0, 3], Bob: [0, 0, 0, 0, 0, 0, 1] },
     weeks: { Alice: [1, 0, 2], Bob: [0, 1, 1] },
   };
-  const html = app.renderTempoStrip(series, {
+  const html = app.renderCadenceStrip(series, {
     variant: 'compact', unit: 'check-in', names: ['Alice', 'Bob'], nowTs: REF_MS,
   });
   assert.ok(html, 'compact html produced');
@@ -166,7 +166,7 @@ test('renderTempoStrip compact sums the two users per scale', () => {
   // Alice last day 3 + Bob last day 1 = 4 check-ins combined -> tooltip "combined 4 check-ins"
   assert.ok(/combined 4 check-ins/.test(html), 'summed last-day bucket shows 4');
   // Summed intensity for 4 (>=3) -> full opacity.
-  assert.ok(html.includes('color-mix(in srgb, var(--tempo) 100%, transparent)'),
+  assert.ok(html.includes('color-mix(in srgb, var(--cadence) 100%, transparent)'),
     'summed bucket of 4 renders full opacity');
 });
 
@@ -181,12 +181,12 @@ test('tempoSumScales sums element-wise and right-anchors differing lengths', () 
 });
 
 // ---- (f) rich renders one row per participant + legend -------------------
-test('renderTempoStrip rich renders one row per participant with chart colors and a legend', () => {
+test('renderCadenceStrip rich renders one row per participant with chart colors and a legend', () => {
   const series = {
     recentDays: { KOmega: [0, 0, 1, 0, 2, 0, 0], timonk: [1, 0, 0, 0, 0, 3, 0] },
     weeks: { KOmega: [1, 1], timonk: [0, 2] },
   };
-  const html = app.renderTempoStrip(series, {
+  const html = app.renderCadenceStrip(series, {
     variant: 'rich', unit: 'check-in', names: ['KOmega', 'timonk'], nowTs: REF_MS,
   });
   const rowMatches = html.match(/class="t__row"/g) || [];
@@ -214,10 +214,10 @@ test('tooltip label formats match spec (day / cross-month week / month / year)',
   assert.strictEqual(app.tempoLabel(new Date(2024, 4, 28), 'w'), '28 May \u2013 3 Jun 2024');
 });
 
-test('renderTempoStrip returns empty string for null/no-data series', () => {
-  assert.strictEqual(app.renderTempoStrip(null, { variant: 'compact' }), '');
+test('renderCadenceStrip returns empty string for null/no-data series', () => {
+  assert.strictEqual(app.renderCadenceStrip(null, { variant: 'compact' }), '');
   const empty = { recentDays: { A: [0, 0, 0, 0, 0, 0, 0] }, weeks: { A: [0, 0] } };
-  assert.strictEqual(app.renderTempoStrip(empty, { variant: 'compact', names: ['A'] }), '');
+  assert.strictEqual(app.renderCadenceStrip(empty, { variant: 'compact', names: ['A'] }), '');
 });
 
 console.log(`\n  ${passed} passed, ${failed} failed\n`);

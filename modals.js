@@ -60,16 +60,16 @@
 
   /* ---------- module state ---------- */
   var DATA = null;          // full views.json, set by setData()
-  var RULES = {};           // id -> rule, built by setRules() from rules.json
+  var RULES = {};           // id -> rule, built by setRules() from patterns.json
   var currentOverlay = null;
   var activePopover = null; // { el, trigger } — at most one popover at a time
 
-  // id -> rule lookup from rules.json (array or {rules:[...]}). Tolerant: a
+  // id -> rule lookup from patterns.json (array or {rules:[...]}). Tolerant: a
   // missing/empty input leaves the lookup empty so line 2 degrades gracefully.
   function setRules(input) {
     RULES = {};
     var list = Array.isArray(input) ? input
-      : (input && Array.isArray(input.rules) ? input.rules : null);
+      : (input && Array.isArray(input.patterns) ? input.patterns : null);
     if (!list) return RULES;
     list.forEach(function (r) {
       if (r && r.id) RULES[r.id] = r;
@@ -110,7 +110,7 @@
   // Compact duel card, mirroring the active-duels card markup from app.js.
   function duelCardHTML(duel) {
     var escapeHtml = dep('escapeHtml');
-    var renderTempoStrip = dep('renderTempoStrip');
+    var renderCadenceStrip = dep('renderCadenceStrip');
     var timeAgoShort = dep('timeAgoShort');
     var stale = duel.status === 'stale';
     var lastCI = duel.lastCheckIn && timeAgoShort
@@ -131,7 +131,7 @@
       '</div>' +
       '<div class="duel-card__day"><span class="duel-card__day-num">' + (duel.duration || 0) + '</span>' +
         '<span class="duel-card__day-label">' + (duel.duration === 1 ? 'day' : 'days') + '</span></div>' +
-      '<div class="duel-card__tempo">' + (renderTempoStrip ? renderTempoStrip(duel.sparkline, { variant: 'compact', unit: 'check-in', names: duel.participants }) : '') + '</div>' +
+      '<div class="duel-card__cadence">' + (renderCadenceStrip ? renderCadenceStrip(duel.cadence, { variant: 'compact', unit: 'check-in', names: duel.participants }) : '') + '</div>' +
       '<div class="duel-card__last">Last check-in: ' + lastCI + '</div>' +
     '</div>';
   }
@@ -149,7 +149,7 @@
   function buildUserModal(user, duels) {
     var escapeHtml = dep('escapeHtml');
     var formatDate = dep('formatDate');
-    var renderTempoStrip = dep('renderTempoStrip');
+    var renderCadenceStrip = dep('renderCadenceStrip');
 
     var ownDuels = (duels || []).filter(function (d) {
       return d.participants && d.participants.indexOf(user.username) !== -1;
@@ -189,13 +189,13 @@
       : '';
 
     var colorMap = {};
-    colorMap[user.username] = 'var(--tempo)';
-    var activityInner = renderTempoStrip
-      ? renderTempoStrip(user.activity, { variant: 'rich', unit: 'post', names: [user.username], colorMap: colorMap })
+    colorMap[user.username] = 'var(--cadence)';
+    var activityInner = renderCadenceStrip
+      ? renderCadenceStrip(user.postCadence, { variant: 'rich', unit: 'post', names: [user.username], colorMap: colorMap })
       : '';
     var activityBlock = activityInner
-      ? '<section class="modal-section"><h3>Thread activity</h3>' +
-        '<div class="tempo-modal">' + activityInner + '</div></section>'
+      ? '<section class="modal-section"><h3>Post cadence</h3>' +
+        '<div class="cadence-modal">' + activityInner + '</div></section>'
       : '';
 
     overlay.innerHTML =
@@ -254,14 +254,14 @@
         (opts.reason ? '<span class="event-reason">' + escapeHtml(opts.reason) + '</span>' : '') +
       '</div>';
     }
-    // Line 2: rule attribution chip + Learn more (only when a ruleId is present).
-    if (opts.ruleId) {
-      var rule = RULES[opts.ruleId];
+    // Line 2: rule attribution chip + Learn more (only when a patternId is present).
+    if (opts.patternId) {
+      var rule = RULES[opts.patternId];
       var shortHint = rule && rule.shortDesc ? ' title="' + attrEsc(rule.shortDesc) + '"' : '';
       top += '<div class="post-card__rule">' +
-        '<span class="rule-chip"' + shortHint + '>Rule ' + escapeHtml(opts.ruleId) + '</span>' +
+        '<span class="rule-chip"' + shortHint + '>Rule ' + escapeHtml(opts.patternId) + '</span>' +
         '<button type="button" class="rule-learn-more" aria-haspopup="dialog" aria-expanded="false" ' +
-          'data-rule-id="' + attrEsc(opts.ruleId) + '" data-trace="' + attrEsc(JSON.stringify(opts.trace || [])) + '">' +
+          'data-rule-id="' + attrEsc(opts.patternId) + '" data-trace="' + attrEsc(JSON.stringify(opts.trace || [])) + '">' +
           'Learn more</button>' +
       '</div>';
     }
@@ -281,7 +281,7 @@
 
   // Chronological timeline of a duel's lifecycle events (start, restarts, end).
   // Falls back to legacy startPost/endPost when the event fields are absent.
-  function duelTimelineHTML(duel) {
+  function duelEventsHTML(duel) {
     var events = [];
     if (duel.startEvent && duel.startEvent.post) events.push(duel.startEvent);
     if (Array.isArray(duel.restartEvents)) {
@@ -310,7 +310,7 @@
       var variant = kind === 'start' ? 'start'
         : kind === 'restart' ? 'restart'
         : endVariant(duel);
-      return postCardHTML(e.post, variant, { kind: kind, label: label, reason: e.reason, ruleId: e.ruleId, trace: e.trace });
+      return postCardHTML(e.post, variant, { kind: kind, label: label, reason: e.reason, patternId: e.patternId, trace: e.trace });
     }).join('');
 
     return '<section class="modal-section"><h3>Duel timeline</h3>' + cards + '</section>';
@@ -333,16 +333,16 @@
     return 'post #' + pn + ' ' + au + ' \u2192 ' + matched + detail;
   }
 
-  // Build the "Learn more" popover inner HTML. Pure: (ruleId, trace[]) in.
+  // Build the "Learn more" popover inner HTML. Pure: (patternId, trace[]) in.
   //   (a) static shortDesc  (b) monospace "Debug" trace block  (c) FAQ deep link.
-  function buildRulePopoverHTML(ruleId, trace) {
+  function buildRulePopoverHTML(patternId, trace) {
     var escapeHtml = dep('escapeHtml') || function (s) { return String(s); };
-    var rule = RULES[ruleId];
+    var rule = RULES[patternId];
     var shortDesc = rule && rule.shortDesc ? rule.shortDesc : '';
     var lines = (trace || []).map(traceLine);
     var debug = lines.length ? lines.join('\n') : '\u2014';
     return '<div class="rule-popover__head">' +
-        '<span class="rule-chip">Rule ' + escapeHtml(ruleId) + '</span>' +
+        '<span class="rule-chip">Rule ' + escapeHtml(patternId) + '</span>' +
         (rule && rule.name ? '<span class="rule-popover__name">' + escapeHtml(rule.name) + '</span>' : '') +
         '<button type="button" class="rule-popover__close" aria-label="Close">\u00d7</button>' +
       '</div>' +
@@ -352,7 +352,7 @@
           '<div class="rule-popover__trace-title">Debug</div>' +
           '<pre class="rule-popover__debug">' + escapeHtml(debug) + '</pre>' +
         '</div>' +
-        '<a href="#rule-' + attrEsc(ruleId) + '" class="rule-popover__faq" data-rule-ref="' + attrEsc(ruleId) + '">Full definition in FAQ \u2192</a>' +
+        '<a href="#rule-' + attrEsc(patternId) + '" class="rule-popover__faq" data-rule-ref="' + attrEsc(patternId) + '">Full definition in FAQ \u2192</a>' +
       '</div>';
   }
 
@@ -406,20 +406,20 @@
     closePopover();
     if (typeof document === 'undefined') return;
 
-    var ruleId = trigger.getAttribute('data-rule-id');
+    var patternId = trigger.getAttribute('data-rule-id');
     var trace = [];
     try { trace = JSON.parse(trigger.getAttribute('data-trace') || '[]'); } catch (e) { trace = []; }
 
     var el = document.createElement('div');
     el.className = 'rule-popover';
     el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-label', 'Rule ' + ruleId + ' details');
-    el.innerHTML = buildRulePopoverHTML(ruleId, trace);
+    el.setAttribute('aria-label', 'Rule ' + patternId + ' details');
+    el.innerHTML = buildRulePopoverHTML(patternId, trace);
 
     document.body.appendChild(el);
     positionPopover(el, trigger);
     trigger.setAttribute('aria-expanded', 'true');
-    activePopover = { el: el, trigger: trigger, ruleId: ruleId };
+    activePopover = { el: el, trigger: trigger, patternId: patternId };
 
     // Close button.
     var closeBtn = el.querySelector('.rule-popover__close');
@@ -429,7 +429,7 @@
     var faqLink = el.querySelector('.rule-popover__faq');
     if (faqLink) faqLink.addEventListener('click', function (e) {
       e.preventDefault();
-      var id = faqLink.getAttribute('data-rule-ref') || ruleId;
+      var id = faqLink.getAttribute('data-rule-ref') || patternId;
       closePopover();
       if (typeof window !== 'undefined' && typeof window.openFaqRule === 'function') {
         window.openFaqRule(id);
@@ -450,7 +450,7 @@
     var escapeHtml = dep('escapeHtml');
     var formatDate = dep('formatDate');
     var capitalize = dep('capitalize');
-    var renderTempoStrip = dep('renderTempoStrip');
+    var renderCadenceStrip = dep('renderCadenceStrip');
     var timeAgoShort = dep('timeAgoShort');
 
     var ended = duel.status === 'ended';
@@ -475,7 +475,7 @@
       ? statCell('Winner', '<a href="#user/' + encodeURIComponent(duel.winner) + '" class="duel-user">' + escapeHtml(duel.winner) + '</a>', '', '')
       : '';
 
-    var timeline = duelTimelineHTML(duel);
+    var timeline = duelEventsHTML(duel);
 
     var overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
@@ -504,8 +504,8 @@
             statCell('Last check-in', lastCI, '', '') +
             winnerStat +
           '</div>' +
-          '<section class="modal-section"><h3>Pair activity</h3>' +
-            '<div class="tempo-modal">' + (renderTempoStrip ? renderTempoStrip(duel.sparkline, {
+          '<section class="modal-section"><h3>Check-in cadence</h3>' +
+            '<div class="cadence-modal">' + (renderCadenceStrip ? renderCadenceStrip(duel.cadence, {
               variant: 'rich', unit: 'check-in', names: duel.participants,
               colorMap: buildDuelColorMap(duel.participants)
             }) : '') + '</div>' +
@@ -653,7 +653,7 @@
       buildUserModal: buildUserModal,
       buildDuelModal: buildDuelModal,
       buildNotFoundModal: buildNotFoundModal,
-      duelTimelineHTML: duelTimelineHTML,
+      duelEventsHTML: duelEventsHTML,
       setRules: setRules,
       buildRulePopoverHTML: buildRulePopoverHTML,
     };
