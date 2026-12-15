@@ -44,7 +44,7 @@ function computeUsers(posts) {
     }
   }
 
-  // Attach per-user thread activity (§8b): ALL their posts in the thread since
+  // Attach per-participant post cadence (§8b): ALL their posts in the thread since
   // their first post, bucketed by the same day/week/month/year cascade.
   for (const username in userMap) {
     const user = userMap[username];

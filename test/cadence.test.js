@@ -2,7 +2,7 @@
 'use strict';
 
 // Cadence strip (v9) — covers the compute cascade, per-author split, intensity
-// mapping, per-user activity, and both render modes. Pure Node, mirrors the
+// mapping, per-user cadence, and both render modes. Pure Node, mirrors the
 // style of the other test/*.test.js files.
 
 const assert = require('assert');
@@ -103,7 +103,7 @@ test('adaptive cascade: a >28-day span yields a months bucket and the day window
   assert.ok(sum(b.months) >= 1, 'the old event is counted in months');
 });
 
-test('adaptive cascade: short (<7-day) activity produces no weeks/months/years', () => {
+test('adaptive cascade: short (<7-day) cadence produces no weeks/months/years', () => {
   const epochs = [REF_MS, REF_MS - DAY_MS, REF_MS - 3 * DAY_MS];
   const b = bucketizeEpochs(epochs, REF);
   assert.strictEqual(b.recentDays.length, 7);
@@ -130,25 +130,25 @@ test('intensity: a day bucket with 3 check-ins is full opacity, with 1 is 55%', 
     'color-mix(in srgb, var(--cadence) 100%, transparent)');
 });
 
-// ---- (d) per-user activity counts ALL posts ------------------------------
-test('per-user activity counts ALL posts, not only check-ins', () => {
+// ---- (d) per-user cadence counts ALL posts ------------------------------
+test('per-user cadence counts ALL posts, not only check-ins', () => {
   const posts = [
     { author: 'Carl', epoch: REF - 1 * DAY, body: 'check-in' },
     { author: 'Carl', epoch: REF - 1 * DAY, body: 'just a long discussion reply with lots of unrelated words here about the duel strategy and nothing else relevant at all whatsoever' },
     { author: 'Carl', epoch: REF - 12 * DAY, body: 'another ordinary comment that is clearly not a check in marker' },
     { author: 'Dana', epoch: REF - 1 * DAY, body: 'unrelated user post' },
   ];
-  const act = computeUserPostCadence('Carl', posts, REF);
-  assert.ok(act, 'activity produced');
-  assert.ok(act.firstPostDate, 'firstPostDate present');
-  const total = (act.recentDays ? sum(act.recentDays) : 0)
-    + (act.weeks ? sum(act.weeks) : 0)
-    + (act.months ? sum(act.months) : 0)
-    + (act.years ? sum(act.years) : 0);
+  const cadence = computeUserPostCadence('Carl', posts, REF);
+  assert.ok(cadence, 'cadence produced');
+  assert.ok(cadence.firstPostDate, 'firstPostDate present');
+  const total = (cadence.recentDays ? sum(cadence.recentDays) : 0)
+    + (cadence.weeks ? sum(cadence.weeks) : 0)
+    + (cadence.months ? sum(cadence.months) : 0)
+    + (cadence.years ? sum(cadence.years) : 0);
   assert.strictEqual(total, 3, 'all three of Carl posts counted (2 recent-day + 1 in weeks)');
   // The 12-day-old post is outside the 7-day window, so recent-day buckets hold only 2.
-  assert.ok(act.recentDays && sum(act.recentDays) === 2, 'two recent-day posts');
-  assert.ok(act.weeks && sum(act.weeks) === 1, 'the older post lands in the weeks scale');
+  assert.ok(cadence.recentDays && sum(cadence.recentDays) === 2, 'two recent-day posts');
+  assert.ok(cadence.weeks && sum(cadence.weeks) === 1, 'the older post lands in the weeks scale');
 });
 
 // ---- (e) compact sums two users per scale --------------------------------

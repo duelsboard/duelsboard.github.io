@@ -5,7 +5,7 @@
 
 const THREAD_PERMALINK_BASE = 'https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-';
 
-// Single source of truth for rule metadata. The detector imports the SAME file the
+// Single source of truth for pattern metadata. The detector imports the SAME file the
 // frontend later reads (spec §4/§6). IDs are immutable; gaps allowed.
 const PATTERNS = require('../patterns.json');
 const PATTERN_BY_ID = Object.fromEntries(PATTERNS.patterns.map(r => [r.id, r]));
@@ -254,7 +254,7 @@ function isStart(post, idx, posts) {
 // Classify WHICH start branch fired, for a post already known to be a start
 // (isStart returned true). Pure labeling: it never decides start/no-start.
 // Returns { patternId, trace } or null if no branch can be pinpointed (caller falls
-// back to a generic start rule). Mirrors isStart's branch order.
+// back to a generic start pattern). Mirrors isStart's branch order.
 function classifyStart(post, idx, posts) {
   const body = post.body;
   const bodyN = norm(post.body.trim());
@@ -351,7 +351,7 @@ function matchedEndKeyword(post) {
   return '(end)';
 }
 
-// End-detection rule id from classifyEnd's type, given whether a draw/no-contest
+// End-detection pattern id from classifyEnd's type, given whether a draw/no-contest
 // phrasing is present. draw->P7, default-win->P8, else->P6 (concession).
 function endPatternId(post, type) {
   if (type === 'draw') return 'P7';
@@ -1268,7 +1268,7 @@ function computeCadenceFromPosts(duel, posts, refEpoch) {
   return result;
 }
 
-// Build the per-user thread activity schema (§8b): that user's ALL posts in the
+// Build the per-participant post cadence schema (§8b): that user's ALL posts in the
 // thread (not only check-ins) from their first post → now, bucketed by the same
 // cascade. Returns { firstPostDate, recentDays, weeks, months, years }.
 function computeUserPostCadence(username, posts, refEpoch) {

@@ -12,7 +12,7 @@
     { key: 'restart',    label: 'Restart' },
     { key: 'cancel',     label: 'Cancel' },
     { key: 'silence',    label: 'Silence' },
-    { key: 'checkin',    label: 'Activity' }
+    { key: 'checkin',    label: 'Check-ins' }
   ];
 
   function escapeHtml(str) {

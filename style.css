@@ -1355,7 +1355,7 @@ footer {
   color: var(--muted);
 }
 
-/* ---------- Rule attribution (line 2) + "Learn more" popover ---------- */
+/* ---------- Pattern attribution (line 2) + "Learn more" popover ---------- */
 .post-card__pattern {
   display: flex;
   align-items: center;
@@ -1501,6 +1501,6 @@ footer {
   font-size: 0.9em;
 }
 .md-bullet { color: var(--muted); }
-/* Highlight a rule item reached via a popover deep link. */
+/* Highlight a pattern item reached via a popover deep link. */
 .faq-pattern[open] { box-shadow: inset 3px 0 0 var(--primary); }
 
