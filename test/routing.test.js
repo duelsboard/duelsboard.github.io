@@ -137,16 +137,16 @@ test('duel modal: status + outcome badges, participants as links', () => {
     'both participants are #user links');
 });
 
-test('duel modal: winner highlighted, rich tempo strip, meta rendered', () => {
+test('duel modal: winner highlighted, rich cadence strip, meta rendered', () => {
   if (!dom) { console.log('    (skipped: no DOM)'); return; }
   const el = modals.buildDuelModal(DUEL);
   assert.ok(q(el, '.duel-participant--winner'), 'winning participant highlighted');
-  assert.ok(q(el, '.cadence-modal'), 'rich tempo strip container rendered');
+  assert.ok(q(el, '.cadence-modal'), 'rich cadence strip container rendered');
   assert.strictEqual(el.querySelectorAll('.cadence-modal .t__row').length, 2,
     'one rich row per duelist');
   assert.ok(q(el, '.cadence-modal .t__legend'), 'legend rendered in the duel modal');
   assert.ok(q(el, '.cadence-modal .t--y') || q(el, '.cadence-modal .t--w') || q(el, '.cadence-modal .t--d'),
-    'tempo buckets rendered');
+    'cadence buckets rendered');
   const txt = el.querySelector('.stat-grid').textContent;
   assert.ok(/Duration13/.test(txt), 'duration rendered');
   assert.ok(/Rules/.test(txt) && /No PMO/.test(txt), 'rules shown');

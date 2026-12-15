@@ -7,8 +7,8 @@ const THREAD_PERMALINK_BASE = 'https://forum.nofap.com/index.php?threads/the-due
 
 // Single source of truth for rule metadata. The detector imports the SAME file the
 // frontend later reads (spec §4/§6). IDs are immutable; gaps allowed.
-const RULES = require('../patterns.json');
-const RULE_BY_ID = Object.fromEntries(RULES.patterns.map(r => [r.id, r]));
+const PATTERNS = require('../patterns.json');
+const RULE_BY_ID = Object.fromEntries(PATTERNS.patterns.map(r => [r.id, r]));
 
 // ===== Helpers =====
 
@@ -1104,7 +1104,7 @@ function recordCheckIn(duel, post) {
   duel.lastCheckInEpochByUser[author] = post.epoch;
 }
 
-// ===== Tempo cascade (bucketize into days / weeks / months / years) =====
+// ===== Cadence cascade (bucketize into days / weeks / months / years) =====
 
 // Adaptive "cap-and-roll" cascade. Trailing windows, most-recent at the finest
 // scale; older time rolls up one level and is never dropped.
@@ -1197,7 +1197,7 @@ function bucketizeEpochs(epochs, refEpoch) {
   return out;
 }
 
-// ===== Duel-window tempo geometry (v10 spec §3/§10) =====
+// ===== Duel-window cadence geometry (v10 spec §3/§10) =====
 // SINGLE SOURCE for the pipeline (counts) AND the client renderer (tooltip
 // labels). The geometry is shared via cadence-core.js (same file app.js uses).
 
@@ -1226,7 +1226,7 @@ function duelWindow(checkinSecs, status, nowSec) {
   return { left: first, right: live ? nowSec : last, live };
 }
 
-// Build the per-duel, per-author tempo schema (v10 §7): the DUEL-anchored
+// Build the per-duel, per-author cadence schema (v10 §7): the DUEL-anchored
 // window + per-author integer count arrays whose LENGTHS already encode the §3
 // decomposition. Every row shares one bucket layout (§5); only intensities
 // differ. Returns null when the duel has no check-ins (renderer draws nothing).
@@ -1271,7 +1271,7 @@ function computeCadenceFromPosts(duel, posts, refEpoch) {
 // Build the per-user thread activity schema (§8b): that user's ALL posts in the
 // thread (not only check-ins) from their first post → now, bucketed by the same
 // cascade. Returns { firstPostDate, recentDays, weeks, months, years }.
-function computeUserActivity(username, posts, refEpoch) {
+function computeUserPostCadence(username, posts, refEpoch) {
   const epochs = [];
   let first = null;
   for (const post of posts) {
@@ -1281,12 +1281,12 @@ function computeUserActivity(username, posts, refEpoch) {
   }
   if (first === null) return null;
   const b = bucketizeEpochs(epochs, refEpoch);
-  const activity = { firstPostDate: new Date(first * 1000).toISOString() };
-  activity.recentDays = b.recentDays;
-  if (b.weeks) activity.weeks = b.weeks;
-  if (b.months) activity.months = b.months;
-  if (b.years) activity.years = b.years;
-  return activity;
+  const postCadence = { firstPostDate: new Date(first * 1000).toISOString() };
+  postCadence.recentDays = b.recentDays;
+  if (b.weeks) postCadence.weeks = b.weeks;
+  if (b.months) postCadence.months = b.months;
+  if (b.years) postCadence.years = b.years;
+  return postCadence;
 }
 
 // ===== User Stats =====
@@ -1391,10 +1391,10 @@ module.exports = {
   classifyEnd,
   classifyStart,
   bodyMentionNames,
-  RULES,
+  PATTERNS,
   computeDuelStats,
   computeCadenceFromPosts,
-  computeUserActivity,
+  computeUserPostCadence,
   bucketizeEpochs,
   decompose,
   binRanges,

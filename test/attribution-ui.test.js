@@ -36,7 +36,7 @@ function test(name, fn) {
 }
 
 // ===== Real data fixtures =====
-const rulesData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'patterns.json'), 'utf8'));
+const patternsData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'patterns.json'), 'utf8'));
 const views = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'views.json'), 'utf8'));
 // Duel #1 carries a startEvent (R1) + endEvent (R6), both with patternId + trace.
 const duel = views.duels.find(d =>
@@ -56,7 +56,7 @@ const faq = require('../faq.js');
 const app = require('../app.js');
 
 // Feed the rule lookup into both layers before rendering.
-if (typeof modals.setRules === 'function') modals.setRules(rulesData.patterns);
+if (typeof modals.setRules === 'function') modals.setRules(patternsData.patterns);
 
 console.log('Attribution UI tests:\n');
 
@@ -104,7 +104,7 @@ test('clicking Learn more opens a popover with shortDesc + a Debug trace line', 
 
     const pop = document.querySelector('.rule-popover');
     assert.ok(pop, 'a popover is revealed');
-    const rule = rulesData.patterns.find(r => r.id === duel.startEvent.patternId);
+    const rule = patternsData.patterns.find(r => r.id === duel.startEvent.patternId);
     const txt = pop.textContent;
     assert.ok(rule && txt.includes(rule.shortDesc), 'popover shows the rule shortDesc');
 
@@ -168,14 +168,14 @@ const EXPECTED_ORDER = ['R1', 'R2', 'R3', 'R4', 'R5',   // Starts
 
 test('FAQ renders a Rules section with all 16 rules with id="rule-R<#>"', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
-  faq.setRules(rulesData.patterns);
-  const html = faq.rulesSectionHTML(rulesData.patterns);
+  faq.setRules(patternsData.patterns);
+  const html = faq.rulesSectionHTML(patternsData.patterns);
   // Match faq.js's escapeHtml so names containing quotes compare correctly.
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const ids = (html.match(/id="rule-(R\d+)"/g) || []).map(s => s.replace(/.*rule-/, '').replace(/"$/, ''));
   assert.strictEqual(ids.length, 16, 'exactly 16 rule items, got ' + ids.length);
-  for (const r of rulesData.patterns) {
+  for (const r of patternsData.patterns) {
     assert.ok(html.includes('id="rule-' + r.id + '"'), 'item present for ' + r.id);
     assert.ok(html.includes(esc(r.name)), 'name rendered for ' + r.id);
   }
@@ -183,8 +183,8 @@ test('FAQ renders a Rules section with all 16 rules with id="rule-R<#>"', () => 
 
 test('FAQ Rules section is grouped in the specified order', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
-  faq.setRules(rulesData.patterns);
-  const html = faq.rulesSectionHTML(rulesData.patterns);
+  faq.setRules(patternsData.patterns);
+  const html = faq.rulesSectionHTML(patternsData.patterns);
   const ids = (html.match(/id="rule-(R\d+)"/g) || []).map(s => s.replace(/.*rule-/, '').replace(/"$/, ''));
   assert.deepStrictEqual(ids, EXPECTED_ORDER, 'rules appear in group order Starts→…→Activity');
   // Group headings appear, in order.
@@ -200,7 +200,7 @@ test('FAQ Rules section is grouped in the specified order', () => {
 
 test('FAQ deep link auto-opens the matching rule item (openFaqRule)', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
-  faq.setRules(rulesData.patterns);
+  faq.setRules(patternsData.patterns);
   const item = faq.openFaqRule('R4');
   assert.ok(item, 'openFaqRule returned the rule item');
   assert.strictEqual(item.id, 'rule-R4', 'matched the id="rule-R4" anchor');

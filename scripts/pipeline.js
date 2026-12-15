@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { isCheckIn } = require('./duels');
 const { processDuels } = require('./duels');
-const { computeUserActivity } = require('./duels');
+const { computeUserPostCadence } = require('./duels');
 
 // ===== Pipeline =====
 
@@ -48,10 +48,10 @@ function computeUsers(posts) {
   // their first post, bucketed by the same day/week/month/year cascade.
   for (const username in userMap) {
     const user = userMap[username];
-    const activity = computeUserActivity(username, posts, refEpoch);
-    if (activity) {
-      user.postCadence = activity;
-      user.firstPostDate = activity.firstPostDate;
+    const postCadence = computeUserPostCadence(username, posts, refEpoch);
+    if (postCadence) {
+      user.postCadence = postCadence;
+      user.firstPostDate = postCadence.firstPostDate;
     }
   }
 

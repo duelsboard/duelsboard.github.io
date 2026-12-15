@@ -60,21 +60,21 @@
 
   /* ---------- module state ---------- */
   var DATA = null;          // full views.json, set by setData()
-  var RULES = {};           // id -> rule, built by setRules() from patterns.json
+  var PATTERNS = {};           // id -> rule, built by setRules() from patterns.json
   var currentOverlay = null;
   var activePopover = null; // { el, trigger } — at most one popover at a time
 
   // id -> rule lookup from patterns.json (array or {rules:[...]}). Tolerant: a
   // missing/empty input leaves the lookup empty so line 2 degrades gracefully.
   function setRules(input) {
-    RULES = {};
+    PATTERNS = {};
     var list = Array.isArray(input) ? input
       : (input && Array.isArray(input.patterns) ? input.patterns : null);
-    if (!list) return RULES;
+    if (!list) return PATTERNS;
     list.forEach(function (r) {
-      if (r && r.id) RULES[r.id] = r;
+      if (r && r.id) PATTERNS[r.id] = r;
     });
-    return RULES;
+    return PATTERNS;
   }
 
   // HTML-escape for a double-quoted attribute value (JSON payloads carry " too).
@@ -139,7 +139,7 @@
   // Past-duels table (inside the user modal): the SAME shared duels builder used
   // by the main table (app.js mountDuelsTable). Rows are pre-filtered to this
   // user by buildUserModal; columns, order, hero flags, the always-visible
-  // tempo strip and the .table--duels grid are identical by construction.
+  // cadence strip and the .table--duels grid are identical by construction.
   function userDuelsTable(el, duels) {
     var mountDuelsTable = dep('mountDuelsTable');
     if (mountDuelsTable) mountDuelsTable(el, duels);
@@ -190,12 +190,12 @@
 
     var colorMap = {};
     colorMap[user.username] = 'var(--cadence)';
-    var activityInner = renderCadenceStrip
+    var postCadenceInner = renderCadenceStrip
       ? renderCadenceStrip(user.postCadence, { variant: 'rich', unit: 'post', names: [user.username], colorMap: colorMap })
       : '';
-    var activityBlock = activityInner
+    var postCadenceBlock = postCadenceInner
       ? '<section class="modal-section"><h3>Post cadence</h3>' +
-        '<div class="cadence-modal">' + activityInner + '</div></section>'
+        '<div class="cadence-modal">' + postCadenceInner + '</div></section>'
       : '';
 
     overlay.innerHTML =
@@ -208,7 +208,7 @@
           profileLink +
           activeBlock +
           '<section class="modal-section"><h3>Stats</h3>' + stats + '</section>' +
-          activityBlock +
+          postCadenceBlock +
           '<section class="modal-section"><h3>Past duels</h3><div class="past-duels"></div></section>' +
         '</div>' +
       '</div>';
@@ -256,7 +256,7 @@
     }
     // Line 2: rule attribution chip + Learn more (only when a patternId is present).
     if (opts.patternId) {
-      var rule = RULES[opts.patternId];
+      var rule = PATTERNS[opts.patternId];
       var shortHint = rule && rule.shortDesc ? ' title="' + attrEsc(rule.shortDesc) + '"' : '';
       top += '<div class="post-card__rule">' +
         '<span class="rule-chip"' + shortHint + '>Rule ' + escapeHtml(opts.patternId) + '</span>' +
@@ -337,7 +337,7 @@
   //   (a) static shortDesc  (b) monospace "Debug" trace block  (c) FAQ deep link.
   function buildRulePopoverHTML(patternId, trace) {
     var escapeHtml = dep('escapeHtml') || function (s) { return String(s); };
-    var rule = RULES[patternId];
+    var rule = PATTERNS[patternId];
     var shortDesc = rule && rule.shortDesc ? rule.shortDesc : '';
     var lines = (trace || []).map(traceLine);
     var debug = lines.length ? lines.join('\n') : '\u2014';

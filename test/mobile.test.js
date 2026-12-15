@@ -247,8 +247,8 @@ test('cellless outcome/winner render nowhere (no hero, no detail)', () => {
   assert.ok(row.querySelector('.row-hero .col-result .duel-user'), 'result hero carries the winner link');
 });
 
-// ================= always-visible full-width tempo band =================
-function checkTempoBand(row, cls) {
+// ================= always-visible full-width cadence band =================
+function checkCadenceBand(row, cls) {
   const band = row.querySelector('.row-cadence');
   assert.ok(band, 'a .row-cadence band exists');
   assert.ok(band.classList.contains(cls), 'band keeps the column class ' + cls);
@@ -256,19 +256,19 @@ function checkTempoBand(row, cls) {
     'band is a direct child of the row (not inside summary/hero/detail)');
   assert.strictEqual(band.closest('.row-hero'), null, 'band is NOT inside .row-hero');
   assert.strictEqual(band.closest('.row-detail'), null, 'band is NOT inside .row-detail');
-  assert.ok(band.querySelector('.t__b'), 'band renders tempo buckets');
+  assert.ok(band.querySelector('.t__b'), 'band renders cadence buckets');
 }
 
 test('users row shows a full-width .row-cadence band from activity (not in hero/detail)', () => {
   const row = renderParticipants([ACT_USER]).getRowEls()[0];
-  checkTempoBand(row, 'col-cadence');
+  checkCadenceBand(row, 'col-cadence');
   assert.strictEqual(row.querySelector('.row-detail .col-cadence'), null,
-    'tempo does not also appear as a detail item');
+    'cadence does not also appear as a detail item');
 });
 
 test('duels row shows a full-width .row-cadence band from cadence (not in hero/detail)', () => {
   const row = renderAllDuels([ACT_DUEL]).getRowEls()[0];
-  checkTempoBand(row, 'col-cadence');
+  checkCadenceBand(row, 'col-cadence');
   assert.strictEqual(row.querySelector('.row-hero .col-cadence'), null,
     'cadence is no longer a hero cell');
 });

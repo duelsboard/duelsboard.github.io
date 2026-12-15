@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Tempo strip (v9) — covers the compute cascade, per-author split, intensity
+// Cadence strip (v9) — covers the compute cascade, per-author split, intensity
 // mapping, per-user activity, and both render modes. Pure Node, mirrors the
 // style of the other test/*.test.js files.
 
@@ -10,7 +10,7 @@ const path = require('path');
 const {
   bucketizeEpochs,
   computeCadenceFromPosts,
-  computeUserActivity,
+  computeUserPostCadence,
 } = require('../scripts/duels');
 const app = require('../app.js');
 
@@ -116,17 +116,17 @@ test('adaptive cascade: short (<7-day) activity produces no weeks/months/years',
 test('intensity: a day bucket with 3 check-ins is full opacity, with 1 is 55%', () => {
   const color = 'var(--cadence)';
   assert.strictEqual(
-    app.tempoBucketStyle(3, 'd', color),
+    app.cadenceBucketStyle(3, 'd', color),
     'color-mix(in srgb, var(--cadence) 100%, transparent)',
     '3 day check-ins -> 100%');
   assert.strictEqual(
-    app.tempoBucketStyle(1, 'd', color),
+    app.cadenceBucketStyle(1, 'd', color),
     'color-mix(in srgb, var(--cadence) 55%, transparent)',
     '1 day check-in -> 55%');
-  assert.strictEqual(app.tempoBucketStyle(0, 'd', color), 'var(--empty)', 'empty -> --empty');
+  assert.strictEqual(app.cadenceBucketStyle(0, 'd', color), 'var(--empty)', 'empty -> --empty');
   // spot-check week tier boundary
   assert.strictEqual(
-    app.tempoBucketStyle(4, 'w', color),
+    app.cadenceBucketStyle(4, 'w', color),
     'color-mix(in srgb, var(--cadence) 100%, transparent)');
 });
 
@@ -138,7 +138,7 @@ test('per-user activity counts ALL posts, not only check-ins', () => {
     { author: 'Carl', epoch: REF - 12 * DAY, body: 'another ordinary comment that is clearly not a check in marker' },
     { author: 'Dana', epoch: REF - 1 * DAY, body: 'unrelated user post' },
   ];
-  const act = computeUserActivity('Carl', posts, REF);
+  const act = computeUserPostCadence('Carl', posts, REF);
   assert.ok(act, 'activity produced');
   assert.ok(act.firstPostDate, 'firstPostDate present');
   const total = (act.recentDays ? sum(act.recentDays) : 0)
@@ -170,8 +170,8 @@ test('renderCadenceStrip compact sums the two users per scale', () => {
     'summed bucket of 4 renders full opacity');
 });
 
-test('tempoSumScales sums element-wise and right-anchors differing lengths', () => {
-  const summed = app.tempoSumScales(
+test('cadenceSumScales sums element-wise and right-anchors differing lengths', () => {
+  const summed = app.cadenceSumScales(
     { recentDays: [1, 2], weeks: [3] },
     { recentDays: [0, 0, 4, 5] });
   // recentDays right-anchored to length 4: [1,2] aligns to the two newest slots,
@@ -205,13 +205,13 @@ test('renderCadenceStrip rich renders one row per participant with chart colors 
 test('tooltip label formats match spec (day / cross-month week / month / year)', () => {
   // 12 Jun 2024 (day)
   const d = new Date(2024, 5, 12);
-  assert.strictEqual(app.tempoLabel(d, 'd'), '12 Jun 2024');
-  assert.strictEqual(app.tempoLabel(new Date(2024, 5, 1), 'm'), 'Jun 2024');
-  assert.strictEqual(app.tempoLabel(new Date(2024, 0, 1), 'y'), '2024');
+  assert.strictEqual(app.cadenceLabel(d, 'd'), '12 Jun 2024');
+  assert.strictEqual(app.cadenceLabel(new Date(2024, 5, 1), 'm'), 'Jun 2024');
+  assert.strictEqual(app.cadenceLabel(new Date(2024, 0, 1), 'y'), '2024');
   // same-month week range 3-9 Jun 2024
-  assert.strictEqual(app.tempoLabel(new Date(2024, 5, 3), 'w'), '3\u20139 Jun 2024');
+  assert.strictEqual(app.cadenceLabel(new Date(2024, 5, 3), 'w'), '3\u20139 Jun 2024');
   // cross-month week range 28 May - 3 Jun 2024
-  assert.strictEqual(app.tempoLabel(new Date(2024, 4, 28), 'w'), '28 May \u2013 3 Jun 2024');
+  assert.strictEqual(app.cadenceLabel(new Date(2024, 4, 28), 'w'), '28 May \u2013 3 Jun 2024');
 });
 
 test('renderCadenceStrip returns empty string for null/no-data series', () => {
