@@ -2,7 +2,7 @@
 'use strict';
 
 /*
- * Tests for the rule-attribution + detection-bug-fix backend half (spec §4-§7).
+ * Tests for the pattern-attribution + detection-bug-fix backend half (spec §4-§7).
  * Covers: unresolved-opponent → no duel; quote-header mention contamination;
  * end post by a non-participant; conditional commission without acceptance;
  * every regenerated views.json lifecycle event carries a valid patternId + trace;
@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
-const { computeDuels, extractParticipants, RULES } = require('../scripts/duels');
+const { computeDuels, extractParticipants, PATTERNS } = require('../scripts/duels');
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -33,7 +33,7 @@ function makePost(number, author, body, offsetDays, opts = {}) {
 
 const pk = d => d.participants.slice().sort().join(' vs ');
 
-console.log('Rule attribution + detection bug-fix tests:\n');
+console.log('Pattern attribution + detection bug-fix tests:\n');
 
 // ===== Bug (a): unresolved second opponent must NOT fall back to the author =====
 test('Bug A: "X vs <unresolvable>" commission does not pair the post author', () => {
@@ -120,26 +120,26 @@ test('Bug D: conditional "if X accepts, game on" with no acceptance by X creates
 });
 
 // ===== patterns.json schema integrity =====
-test('patterns.json parses; every rule has id/group/name/shortDesc/longDesc', () => {
+test('patterns.json parses; every pattern has id/group/name/shortDesc/longDesc', () => {
   const raw = fs.readFileSync(path.join(__dirname, '..', 'patterns.json'), 'utf8');
   const data = JSON.parse(raw);
   assert.strictEqual(typeof data.version, 'number', 'patterns.json has numeric version');
-  assert.ok(Array.isArray(data.patterns) && data.patterns.length > 0, 'rules[] present');
+  assert.ok(Array.isArray(data.patterns) && data.patterns.length > 0, 'patterns[] present');
   const groups = new Set(['start', 'proposal', 'concession', 'draw', 'restart', 'cancel', 'silence', 'checkin']);
   const ids = new Set();
   for (const r of data.patterns) {
-    assert.ok(/^R\d+$/.test(r.id), 'rule id format R<number>: ' + r.id);
-    assert.ok(!ids.has(r.id), 'rule ids unique, dup: ' + r.id);
+    assert.ok(/^P\d+$/.test(r.id), 'pattern id format P<number>: ' + r.id);
+    assert.ok(!ids.has(r.id), 'pattern ids unique, dup: ' + r.id);
     ids.add(r.id);
-    assert.ok(groups.has(r.group), `rule ${r.id} group in allowed set, got ${r.group}`);
-    assert.ok(typeof r.name === 'string' && r.name.length > 0, `rule ${r.id} has name`);
-    assert.ok(typeof r.shortDesc === 'string' && r.shortDesc.length > 0, `rule ${r.id} has shortDesc`);
-    assert.ok(typeof r.longDesc === 'string' && r.longDesc.length > 0, `rule ${r.id} has longDesc`);
+    assert.ok(groups.has(r.group), `pattern ${r.id} group in allowed set, got ${r.group}`);
+    assert.ok(typeof r.name === 'string' && r.name.length > 0, `pattern ${r.id} has name`);
+    assert.ok(typeof r.shortDesc === 'string' && r.shortDesc.length > 0, `pattern ${r.id} has shortDesc`);
+    assert.ok(typeof r.longDesc === 'string' && r.longDesc.length > 0, `pattern ${r.id} has longDesc`);
   }
 });
 
 test('patterns.json covers every outcome group the detector emits', () => {
-  const groups = new Set(RULES.patterns.map(r => r.group));
+  const groups = new Set(PATTERNS.patterns.map(r => r.group));
   for (const g of ['start', 'proposal', 'concession', 'draw', 'restart', 'cancel', 'silence', 'checkin']) {
     assert.ok(groups.has(g), `group "${g}" is represented in patterns.json`);
   }
@@ -151,7 +151,7 @@ function collectEvents(d) {
 }
 
 test('every lifecycle event in views.json has a valid patternId, non-empty trace, and reason', () => {
-  const patternIds = new Set(RULES.patterns.map(r => r.id));
+  const patternIds = new Set(PATTERNS.patterns.map(r => r.id));
   const views = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'views.json'), 'utf8'));
   assert.ok(views.duels.length > 0, 'views.json has duels');
   let seen = 0;
@@ -181,7 +181,7 @@ test('patternId attribution is deterministic across repeated runs of the real po
   const a = signature(computeDuels(posts));
   const b = signature(computeDuels(posts));
   assert.strictEqual(a, b, 'two runs produce identical patternId + trace output');
-  assert.ok(/R\d+/.test(a), 'signature contains rule ids');
+  assert.ok(/P\d+/.test(a), 'signature contains pattern ids');
 });
 
 // ===== Confirmed bug phantoms are gone from views.json =====
@@ -193,5 +193,5 @@ test('views.json no longer contains the known phantom duels from the bugs', () =
   assert.ok(!pairs.has('ZenMode vs bluedragon9'), 'bug D conditional phantom removed');
 });
 
-console.log(`\nRules-attribution tests: ${passed} passed, ${failed} failed, ${passed + failed} total`);
+console.log(`\nPatterns-attribution tests: ${passed} passed, ${failed} failed, ${passed + failed} total`);
 process.exit(failed > 0 ? 1 : 0);

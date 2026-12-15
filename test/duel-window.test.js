@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Duel-anchored tempo window (v10) — verifies the SINGLE-SOURCE geometry from
+// Duel-anchored cadence window (v10) — verifies the SINGLE-SOURCE geometry from
 // cadence-core.js used by both the pipeline (scripts/duels.js computes COUNTS with
 // decompose) and the client renderer (app.js rebuilds tooltip DATES with the
 // SAME decompose), then checks the §3/§9 decomposition edge cases against
@@ -189,15 +189,15 @@ test('renderer derives tooltip dates from the duel window (same geometry as coun
 test('no-window series keeps the today-anchored labels untouched', () => {
   const series = { recentDays: [0, 0, 0, 0, 0, 0, 1] };   // flat (user activity), no window
   const ref = new Date(NOW * 1000).getTime();             // "now" = NOW
-  // The last bucket is "today" -> tempoBucketDate today-anchor gives NOW's date.
+  // The last bucket is "today" -> cadenceBucketDate today-anchor gives NOW's date.
   const html = app.renderCadenceStrip(series, { variant: 'compact', unit: 'post', names: ['Carl'], nowTs: ref });
   const refDate = new Date(NOW * 1000);
   const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const expectLabel = `${refDate.getDate()} ${M[refDate.getMonth()]} ${refDate.getFullYear()}`;
   assert.ok(html.includes(expectLabel), `today-anchored label "${expectLabel}" preserved for windowless series`);
-  // And it must be byte-identical to what tempoBucketDate + tempoLabel produce directly.
-  const direct = app.tempoLabel(app.tempoBucketDate('d', 6, 7, refDate), 'd');
-  assert.strictEqual(direct, expectLabel, 'tempoBucketDate/tempoLabel unchanged');
+  // And it must be byte-identical to what cadenceBucketDate + cadenceLabel produce directly.
+  const direct = app.cadenceLabel(app.cadenceBucketDate('d', 6, 7, refDate), 'd');
+  assert.strictEqual(direct, expectLabel, 'cadenceBucketDate/cadenceLabel unchanged');
 });
 
 console.log(`\n  ${passed} passed, ${failed} failed\n`);

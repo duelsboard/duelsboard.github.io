@@ -202,7 +202,7 @@ const duelsCols = colsFor(appSrc, 'function mountDuelsTable(', 'createTable(');
 console.log('\ntable grid alignment');
 
 test('users table (table--users): inline cells match tracks at 520 and 780', () => {
-  assert.ok(usersCols.some(c => c.cls === 'col-cadence'), 'tempo column present in users table');
+  assert.ok(usersCols.some(c => c.cls === 'col-cadence'), 'cadence column present in users table');
   assert.ok(usersCols.some(c => c.cls === 'col-wld'), 'merged W-L-D column present in users table');
   assert.ok(!usersCols.some(c => ['col-w', 'col-l', 'col-d'].includes(c.cls)),
     'the separate W/L/D columns are gone');
@@ -287,16 +287,16 @@ test('sanity: the guard actually detects a misaligned column', () => {
   assert.ok(threw, 'guard fails when a column has no matching track/hide/span rule');
 });
 
-test('tempo is an always-visible full-width band (.row-cadence), not a hero/inline cell', () => {
+test('cadence is an always-visible full-width band (.row-cadence), not a hero/inline cell', () => {
   // createTable builds a dedicated .row-cadence band appended to the row itself.
   assert.ok(/h\(\s*'div'\s*,\s*'row-cadence'/.test(appSrc),
     'createTable constructs a .row-cadence band element');
   assert.ok(/bandCol[\s\S]{0,80}rowEl\.appendChild\(bandEl\)/.test(appSrc) ||
     /rowEl\.appendChild\(bandEl\)/.test(appSrc),
     'the band is appended directly to the row (not into summary/hero/detail)');
-  // Both tempo columns are flagged band and NOT hero.
+  // Both cadence columns are flagged band and NOT hero.
   assert.ok(/key:\s*'cadence'[\s\S]{0,120}band:\s*true/.test(appSrc),
-    'users tempo column is flagged band');
+    'users cadence column is flagged band');
   assert.ok(/key:\s*'cadence'[\s\S]{0,120}band:\s*true/.test(appSrc),
     'duels cadence column is flagged band');
   assert.ok(!/key:\s*'cadence'[\s\S]{0,120}hero:\s*true/.test(appSrc),

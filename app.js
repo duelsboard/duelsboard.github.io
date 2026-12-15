@@ -14,8 +14,8 @@ async function init() {
     const data = await res.json();
     if (data.meta && data.meta.lastUpdated) {
       const ts = new Date(data.meta.lastUpdated);
-      if (data.meta.refEpoch != null && typeof setTempoRef === 'function') {
-        setTempoRef(Number(data.meta.refEpoch) * 1000);
+      if (data.meta.refEpoch != null && typeof setCadenceRef === 'function') {
+        setCadenceRef(Number(data.meta.refEpoch) * 1000);
       }
       footer.textContent = `Updated ${timeAgo(ts)}`;
       if (typeof isStale === 'function' && isStale(data.meta.lastUpdated)) {
@@ -38,7 +38,7 @@ async function init() {
     }
     renderEmptyStates(data);
 
-    if (typeof wireTempoInteractions === 'function') wireTempoInteractions();
+    if (typeof wireCadenceInteractions === 'function') wireCadenceInteractions();
 
     // Load patterns.json (cache-busted) and hand the lookup to the modal layer
     // (rule chips + "Learn more" popovers) and the FAQ (Detection patterns), then
@@ -97,19 +97,19 @@ function renderActiveDuels(duels) {
   }
 }
 
-// ===== Tempo strip (v9) =====
+// ===== Cadence strip (v9) =====
 // Replaces the old merged binary cadence. One component, two render modes
 // (compact = one summed row, single hue; rich = one row per person + legend).
 // See spec §2/§4/§5/§6. Pure string builder (runs under Node for tests); the
 // tooltip + responsive-fit behaviours wire up in the browser section below.
 
-const TEMPO_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const TEMPO_DAY_MS = 86400000;
+const CADENCE_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CADENCE_DAY_MS = 86400000;
 // Reference "now" the buckets are aligned to. Defaults to the live clock; the
 // browser sets it to the pipeline's refEpoch (views.meta.refEpoch) so tooltip
 // dates match exactly how the data was bucketed server-side.
-let TEMPO_REF_TS = null;
-function setTempoRef(ms) { TEMPO_REF_TS = (ms == null ? null : Number(ms)); }
+let CADENCE_REF_TS = null;
+function setCadenceRef(ms) { CADENCE_REF_TS = (ms == null ? null : Number(ms)); }
 
 function escapeAttr(s) {
   return String(s)
@@ -120,7 +120,7 @@ function escapeAttr(s) {
 }
 
 // Opacity (intensity) per scale, §4. 0 → var(--empty).
-function tempoOpacity(v, scale) {
+function cadenceOpacity(v, scale) {
   if (!v) return null;
   let a;
   if (scale === 'd') a = v >= 3 ? 1 : v === 2 ? 0.85 : 0.55;
@@ -130,8 +130,8 @@ function tempoOpacity(v, scale) {
   return a;
 }
 
-function tempoBucketStyle(v, scale, color) {
-  const a = tempoOpacity(v, scale);
+function cadenceBucketStyle(v, scale, color) {
+  const a = cadenceOpacity(v, scale);
   if (a === null) return 'var(--empty)';
   return `color-mix(in srgb, ${color} ${Math.round(a * 100)}%, transparent)`;
 }
@@ -139,17 +139,17 @@ function tempoBucketStyle(v, scale, color) {
 // Start date (Date) of bucket at array index i for a right-aligned trailing
 // window of the given scale. Mirrors the server cascade in scripts/duels.js so
 // tooltip labels line up with how the data was bucketed.
-function tempoBucketDate(scale, i, len, ref) {
+function cadenceBucketDate(scale, i, len, ref) {
   const refDay = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
-  if (scale === 'd') return new Date(refDay.getTime() - (len - 1 - i) * TEMPO_DAY_MS);
+  if (scale === 'd') return new Date(refDay.getTime() - (len - 1 - i) * CADENCE_DAY_MS);
   if (scale === 'w') {
     const slot = len - 1 - i;
-    const dayWindowStart = refDay.getTime() - 6 * TEMPO_DAY_MS;
-    return new Date(dayWindowStart - (slot + 1) * 7 * TEMPO_DAY_MS);
+    const dayWindowStart = refDay.getTime() - 6 * CADENCE_DAY_MS;
+    return new Date(dayWindowStart - (slot + 1) * 7 * CADENCE_DAY_MS);
   }
   if (scale === 'm') {
     const back = len - 1 - i;
-    const regionEnd = new Date(refDay.getTime() - 6 * TEMPO_DAY_MS - 28 * TEMPO_DAY_MS);
+    const regionEnd = new Date(refDay.getTime() - 6 * CADENCE_DAY_MS - 28 * CADENCE_DAY_MS);
     const regionIdx = regionEnd.getFullYear() * 12 + regionEnd.getMonth();
     const idx = regionIdx - back;
     const y = Math.floor(idx / 12);
@@ -158,19 +158,19 @@ function tempoBucketDate(scale, i, len, ref) {
   }
   // 'y': contiguous older calendar years, ending the year just before the
   // 12-month month window. Derived from the same reference the server used.
-  const regionEnd2 = new Date(refDay.getTime() - 6 * TEMPO_DAY_MS - 28 * TEMPO_DAY_MS);
+  const regionEnd2 = new Date(refDay.getTime() - 6 * CADENCE_DAY_MS - 28 * CADENCE_DAY_MS);
   const regionIdx2 = regionEnd2.getFullYear() * 12 + regionEnd2.getMonth();
   const maxYear = Math.floor((regionIdx2 - 12) / 12);
   return new Date(maxYear - (len - 1 - i), 0, 1);
 }
 
 // Bucket label per §6.
-function tempoLabel(date, scale) {
-  const M = TEMPO_MONTHS;
+function cadenceLabel(date, scale) {
+  const M = CADENCE_MONTHS;
   if (scale === 'y') return String(date.getFullYear());
   if (scale === 'd') return `${date.getDate()} ${M[date.getMonth()]} ${date.getFullYear()}`;
   if (scale === 'w') {
-    const e = new Date(date.getTime() + 6 * TEMPO_DAY_MS);
+    const e = new Date(date.getTime() + 6 * CADENCE_DAY_MS);
     if (date.getFullYear() === e.getFullYear() && date.getMonth() === e.getMonth()) {
       return `${date.getDate()}\u2013${e.getDate()} ${M[e.getMonth()]} ${e.getFullYear()}`;
     }
@@ -187,15 +187,15 @@ function tempoLabel(date, scale) {
 // Shared calendar decomposition from cadence-core.js — loaded via <script> tag
 // before app.js in the browser, or require()'d here in Node. The pipeline
 // (scripts/duels.js) uses the same module so counts and labels can never drift.
-var _tempoCore = (typeof window !== 'undefined' && window.CadenceCore)
+var _cadenceCore = (typeof window !== 'undefined' && window.CadenceCore)
   ? window.CadenceCore
   : (typeof require !== 'undefined' ? require('./cadence-core.js') : null);
-var decompose = _tempoCore ? _tempoCore.decompose : null;
+var decompose = _cadenceCore ? _cadenceCore.decompose : null;
 
 // Precompute the per-scale [startMs,endMs) range lists for a stored duel window.
 // Returns null when the series carries no window (the user-activity path keeps
 // its today-anchored labelling untouched).
-function tempoWindowRanges(window) {
+function cadenceWindowRanges(window) {
   if (!window || !window.startIso || !window.endIso) return null;
   const startSec = new Date(window.startIso).getTime() / 1000;
   const endSec = new Date(window.endIso).getTime() / 1000;
@@ -206,7 +206,7 @@ function tempoWindowRanges(window) {
 
 // Sum two right-aligned arrays element-wise (§5 compact), anchored at the newest
 // (right) edge so differing lengths still line up.
-function tempoSum(a, b) {
+function cadenceSum(a, b) {
   a = a || []; b = b || [];
   const n = Math.max(a.length, b.length);
   const out = [];
@@ -214,48 +214,48 @@ function tempoSum(a, b) {
   return out;
 }
 
-const TEMPO_SCALE_ORDER = [['years', 'y'], ['months', 'm'], ['weeks', 'w'], ['recentDays', 'd']];
+const CADENCE_SCALE_ORDER = [['years', 'y'], ['months', 'm'], ['weeks', 'w'], ['recentDays', 'd']];
 
 // ranges: this scale's [startMs,endMs) list (from the duel window), or null to
-// fall back to today-anchored tempoBucketDate (user-activity path).
-function tempoZone(counts, scale, color, who, unit, ref, ranges) {
+// fall back to today-anchored cadenceBucketDate (user-activity path).
+function cadenceZone(counts, scale, color, who, unit, ref, ranges) {
   if (!counts || !counts.length) return '';
   let html = '<span class="t__zone">';
   const len = counts.length;
   for (let i = 0; i < len; i++) {
     const v = counts[i] || 0;
-    const date = (ranges && ranges[i]) ? new Date(ranges[i][0]) : tempoBucketDate(scale, i, len, ref);
+    const date = (ranges && ranges[i]) ? new Date(ranges[i][0]) : cadenceBucketDate(scale, i, len, ref);
     const cnt = v || 0;
-    const tip = `${tempoLabel(date, scale)} \u00b7 ${who}${cnt} ${unit}${cnt === 1 ? '' : 's'}`;
-    html += `<span class="t__b t--${scale}" data-tip="${escapeAttr(tip)}" style="background:${tempoBucketStyle(v, scale, color)}"></span>`;
+    const tip = `${cadenceLabel(date, scale)} \u00b7 ${who}${cnt} ${unit}${cnt === 1 ? '' : 's'}`;
+    html += `<span class="t__b t--${scale}" data-tip="${escapeAttr(tip)}" style="background:${cadenceBucketStyle(v, scale, color)}"></span>`;
   }
   return html + '</span>';
 }
 
 // Build the track (row of zones) for one set of scale→counts arrays.
-function tempoTrack(arrays, color, who, unit, ref, winRanges) {
+function cadenceTrack(arrays, color, who, unit, ref, winRanges) {
   const parts = [];
-  for (const [key, scale] of TEMPO_SCALE_ORDER) {
+  for (const [key, scale] of CADENCE_SCALE_ORDER) {
     const ranges = winRanges ? winRanges[key] : null;
-    const zone = tempoZone(arrays[key], scale, color, who, unit, ref, ranges);
+    const zone = cadenceZone(arrays[key], scale, color, who, unit, ref, ranges);
     if (zone) parts.push(zone);
   }
   return `<span class="t">${parts.join('<span class="t__sep"></span>')}</span>`;
 }
 
-function tempoLegendHTML() {
+function cadenceLegendHTML() {
   const items = [['y', 'year'], ['m', 'month'], ['w', 'week'], ['d', 'day']];
   const spans = items.map(([s, label]) =>
     `<span><i class="t__b t--${s}" style="background:var(--muted)"></i>${label}</span>`).join('');
   return `<div class="t__legend">${spans}</div>`;
 }
 
-function tempoIsFlat(series) {
+function cadenceIsFlat(series) {
   return !!series && Array.isArray(series.recentDays);
 }
 
 // Collect the per-scale count arrays for a single row from a series.
-function tempoScaleArrays(series) {
+function cadenceScaleArrays(series) {
   return {
     years: Array.isArray(series.years) ? series.years : null,
     months: Array.isArray(series.months) ? series.months : null,
@@ -265,18 +265,18 @@ function tempoScaleArrays(series) {
 }
 
 // Sum two authors' scale objects element-wise (compact duel view).
-function tempoSumScales(a, b) {
+function cadenceSumScales(a, b) {
   const out = {};
   for (const key of ['years', 'months', 'weeks', 'recentDays']) {
     const av = a && Array.isArray(a[key]) ? a[key] : null;
     const bv = b && Array.isArray(b[key]) ? b[key] : null;
-    out[key] = av && bv ? tempoSum(av, bv) : (av || bv || null);
+    out[key] = av && bv ? cadenceSum(av, bv) : (av || bv || null);
   }
   return out;
 }
 
-function tempoHasAny(arrays) {
-  return TEMPO_SCALE_ORDER.some(([k]) => {
+function cadenceHasAny(arrays) {
+  return CADENCE_SCALE_ORDER.some(([k]) => {
     const v = arrays[k];
     return v && v.some(x => x > 0);
   });
@@ -285,7 +285,7 @@ function tempoHasAny(arrays) {
 /**
  * renderCadenceStrip(series, opts)
  *  series: EITHER a per-author object { recentDays:{u:[..]}, weeks:{..}, ... }
- *          (duel tempo) OR a flat single-user object { recentDays:[..], weeks:[..], ... }
+ *          (duel cadence) OR a flat single-user object { recentDays:[..], weeks:[..], ... }
  *          (a user's thread `activity`).
  *  opts:  { variant:'compact'|'rich', unit:'check-in'|'post',
  *           names:[usernames], colorMap:{user:cssColor}, who?:string, nowTs?:number }
@@ -296,27 +296,27 @@ function renderCadenceStrip(series, opts) {
   const variant = opts.variant === 'rich' ? 'rich' : 'compact';
   const unit = opts.unit || 'check-in';
   const ref = new Date(opts.nowTs != null ? opts.nowTs
-    : (TEMPO_REF_TS != null ? TEMPO_REF_TS : Date.now()));
+    : (CADENCE_REF_TS != null ? CADENCE_REF_TS : Date.now()));
   const names = opts.names || [];
   const colorMap = opts.colorMap || {};
 
-  const flat = tempoIsFlat(series);
+  const flat = cadenceIsFlat(series);
   // Duel windows rebuild tooltip dates from the duel's own span; a series with
   // no window (user activity) keeps the today-anchored labels untouched.
-  const winRanges = tempoWindowRanges(series.window);
+  const winRanges = cadenceWindowRanges(series.window);
 
   if (flat) {
     // Single person (user activity).
-    const arrays = tempoScaleArrays(series);
-    if (!tempoHasAny(arrays)) return '';
+    const arrays = cadenceScaleArrays(series);
+    if (!cadenceHasAny(arrays)) return '';
     const name = names[0] || '';
     const who = opts.who != null ? opts.who : (name ? '@' + name + ' ' : '');
     const color = colorMap[name] || 'var(--cadence)';
-    const track = tempoTrack(arrays, color, who, unit, ref, winRanges);
+    const track = cadenceTrack(arrays, color, who, unit, ref, winRanges);
     if (variant === 'rich') {
       return '<div class="t__rows">' +
         `<div class="t__row"><span class="t__who">@${name}</span><span class="t__fit">${track}</span></div>` +
-        tempoLegendHTML() + '</div>';
+        cadenceLegendHTML() + '</div>';
     }
     return track;
   }
@@ -328,21 +328,21 @@ function renderCadenceStrip(series, opts) {
   if (variant === 'compact') {
     // Sum every author per scale, single hue.
     let summed = {};
-    for (const p of people) summed = tempoSumScales(summed, seriesToFlat(series, p));
-    if (!tempoHasAny(summed)) return '';
-    return tempoTrack(summed, 'var(--cadence)', opts.who != null ? opts.who : 'combined ', unit, ref, winRanges);
+    for (const p of people) summed = cadenceSumScales(summed, seriesToFlat(series, p));
+    if (!cadenceHasAny(summed)) return '';
+    return cadenceTrack(summed, 'var(--cadence)', opts.who != null ? opts.who : 'combined ', unit, ref, winRanges);
   }
 
   // rich: one row per person, own colour, legend.
   const rows = people.map((p, idx) => {
-    const arrays = tempoScaleArrays(seriesToFlat(series, p));
-    if (!tempoHasAny(arrays)) return '';
+    const arrays = cadenceScaleArrays(seriesToFlat(series, p));
+    if (!cadenceHasAny(arrays)) return '';
     const color = colorMap[p] || (idx === 0 ? 'var(--chart-1)' : 'var(--chart-2)');
     return `<div class="t__row"><span class="t__who">@${p}</span><span class="t__fit">` +
-      tempoTrack(arrays, color, '@' + p + ' ', unit, ref, winRanges) + '</span></div>';
+      cadenceTrack(arrays, color, '@' + p + ' ', unit, ref, winRanges) + '</span></div>';
   }).join('');
   if (!rows) return '';
-  return '<div class="t__rows">' + rows + tempoLegendHTML() + '</div>';
+  return '<div class="t__rows">' + rows + cadenceLegendHTML() + '</div>';
 }
 
 // Build a flat {scale:[..]} view of one author from a per-author series object.
@@ -607,7 +607,7 @@ function createTable(container, columns, data, options) {
       }
 
       // ---- expandable row: summary (chevron + labeled hero cells + aux cells)
-      //      + an always-visible full-width tempo band + collapsible detail ----
+      //      + an always-visible full-width cadence band + collapsible detail ----
       rowEl.setAttribute('aria-expanded', 'false');
 
       const summary = h('div', 'row-summary');
@@ -642,7 +642,7 @@ function createTable(container, columns, data, options) {
         summary.appendChild(cell);
       });
 
-      // Always-visible, full-width tempo band: its OWN row element — never inside
+      // Always-visible, full-width cadence band: its OWN row element — never inside
       // .row-hero / .row-detail. Spans the grid on desktop (grid-column: 1 / -1,
       // so it is not a track) and sits full-width below the cells on mobile.
       const bandCol = columns.find(c => c.band);
@@ -655,7 +655,7 @@ function createTable(container, columns, data, options) {
 
       const detail = h('div', 'row-detail');
       columns.forEach(col => {
-        if (col.band || col.cellless) return; // tempo shows in the band; cellless columns render nothing (sort/search only)
+        if (col.band || col.cellless) return; // cadence shows in the band; cellless columns render nothing (sort/search only)
         const item = h('div', 'detail-item');
         const lab = h('span', 'detail-label');
         lab.textContent = col.label || '';
@@ -815,7 +815,7 @@ function createTable(container, columns, data, options) {
  * Column order (leading heroes first, always visible incl. mobile; the rest
  * fold into the mobile accordion detail but stay inline on desktop):
  *   rank, username, points, wld (W-L-D), posts | currentStreak,
- *   checkIns, lastSeen, firstSeen, tempo (tempo spans its own full-width line).
+ *   checkIns, lastSeen, firstSeen, cadence (cadence spans its own full-width line).
  * Desktop and mobile render the leading columns in this same left→right order
  * (per-cell style.order pin in createTable). */
 function renderParticipants(users) {
@@ -844,7 +844,7 @@ function renderParticipants(users) {
       value: u => u.lastSeen, sortValue: u => dateMs(u.lastSeen), render: u => formatDate(u.lastSeen) },
     { key: 'firstSeen', label: 'First seen', cls: 'col-first-seen',
       value: u => u.firstSeen, sortValue: u => dateMs(u.firstSeen), render: u => formatDate(u.firstSeen) },
-    // tempo: always-visible, full-width band (grid span on desktop, full-width
+    // cadence: always-visible, full-width band (grid span on desktop, full-width
     // scrollable strip on mobile) — never a hero/aux/detail cell.
     { key: 'cadence', label: 'Cadence', cls: 'col-cadence', sortable: false, searchable: false, band: true,
       render: u => renderCadenceStrip(u.postCadence, { variant: 'compact', unit: 'post', names: [u.username] }) },
@@ -861,14 +861,14 @@ function renderParticipants(users) {
 }
 
 /* ---------- Shared duels table builder ----------
- * ONE definition of the duels table — columns, order, hero flags, the tempo
+ * ONE definition of the duels table — columns, order, hero flags, the cadence
  * strip on its own always-visible line, the .table--duels grid (see style.css)
  * and the createTable options. Both the main "All Duels" table (renderAllDuels)
  * and the user-modal "Past duels" table (modals.js) call this, so they cannot
  * diverge. The modal variant differs ONLY by passing rows already filtered to
  * the selected user; columns/order/behavior are identical (the participants
  * column is kept — every row shows who was in the duel).
- * The tempo/cadence column is flagged band: it renders as an always-visible
+ * The cadence/cadence column is flagged band: it renders as an always-visible
  * full-width .row-cadence band (CSS grid-column: 1 / -1, scrollable) on desktop and
  * a full-width strip on mobile — not a hero/inline cell. */
 function mountDuelsTable(container, rows, optionsOverride) {
@@ -914,7 +914,7 @@ function mountDuelsTable(container, rows, optionsOverride) {
       render: d => formatDate(d.endDate) },
     { key: 'checkInCount', label: 'Checks', cls: 'col-duel-checkins',
       value: d => d.checkInCount },
-    // tempo/cadence: always-visible, full-width band (grid span on desktop,
+    // cadence/cadence: always-visible, full-width band (grid span on desktop,
     // full-width scrollable strip on mobile) — never a hero/aux/detail cell.
     { key: 'cadence', label: 'Cadence', cls: 'col-cadence',
       sortable: false, searchable: false, band: true,
@@ -982,25 +982,25 @@ function timeAgoShort(date) {
   return `${days}d`;
 }
 
-// ===== Tempo tooltip (browser only) =====
+// ===== Cadence tooltip (browser only) =====
 // A single shared tooltip node; hover shows it, tap pins it, tap-elsewhere
 // dismisses. Over-wide strips are handled in CSS (the strip wrapper scrolls
 // horizontally), so there is no JS scaling pass.
 
-let __tempoTip = null;
-let __tempoTipPinned = false;
+let __cadenceTip = null;
+let __cadenceTipPinned = false;
 
-function tempoTipEl() {
-  if (__tempoTip && document.body.contains(__tempoTip)) return __tempoTip;
-  __tempoTip = document.createElement('div');
-  __tempoTip.className = 'cadence-tip';
-  __tempoTip.id = 'cadence-tip';
-  document.body.appendChild(__tempoTip);
-  return __tempoTip;
+function cadenceTipEl() {
+  if (__cadenceTip && document.body.contains(__cadenceTip)) return __cadenceTip;
+  __cadenceTip = document.createElement('div');
+  __cadenceTip.className = 'cadence-tip';
+  __cadenceTip.id = 'cadence-tip';
+  document.body.appendChild(__cadenceTip);
+  return __cadenceTip;
 }
 
-function tempoTipShow(el) {
-  const tip = tempoTipEl();
+function cadenceTipShow(el) {
+  const tip = cadenceTipEl();
   tip.textContent = el.getAttribute('data-tip') || '';
   tip.classList.add('is-visible');
   const r = el.getBoundingClientRect();
@@ -1013,40 +1013,40 @@ function tempoTipShow(el) {
   tip.style.top = Math.max(4, top) + 'px';
 }
 
-function tempoTipHide() {
-  if (__tempoTip) __tempoTip.classList.remove('is-visible');
+function cadenceTipHide() {
+  if (__cadenceTip) __cadenceTip.classList.remove('is-visible');
   const pinned = document.querySelectorAll('.t__b.is-pinned');
   for (let i = 0; i < pinned.length; i++) pinned[i].classList.remove('is-pinned');
-  __tempoTipPinned = false;
+  __cadenceTipPinned = false;
 }
 
-// Recompute responsive scaling for every tempo track inside (or = ) root.
+// Recompute responsive scaling for every cadence track inside (or = ) root.
 // (Removed: over-wide strips now scroll via CSS overflow-x on their wrapper,
-// so no JS measure/scale pass is needed. fitTempoStrips is gone.)
+// so no JS measure/scale pass is needed. fitCadenceStrips is gone.)
 
-function wireTempoInteractions() {
-  if (typeof document === 'undefined' || wireTempoInteractions._done) return;
-  wireTempoInteractions._done = true;
+function wireCadenceInteractions() {
+  if (typeof document === 'undefined' || wireCadenceInteractions._done) return;
+  wireCadenceInteractions._done = true;
 
   document.body.addEventListener('mouseover', (e) => {
     const el = e.target.closest ? e.target.closest('[data-tip]') : null;
-    if (el) tempoTipShow(el);
+    if (el) cadenceTipShow(el);
   });
   document.body.addEventListener('mouseout', (e) => {
-    if (__tempoTipPinned) return;
+    if (__cadenceTipPinned) return;
     const el = e.target.closest ? e.target.closest('[data-tip]') : null;
-    if (el) tempoTipHide();
+    if (el) cadenceTipHide();
   });
   document.body.addEventListener('click', (e) => {
     const el = e.target.closest ? e.target.closest('[data-tip]') : null;
     if (el) {
-      __tempoTipPinned = true;
+      __cadenceTipPinned = true;
       const pinned = document.querySelectorAll('.t__b.is-pinned');
       for (let i = 0; i < pinned.length; i++) pinned[i].classList.remove('is-pinned');
       el.classList.add('is-pinned');
-      tempoTipShow(el);
+      cadenceTipShow(el);
     } else {
-      tempoTipHide();
+      cadenceTipHide();
     }
   });
 }
@@ -1054,18 +1054,18 @@ function wireTempoInteractions() {
 // Export pure logic for Node testing; browser gets window globals.
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    createTable, renderAllDuels, renderParticipants, renderCadenceStrip, setTempoRef,
+    createTable, renderAllDuels, renderParticipants, renderCadenceStrip, setCadenceRef,
     mountDuelsTable, loadRules,
-    tempoSum, tempoSumScales, tempoOpacity, tempoBucketStyle, tempoLabel,
-    tempoBucketDate, formatDate, escapeHtml, dateMs, capitalize, timeAgoShort,
-    decompose, tempoWindowRanges,
+    cadenceSum, cadenceSumScales, cadenceOpacity, cadenceBucketStyle, cadenceLabel,
+    cadenceBucketDate, formatDate, escapeHtml, dateMs, capitalize, timeAgoShort,
+    decompose, cadenceWindowRanges,
   };
 }
 if (typeof window !== 'undefined') {
   window.createTable = createTable;
   window.renderCadenceStrip = renderCadenceStrip;
   window.mountDuelsTable = mountDuelsTable;
-  window.setTempoRef = setTempoRef;
+  window.setCadenceRef = setCadenceRef;
 }
 
 // Browser entry point: run when DOM ready. Skipped under Node test harness.

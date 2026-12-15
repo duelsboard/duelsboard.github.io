@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  var RULES = [];   // populated by setRules() (app.js fetches patterns.json once)
+  var PATTERNS = [];   // populated by setRules() (app.js fetches patterns.json once)
 
   // FAQ grouping: group key -> { heading, order }. Order here IS the display order.
   var GROUPS = [
@@ -71,9 +71,9 @@
   }
 
   function setRules(input) {
-    RULES = Array.isArray(input) ? input
+    PATTERNS = Array.isArray(input) ? input
       : (input && Array.isArray(input.patterns) ? input.patterns : []);
-    return RULES;
+    return PATTERNS;
   }
 
   const FAQ_HTML = `
@@ -159,7 +159,7 @@
     const overlay = container.firstElementChild;
     // Inject the grouped Rules reference (from patterns.json) into the slot.
     const slot = overlay.querySelector('#faq-rules-slot');
-    if (slot) slot.outerHTML = rulesSectionHTML(RULES);
+    if (slot) slot.outerHTML = rulesSectionHTML(PATTERNS);
     document.body.appendChild(overlay);
     document.body.style.overflow = 'hidden';
     overlay.querySelector('.faq-close').addEventListener('click', closeFaq);
