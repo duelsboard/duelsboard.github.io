@@ -64,7 +64,7 @@
   var currentOverlay = null;
   var activePopover = null; // { el, trigger } — at most one popover at a time
 
-  // id -> pattern lookup from patterns.json (array or {rules:[...]}). Tolerant: a
+  // id -> pattern lookup from patterns.json (array or {patterns:[...]}). Tolerant: a
   // missing/empty input leaves the lookup empty so line 2 degrades gracefully.
   function setPatterns(input) {
     PATTERNS = {};
@@ -162,7 +162,7 @@
     overlay.className = 'modal-overlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', 'User ' + user.username);
+    overlay.setAttribute('aria-label', 'Participant ' + user.username);
 
     var streakActive = (user.currentStreak || 0) > 0 || user.activeDuelId != null;
     var streakTone = streakActive ? 'badge--success' : 'badge--muted';
@@ -316,7 +316,7 @@
     return '<section class="modal-section"><h3>Duel timeline</h3>' + cards + '</section>';
   }
 
-  // End card accent: decisive outcomes (win/loss/both-loss) read as danger-red,
+  // End card accent: decisive outcomes (win/both-loss) read as danger-red,
   // neutral outcomes (draw/no-contest) as muted-grey.
   function endVariant(duel) {
     var o = duel.outcome;
@@ -606,7 +606,7 @@
 
   function openUser(user, value) {
     mount(user ? buildUserModal(user, duelsForUser(user.username))
-               : buildNotFoundModal('user', value));
+               : buildNotFoundModal('participant', value));
   }
   function openDuel(duel, value) {
     mount(duel ? buildDuelModal(duel) : buildNotFoundModal('duel', value));

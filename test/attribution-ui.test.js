@@ -3,13 +3,13 @@
 
 /*
  * Tests for the attribution UI (spec §2 + §3):
- *   - a duel modal shows, per lifecycle event, a `Rule <id>` chip + a "Learn
+ *   - a duel modal shows, per lifecycle event, a `Pattern <id>` chip + a "Learn
  *     more" control (line 2 under the existing badge+reason line);
- *   - clicking "Learn more" opens an anchored popover with the rule's static
+ *   - clicking "Learn more" opens an anchored popover with the pattern's static
  *     shortDesc + a monospace "Debug" trace block (post #N @author lines);
  *   - the popover's "Full definition in FAQ →" link targets #pattern-<id> and is
  *     wired to the FAQ-open + auto-open + scroll handler;
- *   - the FAQ renders a grouped Patterns reference with all 16 rules, each carrying
+ *   - the FAQ renders a grouped Patterns reference with all 16 patterns, each carrying
  *     id="pattern-P<#>", in the specified group order;
  *   - patterns.json is fetched plainly (no cache-buster).
  * Runs under plain Node; DOM assertions need jsdom (skip, not fail, if absent).
@@ -55,12 +55,12 @@ const modals = require('../modals.js');
 const faq = require('../faq.js');
 const app = require('../app.js');
 
-// Feed the rule lookup into both layers before rendering.
+// Feed the pattern lookup into both layers before rendering.
 if (typeof modals.setPatterns === 'function') modals.setPatterns(patternsData.patterns);
 
 console.log('Attribution UI tests:\n');
 
-// ================= 1. rule chip + Learn more per event =================
+// ================= 1. pattern chip + Learn more per event =================
 test('duel modal renders a "Pattern <id>" chip + Learn more per lifecycle event', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
   const el = modals.buildDuelModal(duel);
@@ -106,7 +106,7 @@ test('clicking Learn more opens a popover with shortDesc + a Debug trace line', 
     assert.ok(pop, 'a popover is revealed');
     const rule = patternsData.patterns.find(r => r.id === duel.startEvent.patternId);
     const txt = pop.textContent;
-    assert.ok(rule && txt.includes(rule.shortDesc), 'popover shows the rule shortDesc');
+    assert.ok(rule && txt.includes(rule.shortDesc), 'popover shows the pattern shortDesc');
 
     // Debug block is titled "Debug" and carries the trace in monospace form.
     const debug = pop.querySelector('.pattern-popover__debug');
@@ -156,7 +156,7 @@ test('popover FAQ link targets #pattern-<id> and calls the FAQ-open handler', ()
   }
 });
 
-// ================= 4. FAQ Rules reference (grouped, deep-linkable) =================
+// ================= 4. FAQ Patterns reference (grouped, deep-linkable) =================
 const EXPECTED_ORDER = ['P1', 'P2', 'P3', 'P4', 'P5',   // Starts
                         'P14', 'P15',                     // Proposals
                         'P6', 'P8',                       // Concession
@@ -164,7 +164,7 @@ const EXPECTED_ORDER = ['P1', 'P2', 'P3', 'P4', 'P5',   // Starts
                         'P10', 'P12',                     // Restart
                         'P13',                            // Cancel
                         'P9', 'P11',                      // Silence
-                        'P16'];                           // Activity
+                        'P16'];                           // Check-ins
 
 test('FAQ renders a Patterns section with all 16 patterns with id="pattern-P<#>"', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
@@ -181,14 +181,14 @@ test('FAQ renders a Patterns section with all 16 patterns with id="pattern-P<#>"
   }
 });
 
-test('FAQ Rules section is grouped in the specified order', () => {
+test('FAQ Patterns section is grouped in the specified order', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
   faq.setPatterns(patternsData.patterns);
   const html = faq.patternsSectionHTML(patternsData.patterns);
   const ids = (html.match(/id="pattern-(P\d+)"/g) || []).map(s => s.replace(/.*pattern-/, '').replace(/"$/, ''));
-  assert.deepStrictEqual(ids, EXPECTED_ORDER, 'rules appear in group order Starts→…→Activity');
+  assert.deepStrictEqual(ids, EXPECTED_ORDER, 'patterns appear in group order Starts→…→Check-ins');
   // Group headings appear, in order.
-  const headings = ['Starts', 'Proposals', 'Concession', 'Draw', 'Restart', 'Cancel', 'Silence', 'Activity'];
+  const headings = ['Starts', 'Proposals', 'Concession', 'Draw', 'Restart', 'Cancel', 'Silence', 'Check-ins'];
   let last = -1;
   for (const h of headings) {
     const at = html.indexOf('>' + h + '<');
@@ -224,7 +224,7 @@ const asyncFetchRules = () => {
   });
 };
 
-// ===== Summary (async tail also runs the rules-fetch test) =====
+// ===== Summary (async tail also runs the patterns-fetch test) =====
 Promise.resolve().then(asyncFetchRules).then(
   () => { passed++; console.log('  \u2713 patterns.json is fetched plainly (no cache-buster)'); },
   (e) => { failed++; console.error('  \u2717 patterns.json is fetched plainly (no cache-buster)\n    ' + e.message); }

@@ -41,7 +41,7 @@ async function init() {
     if (typeof wireCadenceInteractions === 'function') wireCadenceInteractions();
 
     // Load patterns.json (cache-busted) and hand the lookup to the modal layer
-    // (rule chips + "Learn more" popovers) and the FAQ (Detection patterns), then
+    // (pattern chips + "Learn more" popovers) and the FAQ (Detection patterns), then
     // give the duel data to the router so hash routes resolve. Skipped in Node.
     let patternData = null;
     try { patternData = await loadPatterns(); } catch (e) { patternData = null; }
@@ -193,7 +193,7 @@ var _cadenceCore = (typeof window !== 'undefined' && window.CadenceCore)
 var decompose = _cadenceCore ? _cadenceCore.decompose : null;
 
 // Precompute the per-scale [startMs,endMs) range lists for a stored duel window.
-// Returns null when the series carries no window (the user-activity path keeps
+// Returns null when the series carries no window (the post-cadence path keeps
 // its today-anchored labelling untouched).
 function cadenceWindowRanges(window) {
   if (!window || !window.startIso || !window.endIso) return null;
@@ -217,7 +217,7 @@ function cadenceSum(a, b) {
 const CADENCE_SCALE_ORDER = [['years', 'y'], ['months', 'm'], ['weeks', 'w'], ['recentDays', 'd']];
 
 // ranges: this scale's [startMs,endMs) list (from the duel window), or null to
-// fall back to today-anchored cadenceBucketDate (user-activity path).
+// fall back to today-anchored cadenceBucketDate (post-cadence path).
 function cadenceZone(counts, scale, color, who, unit, ref, ranges) {
   if (!counts || !counts.length) return '';
   let html = '<span class="t__zone">';
@@ -286,7 +286,7 @@ function cadenceHasAny(arrays) {
  * renderCadenceStrip(series, opts)
  *  series: EITHER a per-author object { recentDays:{u:[..]}, weeks:{..}, ... }
  *          (duel cadence) OR a flat single-user object { recentDays:[..], weeks:[..], ... }
- *          (a user's thread `activity`).
+ *          (a user's post cadence).
  *  opts:  { variant:'compact'|'rich', unit:'check-in'|'post',
  *           names:[usernames], colorMap:{user:cssColor}, who?:string, nowTs?:number }
  */
@@ -302,11 +302,11 @@ function renderCadenceStrip(series, opts) {
 
   const flat = cadenceIsFlat(series);
   // Duel windows rebuild tooltip dates from the duel's own span; a series with
-  // no window (user activity) keeps the today-anchored labels untouched.
+  // no window (post cadence) keeps the today-anchored labels untouched.
   const winRanges = cadenceWindowRanges(series.window);
 
   if (flat) {
-    // Single person (user activity).
+    // Single person (post cadence).
     const arrays = cadenceScaleArrays(series);
     if (!cadenceHasAny(arrays)) return '';
     const name = names[0] || '';
@@ -673,7 +673,7 @@ function createTable(container, columns, data, options) {
       rowEl.addEventListener('click', e => {
         // Let taps on real links (usernames, duel ids) navigate normally.
         if (e.target && e.target.closest && e.target.closest('a')) return;
-        // A tap that lands on the timeline band (.row-cadence strip or any bucket /
+        // A tap that lands on the cadence strip (.row-cadence band or any bucket /
         // tooltip trigger inside it) shows only the shared hover/tap tooltip and
         // must NOT toggle the accordion. The band is a direct child of the row, so
         // its click otherwise bubbles up here and expands the row on mobile.
@@ -853,7 +853,7 @@ function renderParticipants(users) {
     pageSize: 10,
     defaultSort: { key: 'currentStreak', dir: 'desc' },
     searchable: ['username'],
-    searchPlaceholder: 'Search username…',
+    searchPlaceholder: 'Search participant…',
     tableClass: 'table--users',
     expandable: true,
     emptyText: 'No participants.',

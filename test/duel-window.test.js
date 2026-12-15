@@ -185,9 +185,9 @@ test('renderer derives tooltip dates from the duel window (same geometry as coun
   assert.ok(/10 Jun 2024/.test(html), 'oldest day bucket labelled 10 Jun 2024 (window-derived)');
 });
 
-// ===== (9) user-activity path (no window) keeps today-anchored labels byte-for-byte =====
+// ===== (9) post-cadence path (no window) keeps today-anchored labels byte-for-byte =====
 test('no-window series keeps the today-anchored labels untouched', () => {
-  const series = { recentDays: [0, 0, 0, 0, 0, 0, 1] };   // flat (user activity), no window
+  const series = { recentDays: [0, 0, 0, 0, 0, 0, 1] };   // flat (post cadence), no window
   const ref = new Date(NOW * 1000).getTime();             // "now" = NOW
   // The last bucket is "today" -> cadenceBucketDate today-anchor gives NOW's date.
   const html = app.renderCadenceStrip(series, { variant: 'compact', unit: 'post', names: ['Carl'], nowTs: ref });

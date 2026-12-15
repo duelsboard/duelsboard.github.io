@@ -259,7 +259,7 @@ function checkCadenceBand(row, cls) {
   assert.ok(band.querySelector('.t__b'), 'band renders cadence buckets');
 }
 
-test('users row shows a full-width .row-cadence band from activity (not in hero/detail)', () => {
+test('users row shows a full-width .row-cadence band from cadence (not in hero/detail)', () => {
   const row = renderParticipants([ACT_USER]).getRowEls()[0];
   checkCadenceBand(row, 'col-cadence');
   assert.strictEqual(row.querySelector('.row-detail .col-cadence'), null,
