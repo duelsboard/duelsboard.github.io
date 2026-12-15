@@ -184,42 +184,13 @@ function tempoLabel(date, scale) {
 }
 
 // ===== Duel-window geometry (v10 §3/§10) =====
-// Byte-identical twin of the pipeline copy in scripts/duels.js. The pipeline
-// computes COUNTS with decompose(); the client rebuilds tooltip DATES with the
-// SAME ranges so they can never drift. test/duel-window.test.js locks them.
-const TEMPO_DAY_SEC = 86400;
-const tempoMidnight = sec => {
-  const d = new Date(sec * 1000);
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-};
-
-function decompose(startSec, endSec) {
-  const dayMs = TEMPO_DAY_SEC * 1000, startD = tempoMidnight(startSec), endD = tempoMidnight(endSec);
-  let monthsCal = 0;
-  for (let n = 1; n < 10000; n++) { const t = new Date(startD); t.setMonth(t.getMonth() + n);
-    if (t.getTime() <= endD) monthsCal = n; else break; }
-  const years = Math.floor(monthsCal / 12), months = monthsCal % 12;
-  const startAfter = new Date(startD); startAfter.setMonth(startAfter.getMonth() + monthsCal);
-  let remDays = 0; if (startAfter.getTime() <= endD)
-    remDays = Math.round((endD - startAfter.getTime()) / dayMs) + 1;
-  const weeks = Math.floor(remDays / 7), days = remDays - weeks * 7;
-
-  const wRS = startAfter.getTime(), dRS = wRS + weeks * 7 * dayMs;
-  const dayRanges = [], weekRanges = [];
-  for (let i = 0; i < days; i++) dayRanges.push([dRS + i * dayMs, dRS + (i + 1) * dayMs]);
-  for (let i = 0; i < weeks; i++) weekRanges.push([wRS + i * 7 * dayMs, wRS + (i + 1) * 7 * dayMs]);
-
-  const mRS = new Date(startAfter); mRS.setMonth(mRS.getMonth() - months);
-  const monthRanges = []; { let c = new Date(mRS);
-    for (let i = 0; i < months; i++) { const a = c.getTime(); const n = new Date(c); n.setMonth(n.getMonth() + 1);
-      monthRanges.push([a, n.getTime()]); c = n; } }
-
-  const yearRanges = []; { const y0 = new Date(startD).getFullYear(),
-      yE = new Date(mRS.getTime()).getFullYear(), mrs = mRS.getTime();
-    for (let yy = y0; yy <= yE; yy++) { const a = Math.max(startD, new Date(yy, 0, 1).getTime());
-      const b = Math.min(mrs, new Date(yy + 1, 0, 1).getTime()); if (b > a) yearRanges.push([a, b]); } }
-  return { yearRanges, monthRanges, weekRanges, dayRanges };
-}
+// Shared calendar decomposition from tempo-core.js — loaded via <script> tag
+// before app.js in the browser, or require()'d here in Node. The pipeline
+// (scripts/duels.js) uses the same module so counts and labels can never drift.
+var _tempoCore = (typeof window !== 'undefined' && window.TempoCore)
+  ? window.TempoCore
+  : (typeof require !== 'undefined' ? require('./tempo-core.js') : null);
+var decompose = _tempoCore ? _tempoCore.decompose : null;
 
 // Precompute the per-scale [startMs,endMs) range lists for a stored duel window.
 // Returns null when the series carries no window (the user-activity path keeps

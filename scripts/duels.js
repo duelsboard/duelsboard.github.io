@@ -1199,50 +1199,14 @@ function bucketizeEpochs(epochs, refEpoch) {
 
 // ===== Duel-window tempo geometry (v10 spec §3/§10) =====
 // SINGLE SOURCE for the pipeline (counts) AND the client renderer (tooltip
-// labels). The byte-identical twin of `decompose` also lives in app.js and a
-// parity test in test/duel-window.test.js locks the two together so counts and
-// labels can never drift. Epoch SECONDS in.
+// labels). The geometry is shared via tempo-core.js (same file app.js uses).
 
-const DAY = 86400;
-const midnight = sec => {
-  const d = new Date(sec * 1000);
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-};
+const { decompose, midnight, DAY_SEC } = require('../tempo-core.js');
 
 // ISO string for the LOCAL-midnight instant of `sec` (epoch seconds). Round-trips
 // exactly through new Date(iso).getTime()/1000 for the client's decompose().
 function isoMidnight(sec) {
   return new Date(midnight(sec)).toISOString();
-}
-
-// Contiguous [start,end) ms ranges per scale, oldest->newest, for span
-// [startSec,endSec]. Verbatim §10 reference — MUST stay byte-identical to app.js.
-function decompose(startSec, endSec) {
-  const dayMs = DAY * 1000, startD = midnight(startSec), endD = midnight(endSec);
-  let monthsCal = 0;
-  for (let n = 1; n < 10000; n++) { const t = new Date(startD); t.setMonth(t.getMonth() + n);
-    if (t.getTime() <= endD) monthsCal = n; else break; }
-  const years = Math.floor(monthsCal / 12), months = monthsCal % 12;
-  const startAfter = new Date(startD); startAfter.setMonth(startAfter.getMonth() + monthsCal);
-  let remDays = 0; if (startAfter.getTime() <= endD)
-    remDays = Math.round((endD - startAfter.getTime()) / dayMs) + 1;
-  const weeks = Math.floor(remDays / 7), days = remDays - weeks * 7;
-
-  const wRS = startAfter.getTime(), dRS = wRS + weeks * 7 * dayMs;
-  const dayRanges = [], weekRanges = [];
-  for (let i = 0; i < days; i++) dayRanges.push([dRS + i * dayMs, dRS + (i + 1) * dayMs]);
-  for (let i = 0; i < weeks; i++) weekRanges.push([wRS + i * 7 * dayMs, wRS + (i + 1) * 7 * dayMs]);
-
-  const mRS = new Date(startAfter); mRS.setMonth(mRS.getMonth() - months);
-  const monthRanges = []; { let c = new Date(mRS);
-    for (let i = 0; i < months; i++) { const a = c.getTime(); const n = new Date(c); n.setMonth(n.getMonth() + 1);
-      monthRanges.push([a, n.getTime()]); c = n; } }
-
-  const yearRanges = []; { const y0 = new Date(startD).getFullYear(),
-      yE = new Date(mRS.getTime()).getFullYear(), mrs = mRS.getTime();
-    for (let yy = y0; yy <= yE; yy++) { const a = Math.max(startD, new Date(yy, 0, 1).getTime());
-      const b = Math.min(mrs, new Date(yy + 1, 0, 1).getTime()); if (b > a) yearRanges.push([a, b]); } }
-  return { yearRanges, monthRanges, weekRanges, dayRanges };
 }
 
 // Count each check-in epoch (seconds) into the [start,end) range (ms) that holds it.

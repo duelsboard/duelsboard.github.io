@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 'use strict';
 
-// Duel-anchored tempo window (v10) — locks the SINGLE-SOURCE geometry between the
-// pipeline (scripts/duels.js computes COUNTS with decompose) and the client
-// renderer (app.js rebuilds tooltip DATES with the SAME decompose), then checks
-// the §3/§9 decomposition edge cases against computeSparklineFromPosts.
+// Duel-anchored tempo window (v10) — verifies the SINGLE-SOURCE geometry from
+// tempo-core.js used by both the pipeline (scripts/duels.js computes COUNTS with
+// decompose) and the client renderer (app.js rebuilds tooltip DATES with the
+// SAME decompose), then checks the §3/§9 decomposition edge cases against
+// computeSparklineFromPosts.
 
 const assert = require('assert');
-const { computeSparklineFromPosts, decompose: decomposeScripts, binRanges, duelWindow } = require('../scripts/duels');
+const { computeSparklineFromPosts, binRanges, duelWindow } = require('../scripts/duels');
 const app = require('../app.js');
-const decomposeApp = app.decompose;
+const { decompose } = require('../tempo-core.js');
 
 const DAY = 86400;          // seconds
 let passed = 0;
@@ -52,9 +53,8 @@ const sum = a => (a || []).reduce((s, x) => s + x, 0);
 
 console.log('\nduel-window (v10)');
 
-// ===== (1) decompose PARITY: scripts/duels.js === app.js =====
-test('decompose parity: scripts/duels.js and app.js return byte-identical ranges', () => {
-  // §9 edge cases first.
+// ===== (1) decompose SINGLE-SOURCE: §9 edge cases from the shared module =====
+test('decompose single-source: §9 edge cases verified against tempo-core.js', () => {
   const edges = [
     [Y(2024, 5, 12, 9), Y(2024, 5, 12, 18)],              // single day
     [Y(2024, 5, 10), Y(2024, 5, 14)],                     // < 7 days
@@ -72,10 +72,11 @@ test('decompose parity: scripts/duels.js and app.js return byte-identical ranges
     const end = start + Math.floor(rnd() * 500) * DAY;   // 0..500 day spans
     rand.push([start, end]);
   }
+  // Verify the shared module is the same function used by both consumers.
   for (const [s, e] of edges.concat(rand)) {
-    const a = canon(decomposeScripts(s, e));
-    const b = canon(decomposeApp(s, e));
-    assert.strictEqual(a, b, `byte-identical ranges for [${new Date(s * 1000).toISOString()} .. ${new Date(e * 1000).toISOString()}]`);
+    const a = canon(decompose(s, e));
+    const b = canon(app.decompose(s, e));
+    assert.strictEqual(a, b, `app.js uses the shared module for [${new Date(s * 1000).toISOString()} .. ${new Date(e * 1000).toISOString()}]`);
   }
 });
 
@@ -110,7 +111,7 @@ test('12 whole calendar months -> 1 year bucket, 0 months (roll-up)', () => {
   // month scale is empty (weeks also 0; only the boundary day can remain).
   const start = Y(2024, 0, 1);            // 2024-01-01
   const end = Y(2025, 0, 1);              // 2025-01-01 (start + exactly 12 months)
-  const R = decomposeScripts(start, end);
+  const R = decompose(start, end);
   assert.strictEqual(R.yearRanges.length, 1, '1 year bucket');
   assert.strictEqual(R.monthRanges.length, 0, '0 month buckets (12 months roll up to 1 year)');
   assert.strictEqual(R.weekRanges.length, 0, 'no weeks');
@@ -127,7 +128,7 @@ test('"1 year 1 week 3 days" span -> 1 year, 1 week, 3 day buckets', () => {
   const afterYear = new Date(2023, 0, 1); afterYear.setMonth(afterYear.getMonth() + 12); // 2024-01-01
   const endMs = afterYear.getTime() + (7 + 3 - 1) * 86400000;  // +1 week +3 days inclusive
   const end = Math.floor(endMs / 1000);
-  const R = decomposeScripts(start, end);
+  const R = decompose(start, end);
   assert.strictEqual(R.yearRanges.length, 1, '1 year bucket');
   assert.strictEqual(R.monthRanges.length, 0, '0 months');
   assert.strictEqual(R.weekRanges.length, 1, '1 week bucket');
