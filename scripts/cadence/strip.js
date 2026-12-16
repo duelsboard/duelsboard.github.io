@@ -49,34 +49,6 @@ function cadenceBucketStyle(v, scale, color) {
   return `color-mix(in srgb, ${color} ${Math.round(a * 100)}%, transparent)`;
 }
 
-// Start date (Date) of bucket at array index i for a right-aligned trailing
-// window of the given scale. Mirrors the server cascade in scripts/cadence so
-// tooltip labels line up with how the data was bucketed (todayAnchors/todayRanges).
-function cadenceBucketDate(scale, i, len, ref) {
-  const refDay = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
-  if (scale === 'd') return new Date(refDay.getTime() - (len - 1 - i) * CADENCE_DAY_MS);
-  if (scale === 'w') {
-    const slot = len - 1 - i;
-    const dayWindowStart = refDay.getTime() - 6 * CADENCE_DAY_MS;
-    return new Date(dayWindowStart - (slot + 1) * 7 * CADENCE_DAY_MS);
-  }
-  if (scale === 'm') {
-    const back = len - 1 - i;
-    const regionEnd = new Date(refDay.getTime() - 6 * CADENCE_DAY_MS - 28 * CADENCE_DAY_MS);
-    const regionIdx = regionEnd.getFullYear() * 12 + regionEnd.getMonth();
-    const idx = regionIdx - back;
-    const y = Math.floor(idx / 12);
-    const m = idx - y * 12;
-    return new Date(y, m, 1);
-  }
-  // 'y': contiguous older calendar years, ending the year just before the
-  // 12-month month window. Derived from the same reference the server used.
-  const regionEnd2 = new Date(refDay.getTime() - 6 * CADENCE_DAY_MS - 28 * CADENCE_DAY_MS);
-  const regionIdx2 = regionEnd2.getFullYear() * 12 + regionEnd2.getMonth();
-  const maxYear = Math.floor((regionIdx2 - 12) / 12);
-  return new Date(maxYear - (len - 1 - i), 0, 1);
-}
-
 // Bucket label per §6.
 function cadenceLabel(date, scale) {
   const M = CADENCE_MONTHS;
@@ -96,18 +68,20 @@ function cadenceLabel(date, scale) {
   return `${M[date.getMonth()]} ${date.getFullYear()}`;
 }
 
-// ===== Duel-window geometry (v10 §3/§10) =====
-// Shared calendar decomposition from the cadence module (scripts/cadence/index.js)
-// — a window.CadenceCore global in the browser, require()'d here in Node. The
-// server pipeline uses the same module so counts and labels can never drift.
+// ===== Shared calendar geometry (v10 §3/§10) =====
+// Both label paths below consume [startMs,endMs) range lists from the cadence
+// module (scripts/cadence/index.js) — a window.CadenceCore global in the
+// browser, require()'d here in Node. The server counts against the same ranges,
+// so counts and labels can never drift.
 var _cadenceCore = (typeof window !== 'undefined' && window.CadenceCore)
   ? window.CadenceCore
   : (typeof require !== 'undefined' ? require('./index.js') : null);
 var decompose = _cadenceCore ? _cadenceCore.decompose : null;
+var todayRanges = _cadenceCore ? _cadenceCore.todayRanges : null;
 
 // Precompute the per-scale [startMs,endMs) range lists for a stored duel window.
-// Returns null when the series carries no window (the post-cadence path keeps
-// its today-anchored labelling untouched).
+// Returns null when the series carries no window; the windowless path then
+// labels from the today-anchored cascade below.
 function cadenceWindowRanges(window) {
   if (!window || !window.startIso || !window.endIso) return null;
   const startSec = new Date(window.startIso).getTime() / 1000;
@@ -115,6 +89,65 @@ function cadenceWindowRanges(window) {
   if (!isFinite(startSec) || !isFinite(endSec)) return null;
   const R = decompose(startSec, endSec);
   return { years: R.yearRanges, months: R.monthRanges, weeks: R.weekRanges, recentDays: R.dayRanges };
+}
+
+// ===== Today-anchored ranges (windowless series: the post cadence) =====
+// cadenceTodayLabelRanges right-aligns the capped CadenceCore.todayRanges
+// cascade — the SAME boundaries the server's bucketizeEpochs bins counts into —
+// to each scale's count-array length, mirroring the trailing trim the server
+// applied when it emitted the data. No cascade math here: suffix alignment plus,
+// for the year scale, the one bucket todayRanges' caps leave out.
+function cadenceTodayLabelRanges(T, arrays) {
+  const out = {};
+  if (!T) return out;
+  const lists = {
+    years: cadenceYearLabelRanges(T),
+    months: T.monthRanges,
+    weeks: T.weekRanges,
+    recentDays: T.dayRanges,
+  };
+  // Back-steps pad the alignment past the caps (7 / 4 / 12 + whole years).
+  // Server data never exceeds them; hand-made fixtures might.
+  const back = {
+    years: function (s) { return new Date(new Date(s).getFullYear() - 1, 0, 1).getTime(); },
+    months: function (s) { const d = new Date(s); return new Date(d.getFullYear(), d.getMonth() - 1, 1).getTime(); },
+    weeks: function (s) { return s - 7 * CADENCE_DAY_MS; },
+    recentDays: function (s) { return s - CADENCE_DAY_MS; },
+  };
+  for (const key of Object.keys(lists)) {
+    const list = lists[key];
+    const len = Array.isArray(arrays[key]) ? arrays[key].length : 0;
+    if (len && list && list.length) out[key] = cadenceRightAlign(list, len, back[key]);
+  }
+  return out;
+}
+
+// The server bins every epoch older than the month window by calendar year, so
+// its newest year bucket may be the INCOMPLETE year touching the month-window
+// start — a bucket todayRanges.yearRanges (whole years only) never lists. It is
+// re-derived from the shared month-window boundary, not from new calendar math.
+function cadenceYearLabelRanges(T) {
+  const list = (T.yearRanges || []).slice();
+  const months = T.monthRanges;
+  if (months && months.length) {
+    const monthWindowStart = months[0][0];
+    const start = new Date(new Date(monthWindowStart - 1).getFullYear(), 0, 1).getTime();
+    // Equal start with the newest whole year means the month window begins at
+    // Jan 1 and that whole year IS the bucket touching it (already listed).
+    if (!list.length || start > list[list.length - 1][0]) list.push([start, monthWindowStart]);
+  }
+  return list;
+}
+
+// The newest `len` ranges of a right-aligned list, oldest side padded by the
+// scale's back-step when the counts array runs past the capped list.
+function cadenceRightAlign(list, len, backStep) {
+  const out = list.slice(Math.max(0, list.length - len));
+  while (out.length < len) {
+    const older = backStep(out.length ? out[0][0] : list[list.length - 1][0]);
+    out.unshift([older, out.length ? out[0][0] : list[0][0]]);
+  }
+  return out;
 }
 
 // Sum two right-aligned arrays element-wise (§5 compact), anchored at the newest
@@ -129,15 +162,16 @@ function cadenceSum(a, b) {
 
 const CADENCE_SCALE_ORDER = [['years', 'y'], ['months', 'm'], ['weeks', 'w'], ['recentDays', 'd']];
 
-// ranges: this scale's [startMs,endMs) list (from the duel window), or null to
-// fall back to today-anchored cadenceBucketDate (post-cadence path).
-function cadenceZone(counts, scale, color, who, unit, ref, ranges) {
+// ranges: this scale's [startMs,endMs) list aligned 1:1 with counts — duel-
+// window-derived or today-anchored, both from the shared CadenceCore ranges.
+function cadenceZone(counts, scale, color, who, unit, ranges) {
   if (!counts || !counts.length) return '';
   let html = '<span class="t__zone">';
   const len = counts.length;
   for (let i = 0; i < len; i++) {
     const v = counts[i] || 0;
-    const date = (ranges && ranges[i]) ? new Date(ranges[i][0]) : cadenceBucketDate(scale, i, len, ref);
+    if (!ranges || !ranges[i]) continue; // counts longer than ranges: unreachable from both aligned paths
+    const date = new Date(ranges[i][0]);
     const cnt = v || 0;
     const tip = `${cadenceLabel(date, scale)} \u00b7 ${who}${cnt} ${unit}${cnt === 1 ? '' : 's'}`;
     html += `<span class="t__b t--${scale}" data-tip="${escapeAttr(tip)}" style="background:${cadenceBucketStyle(v, scale, color)}"></span>`;
@@ -146,11 +180,12 @@ function cadenceZone(counts, scale, color, who, unit, ref, ranges) {
 }
 
 // Build the track (row of zones) for one set of scale→counts arrays.
-function cadenceTrack(arrays, color, who, unit, ref, winRanges) {
+function cadenceTrack(arrays, color, who, unit, winRanges, todayCascade) {
   const parts = [];
+  const todayRangesByScale = winRanges ? null : cadenceTodayLabelRanges(todayCascade, arrays);
   for (const [key, scale] of CADENCE_SCALE_ORDER) {
-    const ranges = winRanges ? winRanges[key] : null;
-    const zone = cadenceZone(arrays[key], scale, color, who, unit, ref, ranges);
+    const ranges = winRanges ? winRanges[key] : todayRangesByScale[key];
+    const zone = cadenceZone(arrays[key], scale, color, who, unit, ranges);
     if (zone) parts.push(zone);
   }
   return `<span class="t">${parts.join('<span class="t__sep"></span>')}</span>`;
@@ -215,8 +250,10 @@ function renderCadenceStrip(series, opts) {
 
   const flat = cadenceIsFlat(series);
   // Duel windows rebuild tooltip dates from the duel's own span; a series with
-  // no window (post cadence) keeps the today-anchored labels untouched.
+  // no window (post cadence) labels from the shared today-anchored cascade,
+  // computed once per render (seconds — todayRanges' unit) and aligned per row.
   const winRanges = cadenceWindowRanges(series.window);
+  const todayCascade = (winRanges || !todayRanges) ? null : todayRanges(Math.floor(ref.getTime() / 1000));
 
   if (flat) {
     // Single person (post cadence).
@@ -225,7 +262,7 @@ function renderCadenceStrip(series, opts) {
     const name = names[0] || '';
     const who = opts.who != null ? opts.who : (name ? '@' + name + ' ' : '');
     const color = colorMap[name] || 'var(--cadence)';
-    const track = cadenceTrack(arrays, color, who, unit, ref, winRanges);
+    const track = cadenceTrack(arrays, color, who, unit, winRanges, todayCascade);
     if (variant === 'rich') {
       return '<div class="t__rows">' +
         `<div class="t__row"><span class="t__who">@${name}</span><span class="t__fit">${track}</span></div>` +
@@ -243,7 +280,7 @@ function renderCadenceStrip(series, opts) {
     let summed = {};
     for (const p of people) summed = cadenceSumScales(summed, seriesToFlat(series, p));
     if (!cadenceHasAny(summed)) return '';
-    return cadenceTrack(summed, 'var(--cadence)', opts.who != null ? opts.who : 'combined ', unit, ref, winRanges);
+    return cadenceTrack(summed, 'var(--cadence)', opts.who != null ? opts.who : 'combined ', unit, winRanges, todayCascade);
   }
 
   // rich: one row per person, own colour, legend.
@@ -252,7 +289,7 @@ function renderCadenceStrip(series, opts) {
     if (!cadenceHasAny(arrays)) return '';
     const color = colorMap[p] || (idx === 0 ? 'var(--chart-1)' : 'var(--chart-2)');
     return `<div class="t__row"><span class="t__who">@${p}</span><span class="t__fit">` +
-      cadenceTrack(arrays, color, '@' + p + ' ', unit, ref, winRanges) + '</span></div>';
+      cadenceTrack(arrays, color, '@' + p + ' ', unit, winRanges, todayCascade) + '</span></div>';
   }).join('');
   if (!rows) return '';
   return '<div class="t__rows">' + rows + cadenceLegendHTML() + '</div>';
@@ -279,7 +316,7 @@ if (typeof window !== 'undefined') {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     renderCadenceStrip, setCadenceRef,
-    cadenceWindowRanges, cadenceSum, cadenceSumScales, cadenceOpacity,
-    cadenceBucketStyle, cadenceLabel, cadenceBucketDate, decompose,
+    cadenceWindowRanges, cadenceTodayLabelRanges, cadenceSum, cadenceSumScales,
+    cadenceOpacity, cadenceBucketStyle, cadenceLabel, decompose, todayRanges,
   };
 }
