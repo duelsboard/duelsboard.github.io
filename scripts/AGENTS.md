@@ -3,11 +3,12 @@
 **Purpose**: scrape the forum thread incrementally, detect duels from raw posts, attribute every outcome to a pattern, and emit the `data/` files the site renders. Runs on the daily cron; also runnable by hand.
 **Before using/editing**: read [.agents/MEMORY.md](.agents/MEMORY.md) here, and the shared data contract + decisions in the [root MEMORY.md](../.agents/MEMORY.md).
 **Parent**: [root](../AGENTS.md)
+**Children**: [duel-rule](duel-rule/AGENTS.md) (rule + transitions) · [detection](detection/AGENTS.md) (post → verdict) · [cadence](cadence/AGENTS.md) (calendar + counting + browser strip)
 
 ## Interface
-- **Offers**: regenerates [data/posts.json](../data/posts.json) (scraped posts), [data/views.json](../data/views.json) (users, duels, lifecycle events with `patternId`/`reason`/`trace`, duel-anchored `cadence`), and `data/scrape-state.json` (lastPage cursor).
+- **Offers**: regenerates [data/posts.json](../data/posts.json) (scraped posts), [data/views.json](../data/views.json) (users, duels, lifecycle events with `patternId`/`reason`/`trace`, duel-anchored `cadence`).
 - **Needs**: [patterns.json](../patterns.json) (`require('../patterns.json')`), the forum thread reachable, and Node 20.
-- **Run**: `node scripts/pipeline.js data/posts.json data/views.json` (compute only) · `node scripts/scrape.js [lastPage]` (fetch only, incremental). `scrape.js` then `pipeline.js` together is the cron body.
+- **Run**: `node scripts/pipeline.js data/posts.json data/views.json` (compute only) · `node scripts/scrape.js [lastPage]` (fetch only, incremental). `scrape.js` then `pipeline.js` together is the cron body. The cron writes `data/scrape-state.json` (`lastPage` cursor) between the two steps.
 
 ## Map
 ```mermaid

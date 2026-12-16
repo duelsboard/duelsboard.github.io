@@ -24,8 +24,9 @@ projections over these.
 `classify-core.js` owns the record shape, Trace assembly, and the ordered branch-table runner
 (first match wins — branch order IS behavior). `classify-start.js` / `classify-end.js` /
 `classify-checkin.js` supply branch tables + pattern mapping and delegate to core.
-`classify-signal.js` holds `classifyConfession` + `classifyStartEligibility`. All reuse
-`scripts/util.js`.
+`classify-signal.js` holds `classifyConfession` + `classifyStartEligibility`. The branch modules reuse
+`scripts/util.js` (classify-core imports none of it); `classify-start.js` also exports
+`deriveStartReason(post)`, kept on the `duels.js` surface by a direct submodule require.
 
 ## Map
 ```mermaid

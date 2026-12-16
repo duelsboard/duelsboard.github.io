@@ -16,13 +16,16 @@
 ```mermaid
 flowchart TD
   T[Forum thread HTML] -->|scrape.js incremental| P[posts.json]
-  P -->|duels.js detect + attribute| V[views.json]
-  R[patterns.json] -->|ids + text| D[duels.js]
-  D --> V
+  P --> D[duels.js state machine]
+  DET[detection/ classify*] -->|verdicts| D
+  DR[duel-rule/ RULES + verbs] --> D
+  CAD[scripts/cadence/ geometry + counting] --> D
+  R[patterns.json] -->|ids + text| D
+  D --> V[views.json]
   V -->|app.js createTable / renderCadenceStrip| UI[Tables + cadence strips]
   V --> M[modals.js duel/user modals + pattern popovers]
   R --> F[faq.js detection patterns]
   W[cron.yml daily 06:00 UTC] -->|scrape + pipeline, commit to main| V
   V -.-> G[GitHub Pages serves main]
 ```
-Pipeline (`scripts/`) regenerates `data/` on a daily cron that commits only data to `main`; the frontend reads that data and never mutates it. The shared cadence code — calendar geometry (`decompose`/`todayRanges`), server bucketing, and the browser strip renderer — lives once under `scripts/cadence/`, dual-loaded: the browser reads the `window.CadenceCore` geometry global (and loads `strip.js` as a `<script>`), and `scripts/duels.js` `require`s it — no bundler, one source.
+Pipeline (`scripts/`) regenerates `data/` on a daily cron that commits only data to `main`; the frontend reads that data and never mutates it. The shared cadence code — calendar geometry (`decompose`/`todayRanges`), server bucketing, and the browser strip renderer — lives once under `scripts/cadence/`, dual-loaded: the browser reads the `window.CadenceCore` geometry global (and loads `strip.js` as a `<script>`), and `scripts/duels.js` `require`s it — no bundler, one source. `duels.js` keeps only the state machine: verdicts from `scripts/detection/`, rule numbers + lifecycle verbs from `scripts/duel-rule/`, shared post-text helpers from `scripts/util.js`.
