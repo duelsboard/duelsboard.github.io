@@ -19,9 +19,11 @@ The cadence calendar truth was smeared across three places:
     per-scale range-list shape, today-anchored and capped (7 / 4 / 12 + older
     years), right-aligned. `todayAnchors` is the single boundary source shared by
     `todayRanges` and `bucketizeEpochs`, so the server counts and the `todayRanges`
-    oracle can never drift. (Browser today-anchored tooltip labels still come from
-    `strip.js`'s own `cadenceBucketDate`; folding that last copy onto `todayRanges`
-    is a follow-up, not done here.)
+    oracle can never drift. (Closed afterwards: browser today-anchored tooltip
+    labels now right-align `todayRanges` ranges via `strip.js`
+    `cadenceTodayLabelRanges` — the only adapter left is the partial-year bucket
+    the server bins into but `todayRanges` caps off, derived from the shared
+    month-window boundary.)
   - COUNTING (Node only): `bucketizeEpochs`, `computeCadenceFromPosts`,
     `computeUserPostCadence` moved out of `duels.js` behind a `computeCadence`
     API. `computeCadenceFromPosts` reads check-ins via the detection module

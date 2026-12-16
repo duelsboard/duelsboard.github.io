@@ -34,8 +34,9 @@ flowchart LR
   cc --> V
   tr --> tst[server + test boundary oracle]
   dec --> wr[cadenceWindowRanges: duel-window labels]
-  cbd[cadenceBucketDate: today-anchored labels] --> R
+  tr --> clr[cadenceTodayLabelRanges: today-anchored labels]
   wr --> R[renderCadenceStrip in strip.js]
+  clr --> R
   V --> R
   R --> UI[cadence strip]
 ```
