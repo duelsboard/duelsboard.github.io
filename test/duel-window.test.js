@@ -10,7 +10,7 @@
 const assert = require('assert');
 const { computeCadenceFromPosts, binRanges, duelWindow } = require('../scripts/duels');
 const strip = require('../scripts/cadence/strip.js');
-const { decompose } = require('../scripts/cadence');
+const { decompose, todayRanges } = require('../scripts/cadence');
 
 const DAY = 86400;          // seconds
 let passed = 0;
@@ -185,19 +185,42 @@ test('renderer derives tooltip dates from the duel window (same geometry as coun
   assert.ok(/10 Jun 2024/.test(html), 'oldest day bucket labelled 10 Jun 2024 (window-derived)');
 });
 
-// ===== (9) post-cadence path (no window) keeps today-anchored labels byte-for-byte =====
-test('no-window series keeps the today-anchored labels untouched', () => {
-  const series = { recentDays: [0, 0, 0, 0, 0, 0, 1] };   // flat (post cadence), no window
-  const ref = new Date(NOW * 1000).getTime();             // "now" = NOW
-  // The last bucket is "today" -> cadenceBucketDate today-anchor gives NOW's date.
+// ===== (9) post-cadence path (no window): today-anchored labels derive from
+// the shared CadenceCore.todayRanges cascade (the ranges the server counts
+// against) — no inline calendar copy in the renderer anymore =====
+test('no-window series labels derive from CadenceCore.todayRanges (single source)', () => {
+  const series = { recentDays: [0, 0, 0, 0, 0, 1, 1], weeks: [0, 1, 1] };   // flat (post cadence), no window
+  const ref = new Date(NOW * 1000).getTime();                               // "now" = NOW
   const html = strip.renderCadenceStrip(series, { variant: 'compact', unit: 'post', names: ['Carl'], nowTs: ref });
-  const refDate = new Date(NOW * 1000);
-  const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const expectLabel = `${refDate.getDate()} ${M[refDate.getMonth()]} ${refDate.getFullYear()}`;
-  assert.ok(html.includes(expectLabel), `today-anchored label "${expectLabel}" preserved for windowless series`);
-  // And it must be byte-identical to what cadenceBucketDate + cadenceLabel produce directly.
-  const direct = strip.cadenceLabel(strip.cadenceBucketDate('d', 6, 7, refDate), 'd');
-  assert.strictEqual(direct, expectLabel, 'cadenceBucketDate/cadenceLabel unchanged');
+  // Every bucket's tooltip label must be cadenceLabel of the todayRanges range
+  // right-aligned to the counts length — the renderer labels against the SAME
+  // shared cascade the server bins into, not its own calendar math.
+  const T = todayRanges(NOW);
+  const aligned = strip.cadenceTodayLabelRanges(T, series);
+  assert.strictEqual(aligned.recentDays.length, 7, 'day ranges aligned to the length-7 counts');
+  assert.strictEqual(aligned.recentDays[6][0], T.dayRanges[6][0], 'newest day bucket = the today range');
+  assert.strictEqual(aligned.weeks.length, 3, 'week ranges trimmed to the length-3 counts (suffix)');
+  assert.strictEqual(aligned.weeks[0][0], T.weekRanges[1][0], 'oldest week bucket = second-newest capped week range');
+  assert.strictEqual(aligned.weeks[2][0], T.weekRanges[3][0], 'newest week bucket = newest capped week range');
+  for (const [i, r] of aligned.recentDays.entries())
+    assert.ok(html.includes(strip.cadenceLabel(new Date(r[0]), 'd')), `day ${i} label matches its todayRanges range`);
+  for (const [i, r] of aligned.weeks.entries())
+    assert.ok(html.includes(strip.cadenceLabel(new Date(r[0]), 'w')), `week ${i} label matches its todayRanges range`);
+});
+
+// ===== (9b) year labels anchor on the year touching the month window (the
+// partial-year bin bucketizeEpochs fills), not the last WHOLE year =====
+test('no-window year labels anchor at the year touching the month window', () => {
+  const series = { recentDays: [1, 0, 0, 0, 0, 0, 0], years: [3, 5, 2] };
+  const ref = new Date(NOW * 1000).getTime();
+  const html = strip.renderCadenceStrip(series, { variant: 'compact', unit: 'post', names: ['Carl'], nowTs: ref });
+  const T = todayRanges(NOW);
+  // The server bins everything older than the month window by calendar year, so
+  // the NEWEST year bucket is the year containing the month just before the
+  // month window (yearRanges itself only holds whole years).
+  const newest = new Date(T.monthRanges[0][0] - 1).getFullYear();
+  assert.ok(html.includes(`${newest} \u00b7 @Carl 2 posts`), 'newest year bucket labelled by the partial-year anchor');
+  assert.ok(html.includes(`${newest - 2} \u00b7 @Carl 3 posts`), 'oldest year bucket two years back');
 });
 
 console.log(`\n  ${passed} passed, ${failed} failed\n`);

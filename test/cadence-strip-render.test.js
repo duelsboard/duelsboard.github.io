@@ -40,6 +40,13 @@ const POST_HTML = "<span class=\"t\"><span class=\"t__zone\"><span class=\"t__b 
 
 console.log('\ncadence-strip render-pin (byte-identical)');
 
+
+// Months+years fixtures — the today-anchored cascade path whose YEARS top bucket
+// (regionEnd-year - 1) is the subtle one a naive todayRanges right-align would shift.
+const MY_SERIES={recentDays:[0,0,0,0,0,0,1],weeks:[0,1,1,2],months:[1,0,1,2,0,1,1,0,1,2,1,1],years:[3,5]};
+const MY_OPTS={variant:"compact",unit:"post",names:["Carl"],nowTs:REF*1000};
+const MONTHS_YEARS_HTML="<span class=\"t\"><span class=\"t__zone\"><span class=\"t__b t--y\" data-tip=\"2024 · @Carl 3 posts\" style=\"background:color-mix(in srgb, var(--cadence) 40%, transparent)\"></span><span class=\"t__b t--y\" data-tip=\"2025 · @Carl 5 posts\" style=\"background:color-mix(in srgb, var(--cadence) 40%, transparent)\"></span></span><span class=\"t__sep\"></span><span class=\"t__zone\"><span class=\"t__b t--m\" data-tip=\"Dec 2025 · @Carl 1 post\" style=\"background:color-mix(in srgb, var(--cadence) 40%, transparent)\"></span><span class=\"t__b t--m\" data-tip=\"Jan 2026 · @Carl 0 posts\" style=\"background:var(--empty)\"></span><span class=\"t__b t--m\" data-tip=\"Feb 2026 · @Carl 1 post\" style=\"background:color-mix(in srgb, var(--cadence) 40%, transparent)\"></span><span class=\"t__b t--m\" data-tip=\"Mar 2026 · @Carl 2 posts\" style=\"background:color-mix(in srgb, var(--cadence) 40%, transparent)\"></span><span class=\"t__b t--m\" data-tip=\"Apr 2026 · @Carl 0 posts\" style=\"background:var(--empty)\"></span><span class=\"t__b t--m\" data-tip=\"May 2026 · @Carl 1 post\" style=\"background:color-mix(in srgb, var(--cadence) 40%, transparent)\"></span><span class=\"t__b t--m\" data-tip=\"Jun 2026 · @Carl 1 post\" style=\"background:color-mix(in srgb, var(--cadence) 40%, transparent)\"></span><span class=\"t__b t--m\" data-tip=\"Jul 2026 · @Carl 0 posts\" style=\"background:var(--empty)\"></span><span class=\"t__b t--m\" data-tip=\"Aug 2026 · @Carl 1 post\" style=\"background:color-mix(in srgb, var(--cadence) 40%, transparent)\"></span><span class=\"t__b t--m\" data-tip=\"Sep 2026 · @Carl 2 posts\" style=\"background:color-mix(in srgb, var(--cadence) 40%, transparent)\"></span><span class=\"t__b t--m\" data-tip=\"Oct 2026 · @Carl 1 post\" style=\"background:color-mix(in srgb, var(--cadence) 40%, transparent)\"></span><span class=\"t__b t--m\" data-tip=\"Nov 2026 · @Carl 1 post\" style=\"background:color-mix(in srgb, var(--cadence) 40%, transparent)\"></span></span><span class=\"t__sep\"></span><span class=\"t__zone\"><span class=\"t__b t--w\" data-tip=\"7–13 Nov 2026 · @Carl 0 posts\" style=\"background:var(--empty)\"></span><span class=\"t__b t--w\" data-tip=\"14–20 Nov 2026 · @Carl 1 post\" style=\"background:color-mix(in srgb, var(--cadence) 35%, transparent)\"></span><span class=\"t__b t--w\" data-tip=\"21–27 Nov 2026 · @Carl 1 post\" style=\"background:color-mix(in srgb, var(--cadence) 35%, transparent)\"></span><span class=\"t__b t--w\" data-tip=\"28 Nov – 4 Dec 2026 · @Carl 2 posts\" style=\"background:color-mix(in srgb, var(--cadence) 55%, transparent)\"></span></span><span class=\"t__sep\"></span><span class=\"t__zone\"><span class=\"t__b t--d\" data-tip=\"5 Dec 2026 · @Carl 0 posts\" style=\"background:var(--empty)\"></span><span class=\"t__b t--d\" data-tip=\"6 Dec 2026 · @Carl 0 posts\" style=\"background:var(--empty)\"></span><span class=\"t__b t--d\" data-tip=\"7 Dec 2026 · @Carl 0 posts\" style=\"background:var(--empty)\"></span><span class=\"t__b t--d\" data-tip=\"8 Dec 2026 · @Carl 0 posts\" style=\"background:var(--empty)\"></span><span class=\"t__b t--d\" data-tip=\"9 Dec 2026 · @Carl 0 posts\" style=\"background:var(--empty)\"></span><span class=\"t__b t--d\" data-tip=\"10 Dec 2026 · @Carl 0 posts\" style=\"background:var(--empty)\"></span><span class=\"t__b t--d\" data-tip=\"11 Dec 2026 · @Carl 1 post\" style=\"background:color-mix(in srgb, var(--cadence) 55%, transparent)\"></span></span></span>";
+
 test('compact duel strip renders byte-identical HTML', () => {
   assert.strictEqual(renderCadenceStrip(COMPACT_SERIES, COMPACT_OPTS), COMPACT_HTML);
 });
@@ -50,6 +57,10 @@ test('rich duel strip renders byte-identical HTML', () => {
 
 test('flat post-cadence strip renders byte-identical HTML', () => {
   assert.strictEqual(renderCadenceStrip(POST_SERIES, POST_OPTS), POST_HTML);
+});
+
+test('today-anchored months+years strip renders byte-identical HTML', () => {
+  assert.strictEqual(renderCadenceStrip(MY_SERIES, MY_OPTS), MONTHS_YEARS_HTML);
 });
 
 console.log(`\n  ${passed} passed, ${failed} failed\n`);
