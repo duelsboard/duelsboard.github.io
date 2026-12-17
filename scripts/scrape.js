@@ -150,6 +150,12 @@ async function scrape(lastPage) {
   console.log(`Scraping from page ${startPage}...`);
   let page = startPage;
   let consecutiveMisses = 0;
+  // Ids we already hold. XenForo serves the LAST page's content for any over-range
+  // /page-N request (it clamps instead of 404ing), so a page can parse posts that
+  // are all duplicates. Progress is "new ids," not "any posts" — otherwise the
+  // crawl never terminates once parsing works (the article-tag bug used to mask
+  // this by parsing 0 and bumping misses).
+  const knownIds = new Set(allPosts.map(p => p.id));
 
   while (consecutiveMisses < 2) {
     try {
@@ -171,9 +177,17 @@ async function scrape(lastPage) {
         }
         consecutiveMisses++;
       } else {
-        consecutiveMisses = 0;
-        allPosts = allPosts.concat(posts);
-        console.log(`Page ${page}: ${posts.length} posts extracted (total: ${allPosts.length})`);
+        const newPosts = posts.filter(p => !knownIds.has(p.id));
+        if (newPosts.length === 0) {
+          // Page parsed posts but added none new → we've walked into the clamped
+          // tail beyond the last real page. Count it as a miss and stop.
+          consecutiveMisses++;
+        } else {
+          consecutiveMisses = 0;
+          for (const p of newPosts) knownIds.add(p.id);
+          allPosts = allPosts.concat(newPosts);
+          console.log(`Page ${page}: ${posts.length} parsed, ${newPosts.length} new (total: ${allPosts.length})`);
+        }
       }
     } catch (err) {
       console.error(`Error on page ${page}: ${err.message}`);
