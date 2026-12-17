@@ -136,7 +136,11 @@ function stripHtml(html) {
   return text.trim();
 }
 
-async function scrape(lastPage) {
+async function scrape(lastPage, fetchImpl) {
+  // fetchImpl lets tests drive the crawl without network (defaults to the real
+  // page fetch). The parse-drift tripwire must propagate out of this function to
+  // fail the run, so tests assert it rejects on drifted markup.
+  const _fetch = fetchImpl || fetchPage;
   // Re-scrape the last page (it may be a partial page still receiving new
   // posts) rather than skipping past it; dedup by post id handles overlap.
   const startPage = lastPage ? lastPage : 1;
@@ -159,7 +163,7 @@ async function scrape(lastPage) {
 
   while (consecutiveMisses < 2) {
     try {
-      const html = await fetchPage(page);
+      const html = await _fetch(page);
       if (html === null) {
         consecutiveMisses++;
         page++;
@@ -173,7 +177,9 @@ async function scrape(lastPage) {
         // unchanged, which is exactly how the scrape froze on 2026-12-11.
         const bodies = messageBodyCount(html);
         if (bodies > 0) {
-          throw new Error(`scrape: page ${page} has ${bodies} post bodies but 0 parsed — page format may have changed`);
+          const drift = new Error(`scrape: page ${page} has ${bodies} post bodies but 0 parsed — page format may have changed`);
+          drift.parseDrift = true; // must not be swallowed by the per-page catch below
+          throw drift;
         }
         consecutiveMisses++;
       } else {
@@ -190,6 +196,10 @@ async function scrape(lastPage) {
         }
       }
     } catch (err) {
+      // A markup-drift failure is fatal (it means we'd silently freeze the data),
+      // so let it propagate and fail the run. A genuine transient page/network
+      // error just counts as a miss, as before.
+      if (err && err.parseDrift) throw err;
       console.error(`Error on page ${page}: ${err.message}`);
       consecutiveMisses++;
     }

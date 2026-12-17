@@ -6,9 +6,9 @@
 **Children**: [duel-rule](duel-rule/AGENTS.md) (rule + transitions) · [detection](detection/AGENTS.md) (post → verdict) · [cadence](cadence/AGENTS.md) (calendar + counting + browser strip)
 
 ## Interface
-- **Offers**: regenerates [data/posts.json](../data/posts.json) (scraped posts), [data/views.json](../data/views.json) (users, duels, lifecycle events with `patternId`/`reason`/`trace`, duel-anchored `cadence`).
+- **Offers**: regenerates [data/posts.json](../data/posts.json) (scraped posts), [data/views.json](../data/views.json) (users, duels, lifecycle events with `patternId`/`reason`/`trace`, duel-anchored `cadence`), and [data/scrape-status.json](../data/scrape-status.json) (`{ runAt, outcome, total, newPosts, lastPost }` — the run's own result for the site footer).
 - **Needs**: [patterns.json](../patterns.json) (`require('../patterns.json')`), the forum thread reachable, and Node 20.
-- **Run**: `node scripts/pipeline.js data/posts.json data/views.json` (compute only) · `node scripts/scrape.js [lastPage]` (fetch only, incremental). `scrape.js` then `pipeline.js` together is the cron body. The cron writes `data/scrape-state.json` (`lastPage` cursor) between the two steps.
+- **Run**: `node scripts/pipeline.js data/posts.json data/views.json` (compute only) · `node scripts/scrape.js [lastPage]` (fetch only, incremental). `scrape.js` then `pipeline.js` together is the cron body. The cron writes `data/scrape-state.json` (`lastPage` cursor) between the two steps, and `node scripts/scrape-status.js ok|error` records the run outcome + newest post to `data/scrape-status.json` (the cron runs it on success, and on any failure with `outcome=error`, which the site footer reports).
 
 ## Map
 ```mermaid

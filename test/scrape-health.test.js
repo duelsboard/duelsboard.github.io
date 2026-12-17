@@ -21,4 +21,17 @@ assert.strictEqual(messageBodyCount(''), 0, 'empty page not flagged');
 
 assert.strictEqual(postPermalink(500), `${THREAD_BASE}/post-500`);
 
-console.log('  scrape-health: all assertions passed');
+// The parse-drift tripwire must PROPAGATE out of scrape() (not be swallowed by
+// the per-page catch) so a markup change fails the run. A fake fetch returns
+// markup that has a message-body container but no post anchors → 0 parsed, >0
+// bodies. scrape() throws before any write, so this never touches posts.json.
+const { scrape } = require('../scripts/scrape.js');
+const DRIFT = '<article class="message-body js-selectToQuote"><div class="bbWrapper">hi</div></article>';
+(async () => {
+  await assert.rejects(
+    () => scrape(1, async () => DRIFT),
+    /post bodies but 0 parsed/,
+    'drifted markup must make scrape() reject so the run fails'
+  );
+  console.log('  scrape-health: all assertions passed');
+})().catch((e) => { console.error(e); process.exit(1); });

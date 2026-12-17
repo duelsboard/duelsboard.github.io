@@ -11,7 +11,8 @@ permissions:
 jobs:
   update-data:
     runs-on: ubuntu-latest
-    continue-on-error: true
+    # Not continue-on-error: a broken scrape must FAIL the run (red) so the
+    # status artifact records outcome:"error" and the site footer reports it.
     steps:
       - uses: actions/checkout@v4
 
@@ -19,28 +20,32 @@ jobs:
         with:
           node-version: 20
 
-      - name: Scrape (incremental)
-        id: scrape
+      - name: Scrape, pipeline, record status
+        id: update
         run: |
+          set -euo pipefail
           LAST_PAGE=""
           if [ -f data/scrape-state.json ]; then
             LAST_PAGE=$(node -e "const s=require('./data/scrape-state.json'); console.log(s.lastPage||'')")
           fi
           node scripts/scrape.js $LAST_PAGE
-
-      - name: Save scrape state
-        run: |
           LAST=$(node -e "const p=require('./data/posts.json'); const nums=p.map(x=>x.number); const max=Math.max(...nums); console.log(JSON.stringify({lastPage: Math.ceil(max/20), lastPost: max, updatedAt: new Date().toISOString()}))")
           echo "$LAST" > data/scrape-state.json
+          node scripts/pipeline.js data/posts.json data/views.json
+          node scripts/scrape-status.js ok
 
-      - name: Run pipeline
-        run: node scripts/pipeline.js data/posts.json data/views.json
+      # If any step above threw (e.g. the scrape parse-drift tripwire), record a
+      # failed outcome so the footer can show "update failed" instead of lying.
+      - name: Record failure
+        if: failure()
+        run: node scripts/scrape-status.js error
 
       - name: Commit results
+        if: always()
         run: |
           git config user.name "duelsboard-bot"
           git config user.email "bot@duelsboard.local"
-          git add data/posts.json data/views.json data/scrape-state.json
+          git add data/posts.json data/views.json data/scrape-state.json data/scrape-status.json
           if git diff --cached --quiet; then
             echo "No changes to commit"
             exit 0

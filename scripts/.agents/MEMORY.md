@@ -9,5 +9,7 @@
 ## Caveats
 - **XenForo pagination quirks**
   - Page URLs use `/page-N` (a hyphen, not `/page/N`); `page-1` 301-redirects to the bare thread URL (follow redirects); the last page keeps receiving posts so it must be re-scraped and de-duped by post id. A plain custom User-Agent can 404 — send a browser-like one.
+  - Over-range `/page-N` clamps to the last page (it re-serves that page's posts rather than 404-ing).
+  - The post-body container markup drifts (a plain `<div class="message-body">` later became `<article class="message-body …">`).
 - **Forum URL construction**
   - Post permalink = the fixed thread URL + `/post-{postId}`; a member profile = `https://forum.nofap.com/members/.{userId}/` (the empty-slug form 301-redirects to the canonical URL). Deleted accounts have `userId 0` → no profile link.

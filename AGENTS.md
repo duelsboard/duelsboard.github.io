@@ -6,7 +6,7 @@
 
 ## Interface
 - **Offers**: the live site (`index.html` + `staleness.js` + `scripts/cadence/index.js` + `scripts/cadence/strip.js` + `faq.js` + `app.js` + `modals.js` + `style.css`), rendering the data contract below; a daily auto-refresh via [cron.yml](.github/workflows/cron.yml).
-- **Needs**: [data/views.json](data/views.json) (stats + duels), [data/posts.json](data/posts.json) (source posts), [patterns.json](patterns.json) (detection-pattern text) — all produced/owned by `scripts/`; the forum thread reachable for scraping.
+- **Needs**: [data/views.json](data/views.json) (stats + duels), [data/posts.json](data/posts.json) (source posts), [data/scrape-status.json](data/scrape-status.json) (last cron run + newest post, shown in the footer), [patterns.json](patterns.json) (detection-pattern text) — all produced/owned by `scripts/`; the forum thread reachable for scraping.
 
 ### The data contract (shared with scripts/, single source of truth)
 - `data/views.json`: `{ meta, users[], duels[], activeDuels[] }`. Each duel carries lifecycle events (`startEvent`/`restartEvents`/`endEvent`) with `{ kind, patternId, reason, trace[], post }`, a `cadence` (per-author `years`/`months`/`weeks`/`recentDays` counts) and a duel-anchored `cadence.window = { startIso, endIso, live }`. Each user carries `postCadence` (today-anchored). Bump `meta.schemaVersion` when the shape changes.
