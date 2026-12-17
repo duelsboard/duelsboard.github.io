@@ -41,12 +41,64 @@ function staleAge(lastUpdated, now) {
   return `${days}d ago`;
 }
 
+// ===== Run-status footer (reports the cron's own outcome + last parsed post) ====
+// The footer is a pure function of data/scrape-status.json + current time, so it
+// is testable here exactly like isStale/staleAge. A quiet day is ok/newPosts:0;
+// only a real failure or a dead cron changes the wording. No banner.
+const JOB_STALE_MS = 48 * 60 * 60 * 1000; // cron runs daily; >48h since last run = not running
+const FOOTER_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function formatPostDate(epochSec) {
+  if (epochSec == null) return '';
+  const d = new Date(epochSec * 1000);
+  if (isNaN(d.getTime())) return '';
+  return `${FOOTER_MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+}
+function formatStamp(date) {
+  return `${FOOTER_MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`;
+}
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function postLinkHtml(lastPost) {
+  const label = formatPostDate(lastPost && lastPost.epoch);
+  if (!label) return '';
+  const safe = escapeHtml(label);
+  if (!lastPost.url) return safe;
+  return `<a href="${escapeHtml(lastPost.url)}" target="_blank" rel="noopener">${safe}</a>`;
+}
+// Returns {kind, text} for the status word (kind drives optional styling/tests).
+function runStatusText(status, now) {
+  if (!status || !status.runAt || isNaN(new Date(status.runAt).getTime())) {
+    return { kind: 'unavailable', text: 'Status unavailable' };
+  }
+  const runTs = new Date(status.runAt);
+  const ageMs = (now || new Date()).getTime() - runTs.getTime();
+  if (ageMs > JOB_STALE_MS) {
+    return { kind: 'notrun', text: `No update since ${formatStamp(runTs)}` };
+  }
+  if (status.outcome === 'error') {
+    return { kind: 'error', text: `Ran ${staleAge(status.runAt, now)} · update failed` };
+  }
+  const np = status.newPosts || 0;
+  return { kind: 'ok', text: `Updated ${staleAge(status.runAt, now)} · ${np > 0 ? `${np} new posts` : 'no new posts'}` };
+}
+// The full footer line (innerHTML): status word + a link to the last parsed post.
+function updateFooterHTML(status, now) {
+  const r = runStatusText(status, now);
+  const link = postLinkHtml(status && status.lastPost);
+  return link ? `${r.text} · last post: ${link}` : r.text;
+}
+
 // Export for Node.js testing, attach to window for browser
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { isStale, staleAge, STALE_THRESHOLD_MS };
+  module.exports = { isStale, staleAge, STALE_THRESHOLD_MS, runStatusText, updateFooterHTML, postLinkHtml, formatPostDate, JOB_STALE_MS };
 }
 if (typeof window !== 'undefined') {
   window.isStale = isStale;
   window.staleAge = staleAge;
   window.STALE_THRESHOLD_MS = STALE_THRESHOLD_MS;
+  window.runStatusText = runStatusText;
+  window.updateFooterHTML = updateFooterHTML;
 }

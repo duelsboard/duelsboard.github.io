@@ -80,8 +80,13 @@ function extractPosts(html) {
     const uidMatch = articleHtml.match(/class="username\s*" dir="auto" data-user-id="(\d+)"/);
     const userId = uidMatch ? parseInt(uidMatch[1], 10) : null;
 
-    // Body: bbWrapper content inside message-body, before js-selectToQuoteEnd
-    const bodyMatch = articleHtml.match(/<div class="message-body[^"]*">[\s\S]*?<div class="bbWrapper">([\s\S]*?)<\/div>[\s\S]*?(?:<div class="js-selectToQuoteEnd"|<\/div>\s*<\/div>\s*<\/div>)/);
+    // Body: bbWrapper content inside message-body, before js-selectToQuoteEnd.
+    // The container tag/classes have drifted over time (a plain
+    // <div class="message-body"> became <article class="message-body
+    // js-selectToQuote">), so match the container by its message-body class on
+    // either tag, tolerant of attribute order — the one parser-drift failure
+    // that silently froze the scrape on 2026-12-11.
+    const bodyMatch = articleHtml.match(/<(?:div|article)\b[^>]*class="[^"]*message-body[^"]*"[^>]*>[\s\S]*?<div class="bbWrapper">([\s\S]*?)<\/div>[\s\S]*?(?:<div class="js-selectToQuoteEnd"|<\/div>\s*<\/div>\s*<\/div>)/);
     let body = '';
     if (bodyMatch) {
       body = stripHtml(bodyMatch[1]);
@@ -156,6 +161,14 @@ async function scrape(lastPage) {
       }
       const posts = extractPosts(html);
       if (posts.length === 0) {
+        // A page that clearly contains post bodies but yields none means the
+        // markup parser is broken — fail loudly so the run is marked FAILED
+        // (and the footer reports it) instead of silently rewriting posts.json
+        // unchanged, which is exactly how the scrape froze on 2026-12-11.
+        const bodies = messageBodyCount(html);
+        if (bodies > 0) {
+          throw new Error(`scrape: page ${page} has ${bodies} post bodies but 0 parsed — page format may have changed`);
+        }
         consecutiveMisses++;
       } else {
         consecutiveMisses = 0;
@@ -183,6 +196,20 @@ async function scrape(lastPage) {
   return { totalPosts: allPosts.length, lastPage: page - consecutiveMisses - 1 };
 }
 
+// Counts post-body containers on a page, matching the message-body class on
+// either a <div> or <article> (tolerant of attribute order). Used by the parse-
+// drift tripwire: a page with bodies but zero parsed posts means the extractor
+// broke. A genuinely empty/final page has 0 → not flagged.
+function messageBodyCount(html) {
+  return (html.match(/<(?:div|article)\b[^>]*class="[^"]*message-body[^"]*"/g) || []).length;
+}
+
+function postPermalink(postId) {
+  // XenForo canonical permalink for a post id (redirects to the right page and
+  // highlights the post). This is the same form the forum's own "#N" links use.
+  return `${THREAD_BASE}/post-${postId}`;
+}
+
 // CLI
 if (require.main === module) {
   const lastPageArg = process.argv[2] ? parseInt(process.argv[2], 10) : null;
@@ -192,4 +219,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { scrape, extractPosts, stripHtml };
+module.exports = { scrape, extractPosts, stripHtml, postPermalink, messageBodyCount, THREAD_BASE };
