@@ -315,6 +315,114 @@ function findDuelForPost(post, activeDuels) {
   return pool.sort((a, b) => new Date(b.startDate) - new Date(a.startDate))[0];
 }
 
+// ===== Proposal attribution =====
+
+// A per-duel proposalEvent points at the OFFER post (who first proposed/offered the Duel),
+// which is DISTINCT from the start/accept post (where the opponent agreed / the Duel began).
+// It is a PRESENTATION field only: it never gates or creates a Duel and never substitutes a
+// non-participant, so it cannot mint a phantom. The proposal author is ALWAYS a Participant.
+//
+// Pattern id reuses existing Patterns (no new id): the proposal post is a DIRECTED challenge
+// (P14) when it genuinely @mentions the accepting Participant, otherwise an OPEN offer (P15).
+//
+// The proposal post is resolved in priority order:
+//   Rule 1 (reply/accept): the start post QUOTES a directed duel invitation from the opponent
+//     -> that quoted post is the proposal. Covers the accept-replies (#2050->#2049, #2047->#2046,
+//     #2075->#2074, re-formation #2068->#2067).
+//   Rule 2 (offer, then a separate accept): no quoted invitation, so look BACK within a short
+//     window for the opponent's OWN post that genuinely @mentions the START AUTHOR + duel
+//     vocabulary (a direct offer the author then accepts in a fresh post).
+//   Rule 3 (organizer-arranged match-up): neither above, so the pairing was brokered by the
+//     organizer. The proposal is the opponent's nearest earlier post that ACCEPTS that offer --
+//     a reply to a duel ARRANGEMENT ("match you up / pair you / set you up") -- taken only from
+//     the window between that arrangement and the start. This is what surfaces bluedragon9's
+//     "#2031 Sure, hope you are doing well" (accepting ZenMode's "I'll match you up with
+//     someone" at #2029) as luxtorpeda's proposal, since #2037 accepts it without quoting it.
+//   Fallback: a single-post challenge where the challenger both offers and issues -> the START
+//     post IS the proposal (proposalEvent.post === startEvent.post; the modal hides the step
+//     when they are the same post). Organizer commissions (author is neither participant) take
+//     this same fallback: the organizer's commission post is the offer.
+const OFFER_VOCAB_RE = /\b(duel|challenge|fight|match|partner)\b/i;
+const ARRANGE_RE = /\b(?:match|pair|set|team)\s+(?:you|him|her|them|me|us|someone|anyone|a\s+duelist)\b(?:\s+up)?\b/i;
+const PROPOSAL_BACKWARD_DAYS = 14;
+function proposalPatternId(proposalPost, acceptor, opponent) {
+  return genuinelyMentions(opponent, proposalPost.body) ? 'P14' : 'P15';
+}
+
+function findProposalPost(startPost, idx, posts, author, opponent, byId) {
+  if (!startPost) return null;
+  // Rule 1 - the start post replies to the opponent's directed invitation.
+  if (opponent) for (const q of (startPost.quotes || [])) {
+    if (!q || !q.author) continue;
+    if (!(q.author === opponent || q.author.toLowerCase() === opponent.toLowerCase())) continue;
+    const qp = byId.get(q.postId);
+    if (qp && directedInvitationToAuthor(qp, author)) return qp;
+  }
+  // Rules 2 & 3 need the accepting Participant. For an organizer commission (the start author
+  // is neither participant) there is no such offer to search for -> caller falls back to start.
+  if (!opponent) return null;
+  const startEpoch = startPost.epoch;
+  const lo = Math.max(0, idx - 12);
+  // Rule 2 - opponent's own genuine @mention of the author + duel vocabulary, nearest first.
+  for (let k = idx - 1; k >= lo; k--) {
+    const p = posts[k];
+    if (!p || p.author === author || p.epoch >= startEpoch) continue;
+    if (!(p.author === opponent || p.author.toLowerCase() === opponent.toLowerCase())) continue;
+    if ((startEpoch - p.epoch) / 86400 > PROPOSAL_BACKWARD_DAYS) break;
+    if (OFFER_VOCAB_RE.test(p.body) && genuinelyMentions(author, p.body)) return p;
+  }
+  // Rule 3 - organizer-arranged: nearest opponent post replying to a duel ARRANGEMENT,
+  // taken only from the window between that arrangement and the start post.
+  for (let m = idx - 1; m >= lo; m--) {
+    const org = posts[m];
+    if (!org || org.epoch >= startEpoch) continue;
+    if ((startEpoch - org.epoch) / 86400 > PROPOSAL_BACKWARD_DAYS) break;
+    if (!organizerArrangementPost(org)) continue;
+    for (let k = m + 1; k < idx; k++) {
+      const p = posts[k];
+      if (!p || p.epoch >= startEpoch) continue;
+      if (!(p.author === opponent || p.author.toLowerCase() === opponent.toLowerCase())) continue;
+      if (isArrangementAcceptance(p)) return p;
+    }
+    break;
+  }
+  return null;
+}
+
+// An organizer post that ARRANGES a pairing ("I'll match you up with someone ..."). The
+// match/pair/set-up phrasing IS the duel-brokering act, so ARRANGE_RE alone identifies it.
+function organizerArrangementPost(p) {
+  return !!p && ARRANGE_RE.test(p.body);
+}
+
+// An opponent post that ACCEPTS an arrangement: it is itself a reply (quotes) to an
+// arrangement post. It need not name anyone - the organizer mediated the pairing.
+function isArrangementAcceptance(p) {
+  if (!p || !(p.quotes || []).length) return false;
+  return true;
+}
+
+// Build the proposalEvent record (mirrors the startEvent shape; full buildPostRef so the browser,
+// which never fetches posts.json, can render author + date + link + snippet).
+function buildProposalEvent(proposalPost, startPost, acceptor, opponent) {
+  if (!proposalPost) return null;
+  const patternId = (startPost && proposalPost.id === startPost.id) ? 'P14' : proposalPatternId(proposalPost, acceptor, opponent);
+  const sameAsStart = startPost && proposalPost.id === startPost.id;
+  return {
+    kind: 'proposal',
+    patternId,
+    reason: sameAsStart
+      ? '@' + (startPost ? startPost.author : acceptor) + ' offered and opened the duel in one post'
+      : 'Offered by @' + proposalPost.author + ' (accepted at post #' + (startPost ? startPost.number : '?') + ')',
+    trace: [
+      { postNumber: proposalPost.number, author: proposalPost.author,
+        matched: opponent ? '@' + opponent : '(offer)',
+        detail: sameAsStart ? 'offer + open in the start post' : 'offered the duel; opponent accepted separately' },
+    ],
+    post: buildPostRef(proposalPost),
+  };
+}
+
 // ===== Main State Machine =====
 
 // Build (cached) author lookup on the posts array, shared by name resolution in
@@ -468,6 +576,7 @@ function computeDuels(posts) {
                 { postNumber: invQuote.number, author: invQuote.author, matched: 'directed duel invitation', detail: 'reply to @' + invQuote.author + "'s re-invitation; prior duel " + prior.participants.join(' vs ') + ' was cancelled no-contest' },
               ],
               post: buildPostRef(post) },
+            proposalEvent: buildProposalEvent(invQuote, post, post.author, reOpp),
             endEvent: null, restartEvents: [],
           };
           duels.push(duel); activeDuels.push(duel);
@@ -568,6 +677,12 @@ function computeDuels(posts) {
           }
         }
 
+        // Proposal attribution: the offering post. opponent is null only for an organizer
+        // commission (author is neither participant) -> the organizer's start post is the offer.
+        // Otherwise fall back to the start post when no SEPARATE earlier offer is found.
+        const proposalAuthor = opponent != null ? opponent : post.author;
+        const proposalPost = findProposalPost(post, i, sorted, post.author, opponent, byId) || post;
+
         // Deterministic pattern attribution + trace for the start event: read the
         // verdict record the classifier produced (patternId / reason / trace, incl.
         // the P14 directed-challenge relabel that classify-start owns).
@@ -597,6 +712,11 @@ function computeDuels(posts) {
           startPost: buildPostRef(post),
           endPost: null,
           startEvent: { kind: 'start', patternId, reason, trace, post: buildPostRef(post) },
+          // proposalEvent is recorded ONLY when a DISTINCT earlier offer by a Participant
+          // is resolved; a single-post challenge (proposal == start) and an organizer commission
+          // (the offer-maker is the organizer, not a Participant) record no proposalEvent.
+          proposalEvent: (proposalPost && proposalPost.id !== post.id)
+            ? buildProposalEvent(proposalPost, post, post.author, proposalAuthor) : null,
           endEvent: null,
           restartEvents: [],
         };

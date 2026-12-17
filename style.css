@@ -1307,6 +1307,7 @@ footer {
  * Accent left-borders: start=green, restart=warning, end=decisive
  * (danger) or neutral (muted, for draw / no-contest).
  * ============================================================ */
+.post-card--proposal { border-left: 3px solid var(--primary); }
 .post-card--restart { border-left: 3px solid var(--warning); }
 .post-card--end-decisive { border-left: 3px solid var(--danger); }
 .post-card--end-neutral  { border-left: 3px solid var(--muted); }
@@ -1328,6 +1329,7 @@ footer {
   white-space: nowrap;
 }
 .event-badge--start   { background: var(--success); color: #fff; }
+.event-badge--proposal { background: var(--primary); color: #fff; }
 .event-badge--restart { background: var(--warning); color: #1a1a2e; }
 .event-badge--end     { background: var(--danger); color: #fff; }
 
