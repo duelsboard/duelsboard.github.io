@@ -50,23 +50,27 @@ function fetchPage(page, redirectsLeft = 3) {
   });
 }
 
+// Iterates each post on a page as { author, postId, articleHtml }, where
+// articleHtml spans from this post's anchor to the next message article (or the
+// end of the messages). Shared by extractPosts and backfillTruncatedBodies so
+// both parse the identical article slice.
+function* postSlices(html) {
+  const postRe = /data-author="([^"]*)"[^>]*?data-content="post-(\d+)"/g;
+  for (const match of html.matchAll(postRe)) {
+    const startIdx = match.index;
+    const nextArticle = html.indexOf('<article class="message message--post', startIdx + 10);
+    yield {
+      author: match[1],
+      postId: parseInt(match[2], 10),
+      articleHtml: html.slice(startIdx, nextArticle === -1 ? undefined : nextArticle),
+    };
+  }
+}
+
 function extractPosts(html) {
   const posts = [];
 
-  // Match post containers: data-author + data-content
-  const postRe = /data-author="([^"]*)"[^>]*?data-content="post-(\d+)"/g;
-  const authorMatches = [...html.matchAll(postRe)];
-
-  for (const match of authorMatches) {
-    const author = match[1];
-    const postId = parseInt(match[2], 10);
-
-    // Extract from the article context around this match
-    const startIdx = match.index;
-    // Find the end of this article (next article or end of messages section)
-    const nextArticle = html.indexOf('<article class="message message--post', startIdx + 10);
-    const articleHtml = html.slice(startIdx, nextArticle === -1 ? undefined : nextArticle);
-
+  for (const { author, postId, articleHtml } of postSlices(html)) {
     // Post number: #N with optional comma thousands separator
     const numMatch = articleHtml.match(/nofollow">\n(?:\t)+#([0-9,]+)\n(?:\t)*<\/a>/);
     const number = numMatch ? parseInt(numMatch[1].replace(/,/g, ''), 10) : null;
@@ -80,17 +84,9 @@ function extractPosts(html) {
     const uidMatch = articleHtml.match(/class="username\s*" dir="auto" data-user-id="(\d+)"/);
     const userId = uidMatch ? parseInt(uidMatch[1], 10) : null;
 
-    // Body: bbWrapper content inside message-body, before js-selectToQuoteEnd.
-    // The container tag/classes have drifted over time (a plain
-    // <div class="message-body"> became <article class="message-body
-    // js-selectToQuote">), so match the container by its message-body class on
-    // either tag, tolerant of attribute order — the one parser-drift failure
-    // that silently froze the scrape on 2026-12-11.
-    const bodyMatch = articleHtml.match(/<(?:div|article)\b[^>]*class="[^"]*message-body[^"]*"[^>]*>[\s\S]*?<div class="bbWrapper">([\s\S]*?)<\/div>[\s\S]*?(?:<div class="js-selectToQuoteEnd"|<\/div>\s*<\/div>\s*<\/div>)/);
-    let body = '';
-    if (bodyMatch) {
-      body = stripHtml(bodyMatch[1]);
-    }
+    // Body: the complete bbWrapper content (author's reply after any leading
+    // blockquote), cleaned by stripHtml. See bodyVariants() for the capture.
+    const { body } = bodyVariants(articleHtml);
 
     // Quotes
     const quotes = [];
@@ -134,6 +130,32 @@ function stripHtml(html) {
     .replace(/&lt;/g, '<');
   // Trim
   return text.trim();
+}
+
+// Two captures of the SAME message-body, both bounded at the END of the body.
+//  - body:       the COMPLETE bbWrapper content. A post that opens with a
+//                blockquote nests several </div>s (title, content, expand link)
+//                BEFORE the author's reply, so the capture must run to the body
+//                end — the post's js-selectToQuoteEnd marker (or, on older
+//                markup, the triple-close) — not stop at the first inner </div>.
+//                stripHtml then drops the quoted blockquote, leaving the reply.
+//  - legacyBody: what the ORIGINAL (pre-fix) non-greedy capture produced, which
+//                stopped at the first inner </div> and so kept only the quote
+//                attribution ("X said:"), dropping the reply. Retained ONLY so
+//                backfillTruncatedBodies() can prove a stored body was a
+//                truncation of the old capture before repairing it; unused in
+//                the scrape path.
+// Both match the container by its message-body class on either tag, tolerant of
+// attribute order — the parser drift that silently froze the scrape 2026-12-11.
+function bodyVariants(articleHtml) {
+  const full = /<(?:div|article)\b[^>]*class="[^"]*message-body[^"]*"[^>]*>[\s\S]*?<div class="bbWrapper">([\s\S]*?)(?:<div class="js-selectToQuoteEnd"|<\/div>\s*<\/div>\s*<\/div>)/;
+  const legacy = /<(?:div|article)\b[^>]*class="[^"]*message-body[^"]*"[^>]*>[\s\S]*?<div class="bbWrapper">([\s\S]*?)<\/div>[\s\S]*?(?:<div class="js-selectToQuoteEnd"|<\/div>\s*<\/div>\s*<\/div>)/;
+  const m = articleHtml.match(full);
+  const lm = articleHtml.match(legacy);
+  return {
+    body: m ? stripHtml(m[1]) : '',
+    legacyBody: lm ? stripHtml(lm[1]) : '',
+  };
 }
 
 async function scrape(lastPage, fetchImpl) {
@@ -220,6 +242,46 @@ async function scrape(lastPage, fetchImpl) {
   return { totalPosts: allPosts.length, lastPage: page - consecutiveMisses - 1 };
 }
 
+// One-time repair of bodies stored by the pre-fix (truncating) capture. A post
+// that opened with a blockquote was stored with only the quote attribution
+// ("X said:"); a normal incremental re-scrape cannot fix this, because dedup
+// keeps the FIRST occurrence by id and existing posts load first. This fetches
+// only [startPage..endPage] and, for each ALREADY-STORED post whose stored body
+// is EXACTLY what the old capture produced from the same article, replaces ONLY
+// that body with the corrected full text. Every other field of every post, and
+// every post not affected by the bug, is left byte-identical — so a forum edit
+// on an unrelated post (its mentions/text drifting since the stored scrape) is
+// never silently overwritten. Writes posts.json in place.
+async function backfillTruncatedBodies({ startPage, endPage, fetchImpl, outputPath } = {}) {
+  const _fetch = fetchImpl || fetchPage;
+  const outPath = outputPath || OUTPUT_PATH;
+  const posts = JSON.parse(fs.readFileSync(outPath, 'utf8'));
+  const index = new Map(posts.map((p, i) => [p.id, i]));
+  let checked = 0, repaired = 0;
+  for (let page = startPage; page <= endPage; page++) {
+    const html = await _fetch(page);
+    if (html === null || html === undefined) continue;
+    for (const { postId, articleHtml } of postSlices(html)) {
+      const i = index.get(postId);
+      if (i === undefined) continue;            // only repair already-stored posts
+      checked++;
+      const { body, legacyBody } = bodyVariants(articleHtml);
+      const stored = posts[i];
+      // stored.body === legacyBody proves the stored value came from the buggy
+      // capture; body !== stored.body means the fix actually recovers text.
+      if (body && body !== stored.body && stored.body === legacyBody) {
+        stored.body = body;                      // body-only; keep every other field
+        repaired++;
+        console.log(`  repaired #${stored.number}: ${JSON.stringify(stored.body)}`);
+      }
+    }
+    await sleep(DELAY_MS);
+  }
+  fs.writeFileSync(outPath, JSON.stringify(posts, null, 2) + '\n');
+  console.log(`Backfill complete: checked ${checked}, repaired ${repaired} → ${outPath}`);
+  return { checked, repaired };
+}
+
 // Counts post-body containers on a page, matching the message-body class on
 // either a <div> or <article> (tolerant of attribute order). Used by the parse-
 // drift tripwire: a page with bodies but zero parsed posts means the extractor
@@ -236,11 +298,26 @@ function postPermalink(postId) {
 
 // CLI
 if (require.main === module) {
-  const lastPageArg = process.argv[2] ? parseInt(process.argv[2], 10) : null;
-  scrape(lastPageArg).catch(err => {
-    console.error('Scrape failed:', err.message);
-    process.exit(1);
-  });
+  const args = process.argv.slice(2);
+  if (args[0] === '--backfill') {
+    // node scrape.js --backfill <startPage> [endPage]   (endPage defaults to startPage)
+    const startPage = parseInt(args[1], 10);
+    const endPage = args[2] !== undefined ? parseInt(args[2], 10) : startPage;
+    if (!Number.isFinite(startPage)) {
+      console.error('Usage: node scrape.js --backfill <startPage> [endPage]');
+      process.exit(2);
+    }
+    backfillTruncatedBodies({ startPage, endPage }).catch(err => {
+      console.error('Backfill failed:', err.message);
+      process.exit(1);
+    });
+  } else {
+    const lastPageArg = args[0] ? parseInt(args[0], 10) : null;
+    scrape(lastPageArg).catch(err => {
+      console.error('Scrape failed:', err.message);
+      process.exit(1);
+    });
+  }
 }
 
-module.exports = { scrape, extractPosts, stripHtml, postPermalink, messageBodyCount, THREAD_BASE };
+module.exports = { scrape, extractPosts, stripHtml, postPermalink, messageBodyCount, bodyVariants, postSlices, backfillTruncatedBodies, THREAD_BASE };

@@ -16,3 +16,9 @@ grace window; it sets no outcome — the state machine turns it into a grace **R
 stays active) up to the restart limit, and only the limit+1th becomes a loss. The same post text
 can be an End or a Confession depending on Duel state (is there an active Duel, and is this within
 grace?).
+
+**Quote-header attribution needs corroboration** — A pairing lifted ONLY from the quoted-post
+header (the replied-to author, never named in the poster's own text) may resolve to a Duel ONLY
+when the same author later genuinely @mentions that opponent TOGETHER with a check-in phrase, on
+a directed 1:1 invitation (not a room-wide "anyone?" broadcast, not a reply addressed to a third
+party). No corroboration → no duel: quote-header attribution alone is never enough to pair.
