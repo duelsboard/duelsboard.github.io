@@ -43,6 +43,28 @@ function parseMentionsFromBody(body) {
   return matches.map(m => m.slice(1));
 }
 
+// Resolve a GLUED mention token: a body @-token where the target author name is fused
+// to the following word with no space (e.g. "@luxtorpedayou" -> "luxtorpeda"). Returns the
+// real author a >=6-char lowercased token starts with, else null. Bounded: (1) min length
+// keeps it off short word prefixes; (2) the corpus has no author that is a proper prefix of
+// another (verified), so the match is unambiguous; (3) it is only consulted for a token that
+// ALREADY failed exact / no-space / compact / edit-distance<=2 resolution, so it relaxes ONLY
+// the boundary between the name and the text glued after it - it never pulls a name out of a
+// quoted-post header (the fail-closed genuinelyMentions rule is untouched).
+function gluedAuthorPrefix(token, authorNames) {
+  if (!token || !authorNames || !authorNames.length) return null;
+  const low = String(token).toLowerCase().replace(/\s+/g, '');
+  if (low.length < 6) return null;
+  let best = null;
+  for (const name of authorNames) {
+    const a = String(name).toLowerCase().replace(/\s+/g, '');
+    if (a.length >= 5 && a.length < low.length && low.startsWith(a)) {
+      if (!best || a.length > best.length) best = { name, length: a.length };
+    }
+  }
+  return best ? best.name : null;
+}
+
 // Levenshtein distance, short-circuited to 99 when the lengths already differ by
 // more than 2 (the fuzzy name matcher only ever accepts distance <= 2).
 function editDistance(a, b) {
@@ -66,6 +88,7 @@ function editDistance(a, b) {
 module.exports = {
   norm,
   firstLine,
+  gluedAuthorPrefix,
   bodyMentionNames,
   stripAtMentions,
   parseMentionsFromBody,
