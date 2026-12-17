@@ -283,6 +283,7 @@
   // Falls back to legacy startPost/endPost when the event fields are absent.
   function duelEventsHTML(duel) {
     var events = [];
+    if (duel.proposalEvent && duel.proposalEvent.post) events.push(duel.proposalEvent);
     if (duel.startEvent && duel.startEvent.post) events.push(duel.startEvent);
     if (Array.isArray(duel.restartEvents)) {
       duel.restartEvents.forEach(function (e) { if (e && e.post) events.push(e); });
@@ -304,10 +305,12 @@
 
     var cards = events.map(function (e) {
       var kind = e.kind;
-      var label = kind === 'start' ? 'Start'
+      var label = kind === 'proposal' ? 'Proposal'
+        : kind === 'start' ? 'Start'
         : kind === 'restart' ? ('Restart #' + (e.restartNumber || ''))
         : 'End';
-      var variant = kind === 'start' ? 'start'
+      var variant = kind === 'proposal' ? 'proposal'
+        : kind === 'start' ? 'start'
         : kind === 'restart' ? 'restart'
         : endVariant(duel);
       return postCardHTML(e.post, variant, { kind: kind, label: label, reason: e.reason, patternId: e.patternId, trace: e.trace });

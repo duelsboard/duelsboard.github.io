@@ -73,7 +73,7 @@ function run(inputPath, outputPath) {
   const views = {
     meta: {
       lastUpdated: new Date().toISOString(),
-      schemaVersion: 4,
+      schemaVersion: 5,
       refEpoch: posts.length > 0 ? Math.max(...posts.map(p => p.epoch)) : Math.floor(Date.now() / 1000),
       totalPosts: posts.length,
       totalUsers: users.length
