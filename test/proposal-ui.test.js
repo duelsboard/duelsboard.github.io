@@ -36,7 +36,7 @@ function test(name, fn) {
 }
 
 const posts = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'posts.json'), 'utf8'));
-const views = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'views.json'), 'utf8')); // committed main = detection, no proposalEvent
+const views = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'views.json'), 'utf8')); // committed (deployed) data = schema 5 with proposalEvent
 const duels = computeDuels(posts);
 const spn = d => d.startEvent && d.startEvent.post ? d.startEvent.post.postNumber : null;
 const pk = d => [...d.participants].sort().join('|');
@@ -98,9 +98,14 @@ test('detection output unchanged by proposal work: duel count + outcome multiset
   assert.strictEqual(sig(duels), sig(views.duels), 'per-duel participants/status/outcome/winner/start identical');
 });
 
-test('committed main data/views.json (schema 4) carries NO proposalEvent yet (this is the new capability)', () => {
-  assert.strictEqual(views.meta.schemaVersion, 4, 'committed data is schema 4');
-  assert.ok(views.duels.every(d => !('proposalEvent' in d)), 'committed duels have no proposalEvent');
+test('committed data/views.json is schema 5 and carries the 5 required proposalEvents', () => {
+  assert.strictEqual(views.meta.schemaVersion, 5, 'committed data is schema 5');
+  for (const m of MANDATORY) {
+    const d = views.duels.find(x => [...x.participants].sort().join('|') === m.pair
+      && x.startEvent && x.startEvent.post && x.startEvent.post.postNumber === m.start);
+    assert.ok(d && d.proposalEvent && d.proposalEvent.post, m.label + ': committed duel carries a proposalEvent');
+    assert.strictEqual(d.proposalEvent.post.postNumber, m.proposal, m.label + ': committed proposal post number');
+  }
 });
 
 // ===== (3) modal renders a Proposal card (jsdom-guarded) =====

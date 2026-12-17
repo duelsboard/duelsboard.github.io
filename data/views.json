@@ -1,7 +1,7 @@
 {
   "meta": {
-    "lastUpdated": "2026-12-17T18:30:39.354Z",
-    "schemaVersion": 4,
+    "lastUpdated": "2026-12-17T18:38:46.810Z",
+    "schemaVersion": 5,
     "refEpoch": 1797452929,
     "totalPosts": 2082,
     "totalUsers": 49
@@ -1910,6 +1910,7 @@
           "timestamp": "2024-05-03T07:53:35-0400"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -2016,6 +2017,7 @@
           "timestamp": "2024-05-06T12:15:22-0400"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P13",
@@ -2132,6 +2134,27 @@
           "postNumber": 141,
           "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3795853",
           "timestamp": "2024-05-25T06:11:09-0400"
+        }
+      },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @timonk (accepted at post #141)",
+        "trace": [
+          {
+            "postNumber": 138,
+            "author": "timonk",
+            "matched": "@timonk",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "As @sleepy.hope3386 was online again yesterday without answering, I would just return to the duel with KOmega. I hope it is not to confusing.\n\n@KOmega let me know if you accept the duel.",
+          "author": "timonk",
+          "postId": 3795796,
+          "postNumber": 138,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3795796",
+          "timestamp": "2024-05-25T02:26:00-0400"
         }
       },
       "endEvent": {
@@ -2254,6 +2277,7 @@
           "timestamp": "2024-05-26T08:23:59-0400"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -2381,6 +2405,7 @@
           "timestamp": "2024-06-12T09:30:10-0400"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -2479,6 +2504,7 @@
           "timestamp": "2024-06-13T03:46:02-0400"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -2575,6 +2601,27 @@
           "postNumber": 217,
           "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3805454",
           "timestamp": "2024-06-13T15:32:41-0400"
+        }
+      },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @timonk (accepted at post #217)",
+        "trace": [
+          {
+            "postNumber": 216,
+            "author": "timonk",
+            "matched": "@timonk",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "@KOmega Well, maybe it was a draw, because I played a game with some nude images for 4h today (no MO). I wanted to declare my defeat, but then I saw your post.\n\n@zenmod you decide whether that counts as a win or a draw.\n\nGood luck for your duel with Solid Snake. I'll wait for another opponent.\n\n@Toni7 , @Polemistes or @KingPiece . Is anyone interested in a duel?",
+          "author": "timonk",
+          "postId": 3805400,
+          "postNumber": 216,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3805400",
+          "timestamp": "2024-06-13T12:34:22-0400"
         }
       },
       "endEvent": {
@@ -2693,6 +2740,27 @@
           "timestamp": "2024-06-16T02:06:12-0400"
         }
       },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @KingPiece (accepted at post #229)",
+        "trace": [
+          {
+            "postNumber": 228,
+            "author": "KingPiece",
+            "matched": "@KingPiece",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "I can challenge you. @bluedragon9",
+          "author": "KingPiece",
+          "postId": 3806452,
+          "postNumber": 228,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3806452",
+          "timestamp": "2024-06-16T02:05:00-0400"
+        }
+      },
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -2799,6 +2867,7 @@
           "timestamp": "2024-07-11T02:48:42-0400"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -2911,6 +2980,7 @@
           "timestamp": "2024-07-16T22:46:38-0400"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P13",
@@ -3032,6 +3102,7 @@
           "timestamp": "2024-07-19T10:56:39-0400"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P13",
@@ -3138,6 +3209,7 @@
           "timestamp": "2024-07-19T13:09:55-0400"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -3264,6 +3336,7 @@
           "timestamp": "2024-07-20T10:25:56-0400"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -3362,6 +3435,7 @@
           "timestamp": "2024-08-22T00:33:56-0400"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -3484,6 +3558,7 @@
           "timestamp": "2024-09-10T04:55:28-0400"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -3608,6 +3683,27 @@
           "postNumber": 654,
           "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3887153",
           "timestamp": "2024-12-11T09:26:41-0500"
+        }
+      },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @Chrispl (accepted at post #654)",
+        "trace": [
+          {
+            "postNumber": 652,
+            "author": "Chrispl",
+            "matched": "@Chrispl",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "Do You want to be my duel partner? :)",
+          "author": "Chrispl",
+          "postId": 3886849,
+          "postNumber": 652,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3886849",
+          "timestamp": "2024-12-10T17:43:45-0500"
         }
       },
       "endEvent": {
@@ -3738,6 +3834,7 @@
           "timestamp": "2024-12-28T21:05:36-0500"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -3850,6 +3947,7 @@
           "timestamp": "2025-02-09T07:56:41-0500"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -3962,6 +4060,7 @@
           "timestamp": "2025-03-08T12:37:19-0500"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -4074,6 +4173,7 @@
           "timestamp": "2025-08-11T17:27:54-0400"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P13",
@@ -4188,6 +4288,27 @@
           "postNumber": 1540,
           "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4064636",
           "timestamp": "2025-12-21T09:53:09-0500"
+        }
+      },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @gummy3434 (accepted at post #1540)",
+        "trace": [
+          {
+            "postNumber": 1539,
+            "author": "gummy3434",
+            "matched": "@gummy3434",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "@ImFighter wanna duel?",
+          "author": "gummy3434",
+          "postId": 4064598,
+          "postNumber": 1539,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4064598",
+          "timestamp": "2025-12-21T07:15:26-0500"
         }
       },
       "endEvent": {
@@ -4322,6 +4443,7 @@
           "timestamp": "2026-01-13T11:35:20-0500"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P11",
@@ -4470,6 +4592,7 @@
           "timestamp": "2026-01-15T16:51:08-0500"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -4608,6 +4731,27 @@
           "timestamp": "2026-03-22T01:49:30-0400"
         }
       },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @KingPiece (accepted at post #1900)",
+        "trace": [
+          {
+            "postNumber": 1897,
+            "author": "KingPiece",
+            "matched": "@KingPiece",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "Checking in @ZenMode\n\n@Chrispl I don't like that idea\n\n@bluedragon9 I'm available for a duel. I haven't seen my opponent for some time now.",
+          "author": "KingPiece",
+          "postId": 4096270,
+          "postNumber": 1897,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4096270",
+          "timestamp": "2026-03-20T00:58:26-0400"
+        }
+      },
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -4730,6 +4874,27 @@
           "timestamp": "2026-08-06T12:45:22-0400"
         }
       },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @Simorgh (accepted at post #1985)",
+        "trace": [
+          {
+            "postNumber": 1984,
+            "author": "Simorgh",
+            "matched": "@Simorgh",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "@bluedragon9\n\nBeen a while. We can duel if you wish.\n\nI'm on Day 4 of my personal streak.",
+          "author": "Simorgh",
+          "postId": 4137742,
+          "postNumber": 1984,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4137742",
+          "timestamp": "2026-07-31T06:08:41-0400"
+        }
+      },
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -4828,6 +4993,7 @@
           "timestamp": "2026-09-20T13:19:43-0400"
         }
       },
+      "proposalEvent": null,
       "endEvent": {
         "kind": "end",
         "patternId": "P6",
@@ -4932,6 +5098,27 @@
           "postNumber": 2037,
           "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4175692",
           "timestamp": "2026-11-28T18:34:48-0500"
+        }
+      },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @bluedragon9 (accepted at post #2037)",
+        "trace": [
+          {
+            "postNumber": 2031,
+            "author": "bluedragon9",
+            "matched": "@bluedragon9",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "Sure, hope you are doing well. You are one of OG members of this forum",
+          "author": "bluedragon9",
+          "postId": 4175066,
+          "postNumber": 2031,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4175066",
+          "timestamp": "2026-11-26T09:12:55-0500"
         }
       },
       "endEvent": {
@@ -5048,6 +5235,27 @@
           "timestamp": "2026-12-02T16:18:06-0500"
         }
       },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @ZenMode (accepted at post #2050)",
+        "trace": [
+          {
+            "postNumber": 2049,
+            "author": "ZenMode",
+            "matched": "@ZenMode",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "@luxtorpedayou want to duel me ?",
+          "author": "ZenMode",
+          "postId": 4176805,
+          "postNumber": 2049,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4176805",
+          "timestamp": "2026-12-02T13:24:24-0500"
+        }
+      },
       "endEvent": {
         "kind": "end",
         "patternId": "P9",
@@ -5162,6 +5370,27 @@
           "postNumber": 2047,
           "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4176682",
           "timestamp": "2026-12-02T03:55:51-0500"
+        }
+      },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @timonk (accepted at post #2047)",
+        "trace": [
+          {
+            "postNumber": 2046,
+            "author": "timonk",
+            "matched": "@timonk",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "@ZenMode, this round goes to you. As I'm sick at home again, I was awake at night and did PMO. The urges were pretty hard. I blocked the site where I relapsed.\n\nMy plan is that I'll try soft mode again, but also limit MO. I hope that is ok for the duels (if not, tell me)\n\nDose it make sense to match me up with Chrispl?",
+          "author": "timonk",
+          "postId": 4176587,
+          "postNumber": 2046,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4176587",
+          "timestamp": "2026-12-01T18:32:00-0500"
         }
       },
       "endEvent": {
@@ -5334,6 +5563,27 @@
           "timestamp": "2026-12-11T08:00:59-0500"
         }
       },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @bluedragon9 (accepted at post #2068)",
+        "trace": [
+          {
+            "postNumber": 2067,
+            "author": "bluedragon9",
+            "matched": "@bluedragon9",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "Sorry for late reply, are you still looking for a duel buddy?",
+          "author": "bluedragon9",
+          "postId": 4179297,
+          "postNumber": 2067,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4179297",
+          "timestamp": "2026-12-11T06:57:50-0500"
+        }
+      },
       "endEvent": null,
       "restartEvents": [],
       "cadence": {
@@ -5417,6 +5667,27 @@
           "postNumber": 2075,
           "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4180064",
           "timestamp": "2026-12-14T07:06:17-0500"
+        }
+      },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @ZenMode (accepted at post #2075)",
+        "trace": [
+          {
+            "postNumber": 2074,
+            "author": "ZenMode",
+            "matched": "@ZenMode",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "Sorry to hear that. Im also on day 0 , shall we duel",
+          "author": "ZenMode",
+          "postId": 4180050,
+          "postNumber": 2074,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4180050",
+          "timestamp": "2026-12-14T06:04:45-0500"
         }
       },
       "endEvent": null,
@@ -5504,6 +5775,27 @@
           "timestamp": "2026-12-11T08:00:59-0500"
         }
       },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @bluedragon9 (accepted at post #2068)",
+        "trace": [
+          {
+            "postNumber": 2067,
+            "author": "bluedragon9",
+            "matched": "@bluedragon9",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "Sorry for late reply, are you still looking for a duel buddy?",
+          "author": "bluedragon9",
+          "postId": 4179297,
+          "postNumber": 2067,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4179297",
+          "timestamp": "2026-12-11T06:57:50-0500"
+        }
+      },
       "endEvent": null,
       "restartEvents": [],
       "cadence": {
@@ -5587,6 +5879,27 @@
           "postNumber": 2075,
           "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4180064",
           "timestamp": "2026-12-14T07:06:17-0500"
+        }
+      },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @ZenMode (accepted at post #2075)",
+        "trace": [
+          {
+            "postNumber": 2074,
+            "author": "ZenMode",
+            "matched": "@ZenMode",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "Sorry to hear that. Im also on day 0 , shall we duel",
+          "author": "ZenMode",
+          "postId": 4180050,
+          "postNumber": 2074,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4180050",
+          "timestamp": "2026-12-14T06:04:45-0500"
         }
       },
       "endEvent": null,
