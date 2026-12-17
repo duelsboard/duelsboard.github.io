@@ -19,7 +19,8 @@ const { norm, bodyMentionNames, parseMentionsFromBody, editDistance } = require(
 // Post-detectable Duel event classifiers (one per event kind), see scripts/detection.
 // deriveStartReason is required from its submodule (not the index) only to keep it on
 // duels.js's stable export surface; classifyStart produces the start Reason.
-const { classifyStart, classifyEnd, classifyCheckIn, classifyConfession, classifyStartEligibility } = require('./detection');
+const { classifyStart, classifyEnd, classifyCheckIn, classifyConfession, classifyStartEligibility,
+  genuinelyMentions, hasCorroboratingEngagement, hasReengagement, directedInvitationToAuthor } = require('./detection');
 const { deriveStartReason } = require('./detection/classify-start');
 
 // ===== Helpers =====
@@ -378,6 +379,7 @@ function applyRegistryEffect(duel, effect, userActiveDuel, activeDuels) {
 
 function computeDuels(posts) {
   const sorted = [...posts].sort((a, b) => a.epoch - b.epoch);
+  const byId = new Map(sorted.map(p => [p.id, p])); // for quoted-post (reply-to) lookup
 
   // Phase 1: Classify every post with the detection classifiers. A null verdict means
   // that event kind does not apply; the boolean gates below are the != null projections.
@@ -426,12 +428,55 @@ function computeDuels(posts) {
         // Strong start (organizer / vs / a genuine @mention) may auto-cancel a
         // participant's prior active duel; a weak, context-only start may not.
         const { strong } = classifyStartEligibility(post);
-        if (!strong) {
-          // Only create if neither participant has an active duel
+        // Anti-phantom corroboration gate. A pairing whose opponent is lifted ONLY from the
+        // quoted-post header (the replied-to author), never from the poster's own text, is
+        // corroboration-gated: it may create / re-pair only when the same author later
+        // genuinely @mentions that opponent WITH a check-in phrase. No corroboration => the
+        // quote-header-only pairing creates nothing (ZenMode #2069 declining does NOT pair
+        // him with luxtorpeda). Corroboration => the author is genuinely re-pairing, so the
+        // start may replace the AUTHOR's prior duel -- but never steal an opponent who is
+        // already mid-duel, so the opponent must be free. This keeps the change narrow: it
+        // forms a real quote-led duel (ZenMode<->Chrispl, backed by Chrispl's later
+        // "@ZenMode checking in" chain) without disturbing established live historical duels.
+        const opponent = post.author === p1 ? p2 : (post.author === p2 ? p1 : null);
+        const namesOpponentInOwnText = opponent != null &&
+          (/\bvs\b/i.test(post.body) || genuinelyMentions(opponent, post.body));
+        const quoteHeaderOnly = opponent != null && !namesOpponentInOwnText &&
+          (post.quotes || []).some(q => q && q.author &&
+            (q.author === opponent || q.author.toLowerCase() === opponent.toLowerCase()));
+        const opponentFree = opponent == null || !userActiveDuel[opponent] ||
+          userActiveDuel[opponent].status === 'ended';
+        // 'full'   -> supersede both participants' prior duels (organizer / vs / @mention).
+        // 'author' -> corroborated quote-header re-pair: supersede only the AUTHOR's prior duel.
+        // 'none'   -> weak: create only while both participants are free.
+        let supersedeMode = strong ? 'full' : 'none';
+        if (quoteHeaderOnly) {
+          const corroborated = hasCorroboratingEngagement(sorted, i, post.author, opponent);
+          if (strong) {
+            // A STRONG quote-header pairing keeps the eligibility behaviour, but an
+            // UNCORROBORATED one may never supersede or create over a busy participant: that
+            // is exactly the ZenMode #2069 decline, whose only opponent link is the quoted-post
+            // header. Downgrading it to 'none' lets the weak busy-check below drop it.
+            supersedeMode = corroborated ? 'full' : 'none';
+          } else {
+            // A WEAK quote-header pairing forms a duel only when the quote-led start is MUTUAL:
+            // the replied-to post is a directed invitation to the author AND the author later
+            // confirms with @opponent + check-in AND the opponent is free. It then replaces only
+            // the author's prior duel (a genuine re-pairing), never stealing a mid-duel opponent.
+            const quotedPost = (post.quotes || []).map(q => byId.get(q.postId)).find(q => q &&
+              q.author && (q.author === opponent || q.author.toLowerCase() === opponent.toLowerCase()));
+            const mutual = corroborated && opponentFree &&
+              directedInvitationToAuthor(quotedPost, post.author);
+            supersedeMode = mutual ? 'author' : 'none';
+          }
+        }
+        if (supersedeMode === 'none') {
+          // Weak: only create if neither participant has an active duel
           if (userActiveDuel[p1] || userActiveDuel[p2]) continue;
         } else {
-          // Strong detection (organizer, mentions, vs): auto-cancel old duels
-          for (const p of [p1, p2]) {
+          // Cancel the prior duel(s) this start legitimately replaces.
+          const takeover = supersedeMode === 'full' ? [p1, p2] : [post.author];
+          for (const p of takeover) {
             const existing = userActiveDuel[p];
             if (existing && existing.status !== 'ended') {
               const effect = supersedeDuel(existing, {
@@ -595,6 +640,18 @@ function computeDuels(posts) {
 
     const days1 = lastCI1 != null ? (lastEpoch - lastCI1) / 86400 : (lastEpoch - duel.startEpoch) / 86400;
     const days2 = lastCI2 != null ? (lastEpoch - lastCI2) / 86400 : (lastEpoch - duel.startEpoch) / 86400;
+
+    // Bug A -- re-engagement veto: a participant who genuinely re-engaged the duel AFTER
+    // their last recorded check-in (a raw @mention of the opponent + a check-in phrase, or
+    // a confession / duel-continuation) keeps it live. Skip every silence end in that case;
+    // a genuinely silent duel (no such re-engagement) is still ended below.
+    const reengaged1 = hasReengagement(sorted, duel, p1, p2, lastCI1, lastEpoch);
+    const reengaged2 = hasReengagement(sorted, duel, p2, p1, lastCI2, lastEpoch);
+    if ((reengaged1 || reengaged2) &&
+        (days1 > RULES.silenceOneSidedDays || days2 > RULES.silenceOneSidedDays)) {
+      duel.status = 'active';
+      continue;
+    }
 
     // Phase 3 ends an ongoing duel in place but does not mutate the active registries
     // (the loop is iterating activeDuels), so endDuel's returned effect is intentionally

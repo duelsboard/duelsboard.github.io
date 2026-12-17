@@ -5,12 +5,16 @@
 // caller in scripts/duels.js projects null -> false for its isX predicates and reads
 // the record's patternId / reason / trace / endType / matched. Restart / Cancel(no-
 // contest) / Silence have no classifier — they are state-machine-produced, never
-// detected from post text.
+// detected from post text. It also re-exports the corroboration / re-engagement
+// signals the state machine uses to gate quote-header pairings and the silence sweep.
 
 const { classifyStart } = require('./classify-start.js');
 const { classifyEnd } = require('./classify-end.js');
 const { classifyCheckIn } = require('./classify-checkin.js');
-const { classifyConfession, classifyStartEligibility } = require('./classify-signal.js');
+const {
+  classifyConfession, classifyStartEligibility,
+  genuinelyMentions, hasCorroboratingEngagement, hasReengagement, directedInvitationToAuthor,
+} = require('./classify-signal.js');
 
 module.exports = {
   classifyStart,
@@ -18,4 +22,8 @@ module.exports = {
   classifyCheckIn,
   classifyConfession,
   classifyStartEligibility,
+  genuinelyMentions,
+  hasCorroboratingEngagement,
+  hasReengagement,
+  directedInvitationToAuthor,
 };

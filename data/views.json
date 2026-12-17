@@ -1,6 +1,6 @@
 {
   "meta": {
-    "lastUpdated": "2026-12-17T07:23:29.204Z",
+    "lastUpdated": "2026-12-17T07:41:51.118Z",
     "schemaVersion": 4,
     "refEpoch": 1797452929,
     "totalPosts": 2082,
@@ -106,9 +106,9 @@
       "losses": 0,
       "draws": 0,
       "points": 105,
-      "currentStreak": 0,
+      "currentStreak": 2,
       "longestDuelDuration": 735,
-      "activeDuelId": null
+      "activeDuelId": 28
     },
     {
       "username": "Toni7",
@@ -374,9 +374,9 @@
       "losses": 0,
       "draws": 0,
       "points": 2,
-      "currentStreak": 4,
+      "currentStreak": 18,
       "longestDuelDuration": 17,
-      "activeDuelId": 28
+      "activeDuelId": 27
     },
     {
       "username": "bluedragon9",
@@ -426,9 +426,9 @@
       "losses": 5,
       "draws": 0,
       "points": 25,
-      "currentStreak": 0,
+      "currentStreak": 18,
       "longestDuelDuration": 81,
-      "activeDuelId": null
+      "activeDuelId": 27
     },
     {
       "username": "ZenMode",
@@ -478,7 +478,7 @@
       "losses": 2,
       "draws": 0,
       "points": 20,
-      "currentStreak": 4,
+      "currentStreak": 2,
       "longestDuelDuration": 57,
       "activeDuelId": 28
     },
@@ -4878,23 +4878,23 @@
         "luxtorpeda",
         "bluedragon9"
       ],
-      "status": "ended",
-      "outcome": "no-contest",
+      "status": "active",
+      "outcome": null,
       "winner": null,
       "startDate": "2026-11-28T18:34:48-0500",
-      "endDate": "2026-12-12T18:24:23-0500",
+      "endDate": null,
       "duration": 17,
-      "checkInCount": 10,
+      "checkInCount": 16,
       "checkInsByUser": {
-        "luxtorpeda": 10,
-        "bluedragon9": 0
+        "luxtorpeda": 15,
+        "bluedragon9": 1
       },
       "restarts": 0,
-      "lastCheckIn": "2026-12-10T14:52:50-0500",
+      "lastCheckIn": "2026-12-16T15:28:49-0500",
       "lastCheckInBy": "luxtorpeda",
       "lastCheckInByUser": {
-        "luxtorpeda": "2026-12-10T14:52:50-0500",
-        "bluedragon9": null
+        "luxtorpeda": "2026-12-16T15:28:49-0500",
+        "bluedragon9": "2026-12-16T11:13:22-0500"
       },
       "detectionMethod": "start-detected",
       "startPost": {
@@ -4905,14 +4905,7 @@
         "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4175692",
         "timestamp": "2026-11-28T18:34:48-0500"
       },
-      "endPost": {
-        "text": "@bluedragon9 check in!",
-        "author": "luxtorpeda",
-        "postId": 4180681,
-        "postNumber": 2082,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4180681",
-        "timestamp": "2026-12-16T15:28:49-0500"
-      },
+      "endPost": null,
       "startEvent": {
         "kind": "start",
         "patternId": "P2",
@@ -4934,33 +4927,13 @@
           "timestamp": "2026-11-28T18:34:48-0500"
         }
       },
-      "endEvent": {
-        "kind": "end",
-        "patternId": "P13",
-        "reason": "Superseded by a new duel for @luxtorpeda",
-        "trace": [
-          {
-            "postNumber": 2069,
-            "author": "ZenMode",
-            "matched": "new duel @ZenMode vs @luxtorpeda",
-            "detail": "supersedes active duel for @luxtorpeda (strong detection)"
-          }
-        ],
-        "post": {
-          "text": "@bluedragon9 check in!",
-          "author": "luxtorpeda",
-          "postId": 4180681,
-          "postNumber": 2082,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4180681",
-          "timestamp": "2026-12-16T15:28:49-0500"
-        }
-      },
+      "endEvent": null,
       "restartEvents": [],
       "cadence": {
         "window": {
           "startIso": "2026-11-29T00:00:00.000Z",
-          "endIso": "2026-12-13T00:00:00.000Z",
-          "live": false
+          "endIso": "2026-12-16T00:00:00.000Z",
+          "live": true
         },
         "weeks": {
           "luxtorpeda": [
@@ -4974,10 +4947,16 @@
         },
         "recentDays": {
           "luxtorpeda": [
-            2
+            2,
+            1,
+            1,
+            1
           ],
           "bluedragon9": [
-            0
+            0,
+            0,
+            0,
+            1
           ]
         }
       }
@@ -4985,86 +4964,82 @@
     {
       "id": 28,
       "participants": [
-        "ZenMode",
-        "luxtorpeda"
+        "Chrispl",
+        "ZenMode"
       ],
       "status": "active",
       "outcome": null,
       "winner": null,
-      "startDate": "2026-12-12T18:24:23-0500",
+      "startDate": "2026-12-14T07:06:17-0500",
       "endDate": null,
-      "duration": 3,
-      "checkInCount": 5,
+      "duration": 2,
+      "checkInCount": 3,
       "checkInsByUser": {
-        "ZenMode": 0,
-        "luxtorpeda": 5
+        "Chrispl": 3,
+        "ZenMode": 0
       },
       "restarts": 0,
-      "lastCheckIn": "2026-12-16T15:28:49-0500",
-      "lastCheckInBy": "luxtorpeda",
+      "lastCheckIn": "2026-12-16T10:10:54-0500",
+      "lastCheckInBy": "Chrispl",
       "lastCheckInByUser": {
-        "ZenMode": null,
-        "luxtorpeda": "2026-12-16T15:28:49-0500"
+        "Chrispl": "2026-12-16T10:10:54-0500",
+        "ZenMode": null
       },
       "detectionMethod": "start-detected",
       "startPost": {
-        "text": "ok cool im down with that sorry for not checking in got busy. You guys have the duel i  will battle someone else for now",
-        "author": "ZenMode",
-        "postId": 4179687,
-        "postNumber": 2069,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4179687",
-        "timestamp": "2026-12-12T18:24:23-0500"
+        "text": "Sorry to hear about Your situation also, yes, let's duel.\n\nDay 1, checking in.",
+        "author": "Chrispl",
+        "postId": 4180064,
+        "postNumber": 2075,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4180064",
+        "timestamp": "2026-12-14T07:06:17-0500"
       },
       "endPost": null,
       "startEvent": {
         "kind": "start",
-        "patternId": "P3",
+        "patternId": "P4",
         "reason": "Duel started",
         "trace": [
           {
-            "postNumber": 2069,
-            "author": "ZenMode",
-            "matched": "im down",
-            "detail": "length 120 < 150"
+            "postNumber": 2075,
+            "author": "Chrispl",
+            "matched": "let's duel",
+            "detail": "length 78 < 150"
           },
           {
-            "postNumber": 2067,
-            "author": "bluedragon9",
+            "postNumber": 2074,
+            "author": "ZenMode",
             "matched": "duel",
-            "detail": "2 posts before, different author"
+            "detail": "1 posts before, different author"
           }
         ],
         "post": {
-          "text": "ok cool im down with that sorry for not checking in got busy. You guys have the duel i  will battle someone else for now",
-          "author": "ZenMode",
-          "postId": 4179687,
-          "postNumber": 2069,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4179687",
-          "timestamp": "2026-12-12T18:24:23-0500"
+          "text": "Sorry to hear about Your situation also, yes, let's duel.\n\nDay 1, checking in.",
+          "author": "Chrispl",
+          "postId": 4180064,
+          "postNumber": 2075,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4180064",
+          "timestamp": "2026-12-14T07:06:17-0500"
         }
       },
       "endEvent": null,
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2026-12-12T00:00:00.000Z",
+          "startIso": "2026-12-14T00:00:00.000Z",
           "endIso": "2026-12-16T00:00:00.000Z",
           "live": true
         },
         "recentDays": {
-          "ZenMode": [
-            1,
-            0,
-            0,
-            0,
-            0
-          ],
-          "luxtorpeda": [
-            0,
-            2,
+          "Chrispl": [
             1,
             1,
             1
+          ],
+          "ZenMode": [
+            0,
+            0,
+            0
           ]
         }
       }
@@ -5072,88 +5047,173 @@
   ],
   "activeDuels": [
     {
-      "id": 28,
+      "id": 27,
       "participants": [
-        "ZenMode",
-        "luxtorpeda"
+        "luxtorpeda",
+        "bluedragon9"
       ],
       "status": "active",
       "outcome": null,
       "winner": null,
-      "startDate": "2026-12-12T18:24:23-0500",
+      "startDate": "2026-11-28T18:34:48-0500",
       "endDate": null,
-      "duration": 3,
-      "checkInCount": 5,
+      "duration": 17,
+      "checkInCount": 16,
       "checkInsByUser": {
-        "ZenMode": 0,
-        "luxtorpeda": 5
+        "luxtorpeda": 15,
+        "bluedragon9": 1
       },
       "restarts": 0,
       "lastCheckIn": "2026-12-16T15:28:49-0500",
       "lastCheckInBy": "luxtorpeda",
       "lastCheckInByUser": {
-        "ZenMode": null,
-        "luxtorpeda": "2026-12-16T15:28:49-0500"
+        "luxtorpeda": "2026-12-16T15:28:49-0500",
+        "bluedragon9": "2026-12-16T11:13:22-0500"
       },
       "detectionMethod": "start-detected",
       "startPost": {
-        "text": "ok cool im down with that sorry for not checking in got busy. You guys have the duel i  will battle someone else for now",
-        "author": "ZenMode",
-        "postId": 4179687,
-        "postNumber": 2069,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4179687",
-        "timestamp": "2026-12-12T18:24:23-0500"
+        "text": "@bluedragon9  I would be happy to duel you. I'm also back from a long break, with parts I'm not too proud of. Didn't plan this but heck, why not. If you're up for it,, I would like to do no PMO, I'll do my best to check in everyday to get a habit going, otherwise not longer than a week break unless I let you know I'll be away.\n\n@ZenMode I've dueled in the past and it's incredible you're still around. Thank you for this.",
+        "author": "luxtorpeda",
+        "postId": 4175692,
+        "postNumber": 2037,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4175692",
+        "timestamp": "2026-11-28T18:34:48-0500"
       },
       "endPost": null,
       "startEvent": {
         "kind": "start",
-        "patternId": "P3",
-        "reason": "Duel started",
+        "patternId": "P2",
+        "reason": "Challenge issued by @luxtorpeda",
         "trace": [
           {
-            "postNumber": 2069,
-            "author": "ZenMode",
-            "matched": "im down",
-            "detail": "length 120 < 150"
-          },
-          {
-            "postNumber": 2067,
-            "author": "bluedragon9",
-            "matched": "duel",
-            "detail": "2 posts before, different author"
+            "postNumber": 2037,
+            "author": "luxtorpeda",
+            "matched": "I would be happy to duel",
+            "detail": "explicit acceptance"
           }
         ],
         "post": {
-          "text": "ok cool im down with that sorry for not checking in got busy. You guys have the duel i  will battle someone else for now",
-          "author": "ZenMode",
-          "postId": 4179687,
-          "postNumber": 2069,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4179687",
-          "timestamp": "2026-12-12T18:24:23-0500"
+          "text": "@bluedragon9  I would be happy to duel you. I'm also back from a long break, with parts I'm not too proud of. Didn't plan this but heck, why not. If you're up for it,, I would like to do no PMO, I'll do my best to check in everyday to get a habit going, otherwise not longer than a week break unless I let you know I'll be away.\n\n@ZenMode I've dueled in the past and it's incredible you're still around. Thank you for this.",
+          "author": "luxtorpeda",
+          "postId": 4175692,
+          "postNumber": 2037,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4175692",
+          "timestamp": "2026-11-28T18:34:48-0500"
         }
       },
       "endEvent": null,
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2026-12-12T00:00:00.000Z",
+          "startIso": "2026-11-29T00:00:00.000Z",
           "endIso": "2026-12-16T00:00:00.000Z",
           "live": true
         },
-        "recentDays": {
-          "ZenMode": [
-            1,
-            0,
-            0,
+        "weeks": {
+          "luxtorpeda": [
+            5,
+            5
+          ],
+          "bluedragon9": [
             0,
             0
-          ],
+          ]
+        },
+        "recentDays": {
           "luxtorpeda": [
-            0,
             2,
             1,
             1,
             1
+          ],
+          "bluedragon9": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 28,
+      "participants": [
+        "Chrispl",
+        "ZenMode"
+      ],
+      "status": "active",
+      "outcome": null,
+      "winner": null,
+      "startDate": "2026-12-14T07:06:17-0500",
+      "endDate": null,
+      "duration": 2,
+      "checkInCount": 3,
+      "checkInsByUser": {
+        "Chrispl": 3,
+        "ZenMode": 0
+      },
+      "restarts": 0,
+      "lastCheckIn": "2026-12-16T10:10:54-0500",
+      "lastCheckInBy": "Chrispl",
+      "lastCheckInByUser": {
+        "Chrispl": "2026-12-16T10:10:54-0500",
+        "ZenMode": null
+      },
+      "detectionMethod": "start-detected",
+      "startPost": {
+        "text": "Sorry to hear about Your situation also, yes, let's duel.\n\nDay 1, checking in.",
+        "author": "Chrispl",
+        "postId": 4180064,
+        "postNumber": 2075,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4180064",
+        "timestamp": "2026-12-14T07:06:17-0500"
+      },
+      "endPost": null,
+      "startEvent": {
+        "kind": "start",
+        "patternId": "P4",
+        "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 2075,
+            "author": "Chrispl",
+            "matched": "let's duel",
+            "detail": "length 78 < 150"
+          },
+          {
+            "postNumber": 2074,
+            "author": "ZenMode",
+            "matched": "duel",
+            "detail": "1 posts before, different author"
+          }
+        ],
+        "post": {
+          "text": "Sorry to hear about Your situation also, yes, let's duel.\n\nDay 1, checking in.",
+          "author": "Chrispl",
+          "postId": 4180064,
+          "postNumber": 2075,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4180064",
+          "timestamp": "2026-12-14T07:06:17-0500"
+        }
+      },
+      "endEvent": null,
+      "restartEvents": [],
+      "cadence": {
+        "window": {
+          "startIso": "2026-12-14T00:00:00.000Z",
+          "endIso": "2026-12-16T00:00:00.000Z",
+          "live": true
+        },
+        "recentDays": {
+          "Chrispl": [
+            1,
+            1,
+            1
+          ],
+          "ZenMode": [
+            0,
+            0,
+            0
           ]
         }
       }
