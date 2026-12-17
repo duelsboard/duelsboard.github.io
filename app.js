@@ -10,21 +10,23 @@ async function loadPatterns(fetchImpl) {
 async function init() {
   const footer = document.getElementById('last-updated');
   try {
-    const res = await fetch('data/views.json');
+    const [res, statusRes] = await Promise.all([
+      fetch('data/views.json'),
+      fetch('data/scrape-status.json').catch(() => null),
+    ]);
     const data = await res.json();
-    if (data.meta && data.meta.lastUpdated) {
-      const ts = new Date(data.meta.lastUpdated);
-      if (data.meta.refEpoch != null && typeof setCadenceRef === 'function') {
-        setCadenceRef(Number(data.meta.refEpoch) * 1000);
-      }
-      footer.textContent = `Updated ${timeAgo(ts)}`;
-      if (typeof isStale === 'function' && isStale(data.meta.lastUpdated)) {
-        const banner = document.getElementById('stale-banner');
-        banner.textContent = `\u26A0\uFE0F Data may be stale \u2014 last updated ${staleAge(data.meta.lastUpdated)}`;
-        banner.hidden = false;
-      }
+    let status = null;
+    if (statusRes && statusRes.ok) { try { status = await statusRes.json(); } catch (e) { status = null; } }
+
+    if (typeof updateFooterHTML === 'function') {
+      footer.innerHTML = updateFooterHTML(status, new Date());
+    } else if (data.meta && data.meta.lastUpdated) {
+      footer.textContent = `Updated ${timeAgo(new Date(data.meta.lastUpdated))}`;
     } else {
       footer.textContent = 'Data unavailable';
+    }
+    if (data.meta && data.meta.refEpoch != null && typeof setCadenceRef === 'function') {
+      setCadenceRef(Number(data.meta.refEpoch) * 1000);
     }
 
     if (data.activeDuels && data.activeDuels.length > 0) {
