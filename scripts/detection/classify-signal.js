@@ -121,7 +121,11 @@ function directedInvitationToAuthor(quotedPost, author) {
   // Room-wide broadcast -> no specific counterpart, so not a directed invitation.
   if (/\b(any\s*one|anybody|any\s*body|some\s*one|somebody|who\s+(?:is|are|wants|would|has)|whoever|every\s*one|y'?all|all\b)/i.test(b)) return false;
   // Directed 1:1 duel invitation phrasing.
-  return /\b(shall\s+we|let'?s)\s+(duel|fight|go\b|do\s+this|do\s+it)|\b(do\s+you|would\s+you|want\s+to|wanna|care\s+to|ready\s+to)\s+(?:like\s+to\s+)?(duel|fight)\b|\bduel\s+me\b|\bbe\s+my\s+(?:duel|opponent)|\bi\s+(?:will|'?ll)\s+duel\s+you\b/i.test(b);
+  // Directed 1:1 duel invitation / pairing-request phrasing. Also covers an offer naming the
+  // author as counterpart ("match me up with Chrispl", "still looking for a duel buddy") that
+  // genuinelyMentions missed only because the author was named WITHOUT a '@' - still
+  // corroboration-gated downstream, so it cannot pair on the quote header alone.
+  return /\b(shall\s+we|let'?s)\s+(duel|fight|go\b|do\s+this|do\s+it)|\b(do\s+you|would\s+you|want\s+to|wanna|care\s+to|ready\s+to)\s+(?:like\s+to\s+)?(duel|fight)\b|\bduel\s+me\b|\bbe\s+my\s+(?:duel|opponent)|\bi\s+(?:will|'?ll)\s+duel\s+you\b|\b(?:match|partner|set|team)\s+(?:me\s+)?up\s+with\b|\blooking\s+for\s+a\s+(?:duel|fight|match|buddy|partner|opponent)\b|\bduel\s+buddy\b/i.test(b);
 }
 
 module.exports = {

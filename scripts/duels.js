@@ -14,13 +14,14 @@ const PATTERN_BY_ID = Object.fromEntries(PATTERNS.patterns.map(r => [r.id, r]));
 const { RULES, endDuel, supersedeDuel, graceRestart, thirdConfessionLoss, recordCheckIn, restartReason } = require('./duel-rule');
 // Shared post-text helpers (norm / firstLine / bodyMentionNames / stripAtMentions /
 // parseMentionsFromBody / editDistance) live in scripts/util.js, shared with detection.
-const { norm, bodyMentionNames, parseMentionsFromBody, editDistance } = require('./util');
+const { norm, bodyMentionNames, parseMentionsFromBody, editDistance, gluedAuthorPrefix } = require('./util');
 
 // Post-detectable Duel event classifiers (one per event kind), see scripts/detection.
 // deriveStartReason is required from its submodule (not the index) only to keep it on
 // duels.js's stable export surface; classifyStart produces the start Reason.
 const { classifyStart, classifyEnd, classifyCheckIn, classifyConfession, classifyStartEligibility,
-  genuinelyMentions, hasCorroboratingEngagement, hasReengagement, directedInvitationToAuthor } = require('./detection');
+  genuinelyMentions, hasCorroboratingEngagement, hasReengagement, directedInvitationToAuthor,
+  classifyGraceExpiry, classifySilenceAccusation } = require('./detection');
 const { deriveStartReason } = require('./detection/classify-start');
 
 // ===== Helpers =====
@@ -142,6 +143,9 @@ function extractParticipants(post, idx, posts) {
         if (aCompact !== aNoSpace && Math.abs(aCompact.length - compact.length) <= 2 && editDistance(compact, aCompact) <= 2) return a;
       }
     }
+    // Glued mention: a body @token fusing the name to the next word ("@luxtorpedayou").
+    const glued = gluedAuthorPrefix(noSpace, authorList);
+    if (glued) return glued;
     return null;
   };
 
@@ -266,6 +270,24 @@ function extractParticipants(post, idx, posts) {
     }
   }
 
+  // Pattern 2b (LAST RESORT): corroborated quote-header candidate. Reached only when NOTHING
+  // above resolved an opponent - no `vs`, no genuine body @mention, no context signal from a
+  // recent post. The replied-to author is then the only visible counterpart, so the pairing MAY
+  // be considered - but ONLY when the quoted post is itself a DIRECTED duel invitation to this
+  // author ("@me ... shall we duel" / "match me up with <author>"); a generic reply surfaces
+  // nothing. Being last-resort it can never displace a genuine body mention or a real context
+  // pairing. It is still a QUOTE-HEADER-ONLY candidate, untrusted here: the computeDuels gate
+  // (quoteHeaderOnly -> hasCorroboratingEngagement + opponentFree) decides, and a quote-header
+  // name can never satisfy genuinelyMentions, so quote-header-alone never pairs (spec 5b).
+  if (others.length === 0 && !vsMatch) {
+    for (const q of (post.quotes || [])) {
+      if (!q || !q.author) continue;
+      if (q.author === author || isDeleted(q.author)) continue;
+      const quotedPost = posts.find(p => p.id === q.postId);
+      if (directedInvitationToAuthor(quotedPost, author)) return [author, q.author];
+    }
+  }
+
   return null;
 }
 
@@ -332,6 +354,9 @@ function resolveNameTop(name, posts) {
       if (aCompact !== aNoSpace && Math.abs(aCompact.length - compact.length) <= 2 && editDistance(compact, aCompact) <= 2) return a;
     }
   }
+  // Glued mention: a body @token fusing the name to the next word ("@luxtorpedayou").
+  const glued = gluedAuthorPrefix(noSpace, posts._authorList);
+  if (glued) return glued;
   return null;
 }
 
@@ -398,6 +423,60 @@ function computeDuels(posts) {
   for (let i = 0; i < sorted.length; i++) {
     const post = sorted[i];
     const label = labels[i];
+
+    // --- Same-pair re-formation after a supersede no-contest (a NEW Duel) ---
+    // When a participant genuinely re-pairs with the SAME opponent a pairing was CANCELLED
+    // against (that Duel ended as a P13 supersede no-contest), that is a FRESH Duel and must be
+    // RECORDED as one - not folded back into, nor silently dropped with, the cancelled Duel.
+    // This runs BEFORE start-detection so the fresh pairing wins over a later same-pair claim
+    // (luxtorpeda re-pairs @bluedragon9 at #2068, so ZenMode cannot re-claim luxtorpeda there).
+    // It is fail-closed: it needs a GENUINE in-body @mention of that opponent (not a quote
+    // header), the post to be a reply to a DIRECTED duel invitation FROM that opponent, a PRIOR
+    // P13 no-contest cancellation for THIS exact pair, and both participants free (a binding to
+    // an already-ENDED duel counts as free, since a P13 supersede leaves the opponent's pointer
+    // on the ended Duel). It cannot re-open a live Duel or pair anyone not genuinely re-engaging,
+    // so it mints no phantom.
+    {
+      const parts = extractParticipants(post, i, sorted);
+      const free = (u) => !userActiveDuel[u] || userActiveDuel[u].status === 'ended';
+      if (parts && parts[0] !== parts[1] && free(parts[0]) && free(parts[1])) {
+        const [p1, p2] = parts;
+        const reOpp = post.author === p1 ? p2 : (post.author === p2 ? p1 : null);
+        const genuine = reOpp != null && genuinelyMentions(reOpp, post.body);
+        const prior = duels.find(d =>
+          ((d.participants[0] === p1 && d.participants[1] === p2) || (d.participants[0] === p2 && d.participants[1] === p1)) &&
+          d.status === 'ended' && d.outcome === 'no-contest' && d.endEvent && d.endEvent.patternId === 'P13');
+        const invQuote = (post.quotes || []).map(q => byId.get(q.postId)).find(q => q &&
+          reOpp && q.author && (q.author === reOpp || q.author.toLowerCase() === reOpp.toLowerCase()) &&
+          directedInvitationToAuthor(q, post.author));
+        if (reOpp && genuine && prior && invQuote) {
+          const duel = {
+            id: nextId++,
+            participants: [p1, p2],
+            status: 'active', outcome: null, winner: null,
+            startDate: post.timestamp, startEpoch: post.epoch, endDate: null, endEpoch: null,
+            duration: 0, checkInCount: 0,
+            checkInsByUser: { [p1]: 0, [p2]: 0 }, checkInDates: { [p1]: [], [p2]: [] },
+            restarts: 0, lastCheckIn: null, lastCheckInEpoch: null, lastCheckInBy: null,
+            lastCheckInByUser: { [p1]: null, [p2]: null }, lastCheckInEpochByUser: { [p1]: null, [p2]: null },
+            detectionMethod: 'same-pair-re-formation',
+            startPost: buildPostRef(post), endPost: null,
+            startEvent: { kind: 'start', patternId: 'P4',
+              reason: 'Re-formed a duel with @' + reOpp + ' after a no-contest cancellation',
+              trace: [
+                { postNumber: post.number, author: post.author, matched: '@' + reOpp, detail: 'genuine @mention re-pairing the cancelled duel' },
+                { postNumber: invQuote.number, author: invQuote.author, matched: 'directed duel invitation', detail: 'reply to @' + invQuote.author + "'s re-invitation; prior duel " + prior.participants.join(' vs ') + ' was cancelled no-contest' },
+              ],
+              post: buildPostRef(post) },
+            endEvent: null, restartEvents: [],
+          };
+          duels.push(duel); activeDuels.push(duel);
+          userActiveDuel[p1] = duel; userActiveDuel[p2] = duel;
+          if (label.checkIn && post.author !== 'ZenMode') recordCheckIn(duel, post);
+          continue;
+        }
+      }
+    }
 
     // --- Start detection ---
     if (label.start) {
@@ -594,6 +673,68 @@ function computeDuels(posts) {
             break;
         }
         continue;
+      }
+    }
+
+    // --- Explicit grace-expiry loss (Settles a Duel) ---
+    // A participant who took a break and now DECLARES the grace window closed ("the 3 days are
+    // over, so the Duel counts") is conceding, not asking for another restart. classifyEnd's
+    // relapse guard vetoes this phrasing (it reads as an in-grace claim) and the restart path
+    // only fires INSIDE the window, so an out-of-window self-declared expiry would otherwise
+    // slip through and leave the Duel wrongly active. It ends only a Duel the AUTHOR is in.
+    if (!label.end && !label.start) {
+      const expiry = classifyGraceExpiry(post);
+      if (expiry) {
+        const duel = findDuelForPost(post, activeDuels);
+        if (duel && duel.participants.includes(post.author)) {
+          const w = duel.participants.find(p => p !== post.author);
+          applyRegistryEffect(duel, endDuel(duel, {
+            outcome: 'win', winner: w, endDate: post.timestamp, endEpoch: post.epoch,
+            patternId: 'P17', detectionMethod: 'grace-expiry',
+            reason: '@' + post.author + ' declared the grace period over after a break \u2014 win for @' + w,
+            trace: [
+              { postNumber: post.number, author: post.author, matched: expiry.matched, detail: 'grace window declared over by participant' },
+              { postNumber: post.number, author: post.author, matched: duel.participants.join(' vs '), detail: 'author is a participant; opponent @' + w },
+            ],
+            postRef: buildPostRef(post),
+          }), userActiveDuel, activeDuels);
+          continue;
+        }
+      }
+    }
+
+    // --- Mid-stream silence accusation (Settles a Duel before end-of-data) ---
+    // A participant publicly naming their OPPONENT as long-silent ("@opp you've been silent for
+    // a week") ends the Duel at THAT post when the opponent has genuinely been silent past the
+    // one-sided threshold and has not re-engaged since their last check-in. Without it, a duel
+    // won mid-stream only ends at the end-of-data sweep (its end date pinned to the thread's
+    // last post, not the moment it was actually won). Gated on a genuine @mention of the duel
+    // opponent (not a bare "anyone?") + the same re-engagement veto the sweep uses, so it can
+    // never end a Duel the accused is still live in, nor name a new opponent.
+    if (!label.end && !label.start) {
+      const acc = classifySilenceAccusation(post);
+      if (acc) {
+        const duel = findDuelForPost(post, activeDuels);
+        if (duel && duel.participants.includes(post.author)) {
+          const opp = duel.participants.find(p => p !== post.author);
+          if (opp && genuinelyMentions(opp, post.body)) {
+            const oppLast = duel.lastCheckInEpochByUser[opp];
+            const oppSilentDays = (post.epoch - (oppLast != null ? oppLast : duel.startEpoch)) / 86400;
+            const reengaged = hasReengagement(sorted, duel, opp, post.author, oppLast, post.epoch);
+            if (oppSilentDays >= RULES.silenceOneSidedDays && !reengaged) {
+              applyRegistryEffect(duel, endDuel(duel, {
+                outcome: 'win', winner: post.author, endDate: post.timestamp, endEpoch: post.epoch,
+                patternId: 'P9', detectionMethod: 'one-sided-silence',
+                reason: '@' + opp + ' silent for ' + RULES.silenceOneSidedDays + '+ days \u2014 win by silence for @' + post.author,
+                trace: [
+                  { postNumber: post.number, author: post.author, matched: acc.matched, detail: '@' + opp + ' named silent ' + oppSilentDays.toFixed(1) + 'd \u2265 ' + RULES.silenceOneSidedDays + ' by an @mention' },
+                ],
+                postRef: buildPostRef(post),
+              }), userActiveDuel, activeDuels);
+              continue;
+            }
+          }
+        }
       }
     }
 

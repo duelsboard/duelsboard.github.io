@@ -112,6 +112,13 @@
       "name": "Check-in",
       "shortDesc": "Recognizes a streak check-in (\"check in\", \"Day N\", \"checking in\") for a participant, feeding the cadence strip and silence patterns.",
       "longDesc": "Fires when a post from a duel participant looks like a check-in: starts with `check in`/`checking in`/`Re: check in`/`Day N`, or is a short post containing `check[- ]in`/`checking in` with a day reference, without future-plan hedges (`will be checking in`, `going to check in`, `check in if/whether/when`).\n\nEffect: Increments the author's check-in count and updates their last-check-in timestamp, which drives the cadence strip (P16) and the silence outcomes (P9, P11)."
+    },
+    {
+      "id": "P17",
+      "group": "restart",
+      "name": "Grace-expiry loss",
+      "shortDesc": "A Participant admits a break and declares the grace window closed, conceding the Duel.",
+      "longDesc": "A Participant who took a break and then states the grace window has run out (for example “the 3 days are over, so the Duel counts”) is conceding rather than asking for another grace restart. Unlike the grace-restart exhaustion Pattern (which counts restarts inside the window), this fires on the author's own declaration that the restart clock has expired: the Duel ends and the declaration's author loses, so their opponent wins."
     }
   ]
 }

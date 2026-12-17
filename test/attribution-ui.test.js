@@ -9,7 +9,7 @@
  *     shortDesc + a monospace "Debug" trace block (post #N @author lines);
  *   - the popover's "Full definition in FAQ →" link targets #pattern-<id> and is
  *     wired to the FAQ-open + auto-open + scroll handler;
- *   - the FAQ renders a grouped Patterns reference with all 16 patterns, each carrying
+ *   - the FAQ renders a grouped Patterns reference with all patterns, each carrying
  *     id="pattern-P<#>", in the specified group order;
  *   - patterns.json is fetched plainly (no cache-buster).
  * Runs under plain Node; DOM assertions need jsdom (skip, not fail, if absent).
@@ -161,12 +161,12 @@ const EXPECTED_ORDER = ['P1', 'P2', 'P3', 'P4', 'P5',   // Starts
                         'P14', 'P15',                     // Proposals
                         'P6', 'P8',                       // Concession
                         'P7',                             // Draw
-                        'P10', 'P12',                     // Restart
+                        'P10', 'P12', 'P17',             // Restart (incl. grace-expiry loss)
                         'P13',                            // Cancel
                         'P9', 'P11',                      // Silence
                         'P16'];                           // Check-ins
 
-test('FAQ renders a Patterns section with all 16 patterns with id="pattern-P<#>"', () => {
+test('FAQ renders a Patterns section with all patterns with id="pattern-P<#>"', () => {
   if (!dom) { console.log('    (skipped: no jsdom)'); return; }
   faq.setPatterns(patternsData.patterns);
   const html = faq.patternsSectionHTML(patternsData.patterns);
@@ -174,7 +174,7 @@ test('FAQ renders a Patterns section with all 16 patterns with id="pattern-P<#>"
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const ids = (html.match(/id="pattern-(P\d+)"/g) || []).map(s => s.replace(/.*pattern-/, '').replace(/"$/, ''));
-  assert.strictEqual(ids.length, 16, 'exactly 16 pattern items, got ' + ids.length);
+  assert.strictEqual(ids.length, patternsData.patterns.length, 'one pattern item per patterns.json entry, got ' + ids.length);
   for (const r of patternsData.patterns) {
     assert.ok(html.includes('id="pattern-' + r.id + '"'), 'item present for ' + r.id);
     assert.ok(html.includes(esc(r.name)), 'name rendered for ' + r.id);

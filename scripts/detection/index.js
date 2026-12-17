@@ -15,6 +15,7 @@ const {
   classifyConfession, classifyStartEligibility,
   genuinelyMentions, hasCorroboratingEngagement, hasReengagement, directedInvitationToAuthor,
 } = require('./classify-signal.js');
+const { classifyGraceExpiry, classifySilenceAccusation } = require('./classify-endextra.js');
 
 module.exports = {
   classifyStart,
@@ -26,4 +27,6 @@ module.exports = {
   hasCorroboratingEngagement,
   hasReengagement,
   directedInvitationToAuthor,
+  classifyGraceExpiry,
+  classifySilenceAccusation,
 };
