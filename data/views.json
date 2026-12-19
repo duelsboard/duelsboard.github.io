@@ -1,6 +1,6 @@
 {
   "meta": {
-    "lastUpdated": "2026-12-18T06:47:13.266Z",
+    "lastUpdated": "2026-12-19T06:40:04.747Z",
     "schemaVersion": 5,
     "refEpoch": 1797558163,
     "totalPosts": 2085,
@@ -106,7 +106,7 @@
       "losses": 0,
       "draws": 0,
       "points": 108,
-      "currentStreak": 3,
+      "currentStreak": 4,
       "longestDuelDuration": 736,
       "activeDuelId": 31
     },
@@ -374,7 +374,7 @@
       "losses": 0,
       "draws": 0,
       "points": 6,
-      "currentStreak": 6,
+      "currentStreak": 7,
       "longestDuelDuration": 19,
       "activeDuelId": 30
     },
@@ -426,7 +426,7 @@
       "losses": 5,
       "draws": 0,
       "points": 25,
-      "currentStreak": 6,
+      "currentStreak": 7,
       "longestDuelDuration": 81,
       "activeDuelId": 30
     },
@@ -478,7 +478,7 @@
       "losses": 3,
       "draws": 0,
       "points": 20,
-      "currentStreak": 3,
+      "currentStreak": 4,
       "longestDuelDuration": 57,
       "activeDuelId": 31
     },
