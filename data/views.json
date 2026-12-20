@@ -1,9 +1,9 @@
 {
   "meta": {
-    "lastUpdated": "2026-12-19T06:40:04.747Z",
+    "lastUpdated": "2026-12-20T06:42:52.790Z",
     "schemaVersion": 5,
-    "refEpoch": 1797558163,
-    "totalPosts": 2085,
+    "refEpoch": 1797704768,
+    "totalPosts": 2087,
     "totalUsers": 49
   },
   "users": [
@@ -54,9 +54,9 @@
       "wins": 1,
       "losses": 1,
       "draws": 0,
-      "points": 358,
+      "points": 359,
       "currentStreak": 0,
-      "longestDuelDuration": 881,
+      "longestDuelDuration": 883,
       "activeDuelId": null
     },
     {
@@ -70,12 +70,12 @@
       "postCadence": {
         "firstPostDate": "2024-11-05T23:19:18.000Z",
         "recentDays": [
+          1,
+          1,
+          1,
+          1,
+          1,
           0,
-          1,
-          1,
-          1,
-          1,
-          1,
           0
         ],
         "weeks": [
@@ -106,8 +106,8 @@
       "losses": 0,
       "draws": 0,
       "points": 108,
-      "currentStreak": 4,
-      "longestDuelDuration": 736,
+      "currentStreak": 5,
+      "longestDuelDuration": 738,
       "activeDuelId": 31
     },
     {
@@ -159,7 +159,7 @@
       "draws": 0,
       "points": 91,
       "currentStreak": 0,
-      "longestDuelDuration": 493,
+      "longestDuelDuration": 494,
       "activeDuelId": null
     },
     {
@@ -256,6 +256,43 @@
       "activeDuelId": null
     },
     {
+      "username": "luxtorpeda",
+      "userId": 482902,
+      "forumProfileUrl": "https://forum.nofap.com/members/.482902/",
+      "checkIns": 45,
+      "totalPosts": 54,
+      "firstSeen": "2025-02-10T17:32:41-0500",
+      "lastSeen": "2026-12-19T13:26:08-0500",
+      "postCadence": {
+        "firstPostDate": "2025-02-10T22:32:41.000Z",
+        "recentDays": [
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "weeks": [
+          1,
+          5,
+          6
+        ],
+        "years": [
+          33
+        ]
+      },
+      "firstPostDate": "2025-02-10T22:32:41.000Z",
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "points": 7,
+      "currentStreak": 8,
+      "longestDuelDuration": 20,
+      "activeDuelId": 30
+    },
+    {
       "username": "KingPiece",
       "userId": 421438,
       "forumProfileUrl": "https://forum.nofap.com/members/.421438/",
@@ -297,7 +334,7 @@
       "draws": 0,
       "points": 143,
       "currentStreak": 0,
-      "longestDuelDuration": 955,
+      "longestDuelDuration": 957,
       "activeDuelId": null
     },
     {
@@ -320,14 +357,14 @@
           0
         ],
         "weeks": [
-          4,
           3,
-          6,
+          4,
+          5,
           2
         ],
         "months": [
           1,
-          6
+          7
         ],
         "years": [
           64
@@ -339,44 +376,8 @@
       "draws": 0,
       "points": 137,
       "currentStreak": 0,
-      "longestDuelDuration": 882,
+      "longestDuelDuration": 884,
       "activeDuelId": null
-    },
-    {
-      "username": "luxtorpeda",
-      "userId": 482902,
-      "forumProfileUrl": "https://forum.nofap.com/members/.482902/",
-      "checkIns": 43,
-      "totalPosts": 52,
-      "firstSeen": "2025-02-10T17:32:41-0500",
-      "lastSeen": "2026-12-17T20:42:43-0500",
-      "postCadence": {
-        "firstPostDate": "2025-02-10T22:32:41.000Z",
-        "recentDays": [
-          0,
-          2,
-          1,
-          1,
-          1,
-          1,
-          1
-        ],
-        "weeks": [
-          5,
-          7
-        ],
-        "years": [
-          33
-        ]
-      },
-      "firstPostDate": "2025-02-10T22:32:41.000Z",
-      "wins": 1,
-      "losses": 0,
-      "draws": 0,
-      "points": 6,
-      "currentStreak": 7,
-      "longestDuelDuration": 19,
-      "activeDuelId": 30
     },
     {
       "username": "bluedragon9",
@@ -392,8 +393,8 @@
           0,
           0,
           0,
-          0,
           2,
+          0,
           0,
           0
         ],
@@ -425,8 +426,8 @@
       "wins": 4,
       "losses": 5,
       "draws": 0,
-      "points": 25,
-      "currentStreak": 7,
+      "points": 26,
+      "currentStreak": 8,
       "longestDuelDuration": 81,
       "activeDuelId": 30
     },
@@ -441,18 +442,18 @@
       "postCadence": {
         "firstPostDate": "2024-04-28T17:52:55.000Z",
         "recentDays": [
-          2,
           0,
           1,
+          0,
           0,
           0,
           0,
           0
         ],
         "weeks": [
-          5,
           6,
-          0
+          5,
+          2
         ],
         "months": [
           2,
@@ -478,7 +479,7 @@
       "losses": 3,
       "draws": 0,
       "points": 20,
-      "currentStreak": 4,
+      "currentStreak": 5,
       "longestDuelDuration": 57,
       "activeDuelId": 31
     },
@@ -565,7 +566,7 @@
       "draws": 0,
       "points": 49,
       "currentStreak": 0,
-      "longestDuelDuration": 338,
+      "longestDuelDuration": 340,
       "activeDuelId": null
     },
     {
@@ -1147,9 +1148,9 @@
       "wins": 1,
       "losses": 1,
       "draws": 0,
-      "points": 128,
+      "points": 129,
       "currentStreak": 0,
-      "longestDuelDuration": 881,
+      "longestDuelDuration": 883,
       "activeDuelId": null
     },
     {
@@ -1181,7 +1182,7 @@
       "draws": 0,
       "points": 125,
       "currentStreak": 0,
-      "longestDuelDuration": 882,
+      "longestDuelDuration": 884,
       "activeDuelId": null
     },
     {
@@ -1966,7 +1967,7 @@
       "winner": null,
       "startDate": "2024-05-06T12:15:22-0400",
       "endDate": "2024-06-16T02:06:12-0400",
-      "duration": 955,
+      "duration": 957,
       "checkInCount": 5,
       "checkInsByUser": {
         "KingPiece": 5,
@@ -2923,7 +2924,7 @@
       "winner": null,
       "startDate": "2024-07-18T03:49:04-0400",
       "endDate": "2024-07-20T10:25:56-0400",
-      "duration": 882,
+      "duration": 884,
       "checkInCount": 0,
       "checkInsByUser": {
         "WonderingKid21": 0,
@@ -3045,7 +3046,7 @@
       "winner": null,
       "startDate": "2024-07-19T10:56:39-0400",
       "endDate": "2024-07-19T13:09:55-0400",
-      "duration": 881,
+      "duration": 883,
       "checkInCount": 0,
       "checkInsByUser": {
         "Still Balling": 0,
@@ -3628,7 +3629,7 @@
       "winner": null,
       "startDate": "2024-12-11T09:26:41-0500",
       "endDate": "2025-08-11T17:27:54-0400",
-      "duration": 736,
+      "duration": 738,
       "checkInCount": 373,
       "checkInsByUser": {
         "blue-sky-900": 215,
@@ -4122,7 +4123,7 @@
       "winner": null,
       "startDate": "2025-08-11T17:27:54-0400",
       "endDate": "2026-01-13T11:35:20-0500",
-      "duration": 493,
+      "duration": 494,
       "checkInCount": 117,
       "checkInsByUser": {
         "blue-sky-900": 71,
@@ -4385,8 +4386,8 @@
       "outcome": "both-loss",
       "winner": null,
       "startDate": "2026-01-13T11:35:20-0500",
-      "endDate": "2026-12-17T20:42:43-0500",
-      "duration": 338,
+      "endDate": "2026-12-19T13:26:08-0500",
+      "duration": 340,
       "checkInCount": 52,
       "checkInsByUser": {
         "blue-sky-900": 52,
@@ -4453,13 +4454,13 @@
             "postNumber": 1697,
             "author": "blue-sky-900",
             "matched": "(no check-in)",
-            "detail": "@blue-sky-900 silent 23.1d > 14"
+            "detail": "@blue-sky-900 silent 24.8d > 14"
           },
           {
             "postNumber": 1697,
             "author": "gummy3434",
             "matched": "(no check-in)",
-            "detail": "@gummy3434 silent 338.4d > 14"
+            "detail": "@gummy3434 silent 340.1d > 14"
           }
         ],
         "post": {
@@ -5049,7 +5050,7 @@
       "winner": null,
       "startDate": "2026-11-28T18:34:48-0500",
       "endDate": "2026-12-02T16:18:06-0500",
-      "duration": 19,
+      "duration": 20,
       "checkInCount": 1,
       "checkInsByUser": {
         "luxtorpeda": 1,
@@ -5072,12 +5073,12 @@
         "timestamp": "2026-11-28T18:34:48-0500"
       },
       "endPost": {
-        "text": "@bluedragon9 checkin",
+        "text": "@bluedragon9 check-in",
         "author": "luxtorpeda",
-        "postId": 4180997,
-        "postNumber": 2085,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4180997",
-        "timestamp": "2026-12-17T20:42:43-0500"
+        "postId": 4181467,
+        "postNumber": 2087,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4181467",
+        "timestamp": "2026-12-19T13:26:08-0500"
       },
       "startEvent": {
         "kind": "start",
@@ -5134,12 +5135,12 @@
           }
         ],
         "post": {
-          "text": "@bluedragon9 checkin",
+          "text": "@bluedragon9 check-in",
           "author": "luxtorpeda",
-          "postId": 4180997,
-          "postNumber": 2085,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4180997",
-          "timestamp": "2026-12-17T20:42:43-0500"
+          "postId": 4181467,
+          "postNumber": 2087,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4181467",
+          "timestamp": "2026-12-19T13:26:08-0500"
         }
       },
       "restartEvents": [],
@@ -5513,17 +5514,17 @@
       "winner": null,
       "startDate": "2026-12-11T08:00:59-0500",
       "endDate": null,
-      "duration": 6,
-      "checkInCount": 8,
+      "duration": 8,
+      "checkInCount": 10,
       "checkInsByUser": {
-        "luxtorpeda": 7,
+        "luxtorpeda": 9,
         "bluedragon9": 1
       },
       "restarts": 0,
-      "lastCheckIn": "2026-12-17T20:42:43-0500",
+      "lastCheckIn": "2026-12-19T13:26:08-0500",
       "lastCheckInBy": "luxtorpeda",
       "lastCheckInByUser": {
-        "luxtorpeda": "2026-12-17T20:42:43-0500",
+        "luxtorpeda": "2026-12-19T13:26:08-0500",
         "bluedragon9": "2026-12-16T11:13:22-0500"
       },
       "detectionMethod": "same-pair-re-formation",
@@ -5589,25 +5590,15 @@
       "cadence": {
         "window": {
           "startIso": "2026-12-13T00:00:00.000Z",
-          "endIso": "2026-12-18T00:00:00.000Z",
+          "endIso": "2026-12-19T00:00:00.000Z",
           "live": true
         },
-        "recentDays": {
+        "weeks": {
           "luxtorpeda": [
-            2,
-            1,
-            1,
-            1,
-            1,
-            1
+            9
           ],
           "bluedragon9": [
-            0,
-            0,
-            0,
-            1,
-            0,
-            0
+            1
           ]
         }
       }
@@ -5623,7 +5614,7 @@
       "winner": null,
       "startDate": "2026-12-14T07:06:17-0500",
       "endDate": null,
-      "duration": 3,
+      "duration": 5,
       "checkInCount": 4,
       "checkInsByUser": {
         "Chrispl": 4,
@@ -5699,7 +5690,7 @@
       "cadence": {
         "window": {
           "startIso": "2026-12-14T00:00:00.000Z",
-          "endIso": "2026-12-18T00:00:00.000Z",
+          "endIso": "2026-12-19T00:00:00.000Z",
           "live": true
         },
         "recentDays": {
@@ -5708,9 +5699,11 @@
             1,
             1,
             1,
+            0,
             0
           ],
           "ZenMode": [
+            0,
             0,
             0,
             0,
@@ -5733,17 +5726,17 @@
       "winner": null,
       "startDate": "2026-12-11T08:00:59-0500",
       "endDate": null,
-      "duration": 6,
-      "checkInCount": 8,
+      "duration": 8,
+      "checkInCount": 10,
       "checkInsByUser": {
-        "luxtorpeda": 7,
+        "luxtorpeda": 9,
         "bluedragon9": 1
       },
       "restarts": 0,
-      "lastCheckIn": "2026-12-17T20:42:43-0500",
+      "lastCheckIn": "2026-12-19T13:26:08-0500",
       "lastCheckInBy": "luxtorpeda",
       "lastCheckInByUser": {
-        "luxtorpeda": "2026-12-17T20:42:43-0500",
+        "luxtorpeda": "2026-12-19T13:26:08-0500",
         "bluedragon9": "2026-12-16T11:13:22-0500"
       },
       "detectionMethod": "same-pair-re-formation",
@@ -5809,25 +5802,15 @@
       "cadence": {
         "window": {
           "startIso": "2026-12-13T00:00:00.000Z",
-          "endIso": "2026-12-18T00:00:00.000Z",
+          "endIso": "2026-12-19T00:00:00.000Z",
           "live": true
         },
-        "recentDays": {
+        "weeks": {
           "luxtorpeda": [
-            2,
-            1,
-            1,
-            1,
-            1,
-            1
+            9
           ],
           "bluedragon9": [
-            0,
-            0,
-            0,
-            1,
-            0,
-            0
+            1
           ]
         }
       }
@@ -5843,7 +5826,7 @@
       "winner": null,
       "startDate": "2026-12-14T07:06:17-0500",
       "endDate": null,
-      "duration": 3,
+      "duration": 5,
       "checkInCount": 4,
       "checkInsByUser": {
         "Chrispl": 4,
@@ -5919,7 +5902,7 @@
       "cadence": {
         "window": {
           "startIso": "2026-12-14T00:00:00.000Z",
-          "endIso": "2026-12-18T00:00:00.000Z",
+          "endIso": "2026-12-19T00:00:00.000Z",
           "live": true
         },
         "recentDays": {
@@ -5928,9 +5911,11 @@
             1,
             1,
             1,
+            0,
             0
           ],
           "ZenMode": [
+            0,
             0,
             0,
             0,
