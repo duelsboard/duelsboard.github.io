@@ -40,6 +40,11 @@
   - Detection assumes the single ruleset duellists actually follow; individually negotiated terms are out of scope, trading fidelity for no per-duel state.
 
 ## Caveats
+- **A Duel may open with a plain check-in, not a challenge**
+  - Two members can begin a Duel by trading terse directed check-ins ("Checking in, @X" / reciprocated),
+    with no challenge / accept / duel word. The detector recovers such a pairing with a WEAK-ONLY
+    start (mutual opening check-in): it fires only on a fresh, both-free pair, never supersedes, and
+    never re-mints a pair that has already dueled — so it adds recall without minting phantoms.
 - **Scheduled Actions run only from the default branch**
   - The daily cron silently stops if the repo default branch ever moves off `main`; keep `main` default.
 - **GitHub Pages caches deployed assets ~10 minutes**

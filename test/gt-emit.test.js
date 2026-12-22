@@ -11,7 +11,7 @@
 //   * a silence sweep (P9/P11) needs a real break in the check-in rhythm, so the sweep case lets one side go
 //     quiet instead of assuming that truncation alone ends a duel.
 //
-// Real-corpus assertions close the file: they pin the four in-window pairings, so a detector change that
+// Real-corpus assertions close the file: they pin the in-window pairings, so a detector change that
 // invents or drops a duel trips here as well as in the reviewed baseline.
 
 const fs = require('fs');
@@ -271,9 +271,9 @@ test('the real corpus emits exactly the reviewed in-window pairings, with no pha
   const window = buildWindow({ gt: document, posts });
   const det = emitDetector({ posts: window.corpus.slice(), window });
   assert.deepStrictEqual(det.duels.map(d => d.key.split('#')[0]).sort(), [
-    'Goodstreak|Simorgh', 'KOmega|timonk', 'KingPiece|Polemistes', 'Lou Bloom|Toni7',
-  ].sort(), 'exactly the four in-window pairings survive');
-  assert.strictEqual(det.duels.filter(d => d.status === 'ended').length, 3, 'one duel is still active');
+    'Goodstreak|Simorgh', 'KOmega|timonk', 'KingPiece|Polemistes', 'Lou Bloom|Toni7', 'Simorgh|Ūruz',
+  ].sort(), 'exactly the five in-window pairings survive (D01 recovered by the mutual-opening-check-in start)');
+  assert.strictEqual(det.duels.filter(d => d.status === 'ended').length, 4, 'one duel (Goodstreak|Simorgh) is still active in the window');
   assert.strictEqual(det.meta.outsideWindowEvents, 0, 'nothing reaches past the analyzed window today');
   assert.deepStrictEqual(det.meta.collisions, [], 'no id needed a duel-key suffix');
   // The two silence-sweep ends are window-edge artifacts the diff must be able to tell apart from genuine

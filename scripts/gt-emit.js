@@ -97,9 +97,14 @@ function synthesizeCheckIns(duels, corpusPosts, ctx) {
     // The state machine's own gate: a check-in counts only for a duel the AUTHOR belongs to.
     const candidates = duels.filter(d => d.participants.includes(post.author) && openAt(d, post.epoch));
     if (candidates.length === 0) continue;
-    // The organizer's check-in stamped on the start post is skipped by duels.js (754 / 609).
-    if (post.author === 'ZenMode' && candidates.some(d => d.startEvent && d.startEvent.post &&
-        d.startEvent.post.postId === post.id && d.participants.includes(post.author))) continue;
+    // A post that IS a participant's own Duel START post is never ALSO emitted as a synthesized
+    // check-in: the start lifecycle event already carries that post + author (duels.js stamps the
+    // start, and the organizer's start-post check-in is skipped at 754 / 609). Without this, a start
+    // that is itself a check-in (D01's "Checking in, @Simorgh." at #4) would emit BOTH a start and a
+    // check-in for one post — double-representing the opening and polluting gt-diff's candidate set
+    // (the same-actor start check-in shadowed every other check-in on that pair).
+    if (candidates.some(d => d.startEvent && d.startEvent.post &&
+        d.startEvent.post.postId === post.id)) continue;
     // findDuelForPost: prefer the duel whose opponent this post genuinely @mentions, else the most
     // recently started. Tie-break by key so an equal startDate can never make output order depend on
     // the input order.
@@ -284,7 +289,7 @@ function emitDetector({ posts, window, generatedAt }) {
       // Names the COLLAPSE explicitly, with GT's own spelling, so a reader counts the curated kinds they see in
       // ground-truth.json and lands on the same number: 18 `checkin` + 2 `hard-checkin` are 20 GT check-ins read
       // as one kind here, because the detector has a single check-in classifier (design R1).
-      checkinNote: 'checkins are harness-synthesized from classifyCheckIn + findDuelForPost routing; the detector emits no check-in events. GT\'s two curated check-in kinds (checkin, hard-checkin) collapse to one here: the detector has one check-in classifier, so no detector record can ever distinguish them.',
+      checkinNote: 'checkins are harness-synthesized from classifyCheckIn + findDuelForPost routing; the detector emits no check-in events. A curated opening hard-checkin (opens=true, the "first" check-in) pairs with that duel\'s detector START — the opening check-in IS the start — and a check-in stamped on a start post is not double-emitted. The detector has one check-in classifier, so it never splits hard vs soft: a non-opening hard-checkin collapses with a plain checkin here.',
       ...(generatedAt ? { generatedAt } : {}),
     },
     duels: out,

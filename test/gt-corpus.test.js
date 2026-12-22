@@ -13,8 +13,9 @@
 //   * event ids are unique and every emitted event references a post inside the analyzed window;
 //   * every GT event produces exactly one record (so nothing is dropped at the seam);
 //   * every in-window detector duel maps to a curated GT duel (no phantom pairings survive);
-//   * the three known detection gaps and the two legitimate status conflicts stay PINNED — a detector or
-//     curation change that moves one must re-approve the golden rather than quietly re-baseline.
+//   * the two remaining detection gaps (D02, D03) and the two legitimate status conflicts stay PINNED, and
+//     D01 (Simorgh|Ūruz) stays RECOVERED + mapped — a detector or curation change that moves one must
+//     re-approve the golden rather than quietly re-baseline.
 
 const assert = require('assert');
 const { runHarness } = require('../scripts/gt-harness');
@@ -69,19 +70,19 @@ test('summary, duelMap and the per-class record counts equal the golden fixture'
   assert.deepStrictEqual(classCounts(diff), golden.classCounts, 'the record class distribution drifted');
 });
 
-test('every in-window detector duel maps to a curated GT duel; the pairs are the reviewed four', () => {
+test('every in-window detector duel maps to a curated GT duel; the pairs are the reviewed five', () => {
   for (const key of detKeys) {
     assert.ok(mapped.has(key), key + ' is a phantom: it maps to no GT duel');
     assert.ok(mapped.has(key) || baselineKeys.has(key), key + ' matches neither a GT duel nor the reviewed baseline');
   }
   assert.deepStrictEqual(detKeys.slice().sort(), golden.expected.inWindowBaselinePairs,
-    'the set of in-window detector pairings drifted from the reviewed four');
+    'the set of in-window detector pairings drifted from the reviewed five');
   assert.deepStrictEqual(diff.summary.unmappedDetDuels, [], 'no uncurated detector duel slipped in');
 });
 
-test('the three known detection gaps are pinned as unmapped GT duels, not silently healed', () => {
+test('the two remaining detection gaps are pinned as unmapped GT duels; D01 is healed and mapped', () => {
   assert.deepStrictEqual(diff.summary.unmappedGtDuels, golden.expected.unmappedGtDuels,
-    'the recall gap (Simorgh|Ūruz, Kn0wbie|voltex, ZenMode|Goodstreak) changed shape');
+    'the recall gap (Kn0wbie|voltex, ZenMode|Goodstreak) changed shape');
   // Every event of an unmapped GT duel must be graded at the DUEL level, never as a per-event miss.
   const unmappedSet = new Set(golden.expected.unmappedGtDuels);
   for (const r of diff.records) {
@@ -125,6 +126,21 @@ test('the harness is deterministic: no clock, two runs are byte-identical', () =
   assert.strictEqual(JSON.stringify(again.detector), JSON.stringify(detector), 'detector.json is not reproducible');
   assert.strictEqual(JSON.stringify(again.diff), JSON.stringify(diff), 'gt-diff.json is not reproducible');
   assert.ok(!JSON.stringify(detector).includes('generatedAt'), 'no build stamp by default, so the golden needs no normalization');
+});
+
+test('D01 (Simorgh|Ūruz) is recovered: mapped to the detector duel at #4, concede end, win Ūruz', () => {
+  assert.strictEqual(diff.duelMap.D01, 'Simorgh|Ūruz#4', 'D01 maps to the recovered mutual-opening-check-in duel');
+  assert.ok(!diff.summary.unmappedGtDuels.includes('D01'), 'D01 is no longer an unmapped recall gap');
+  const byGt = (id) => diff.records.find(r => r.gtId === id);
+  assert.strictEqual(byGt('E02').class, 'match', 'the opening hard-checkin matches the detector start');
+  assert.strictEqual(byGt('E02').detPattern, 'P5', 'the recovered start carries P5');
+  assert.strictEqual(byGt('E02').detKind, 'start', 'the opening maps to the lifecycle start, not a duplicate check-in');
+  assert.strictEqual(byGt('E01').class, 'missing:checkin', 'the pre-start opening (opens=false) stays an honest miss');
+  assert.strictEqual(byGt('E28').detPattern, 'P6', 'the concede end carries P6');
+  assert.strictEqual(byGt('E28').class, 'match', 'the concession is matched');
+  const d01 = detector.duels.find(d => d.key === 'Simorgh|Ūruz#4');
+  assert.strictEqual(d01.outcome, 'win'); assert.strictEqual(d01.winner, 'Ūruz');
+  assert.strictEqual(d01.startPostNumber, 4); assert.strictEqual(d01.endPostNumber, 58);
 });
 
 console.log(`\ngt-corpus tests: ${passed} passed, ${failed} failed, ${passed + failed} total`);

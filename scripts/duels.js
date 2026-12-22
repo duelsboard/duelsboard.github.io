@@ -555,7 +555,20 @@ function computeDuels(posts) {
 
   for (let i = 0; i < sorted.length; i++) {
     const post = sorted[i];
-    const label = labels[i];
+    let label = labels[i];
+
+    // A weak-only mutual-opening check-in (stE) is a START only on a FRESH pair — neither
+    // participant in ANY recorded duel yet. Once the pair is (or has ever been) a duel, a further
+    // mutual check-in is a mid-duel / re-formation echo, NOT a new opening: demote it so it falls
+    // through to normal check-in attribution instead of being consumed by the start block's
+    // duplicate / weak guards and dropped. This is why a mid "Checking in, @Simorgh." still counts.
+    if (label.start && label.start.weakOnly) {
+      const wp = extractParticipants(post, i, sorted);
+      if (wp && wp[0] !== wp[1] &&
+          duels.some(d => d.participants.includes(wp[0]) || d.participants.includes(wp[1]))) {
+        label = Object.assign({}, label, { start: null });
+      }
+    }
 
     // --- Same-pair re-formation after a supersede no-contest (a NEW Duel) ---
     // When a participant genuinely re-pairs with the SAME opponent a pairing was CANCELLED
@@ -683,6 +696,11 @@ function computeDuels(posts) {
             supersedeMode = mutual ? 'author' : 'none';
           }
         }
+        // WEAK-ONLY start (a mutual opening check-in, stE): may NEVER supersede. classifyStartEligibility
+        // rates such a post STRONG (its metadata mentions exist), so force the weak both-free path or a
+        // mid-duel opponent elsewhere in the corpus could be stolen (report d01 §3, R2). Freshness
+        // (neither participant ever in a duel) is already enforced by the top-of-loop demotion gate.
+        if (label.start.weakOnly) supersedeMode = 'none';
         if (supersedeMode === 'none') {
           // Weak: only create if neither participant has an active duel
           if (userActiveDuel[p1] || userActiveDuel[p2]) continue;

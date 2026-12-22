@@ -27,7 +27,7 @@ function test(name, fn) {
 const post = (author, body, opts = {}) => ({
   id: opts.number || 1, number: opts.number || 1, author,
   body, mentions: (opts.mentions || []).map(name => ({ name, userId: 1 })),
-  epoch: opts.epoch || 0, timestamp: opts.timestamp || '', quotes: [],
+  epoch: opts.epoch || 0, timestamp: opts.timestamp || '', quotes: opts.quotes || [],
 });
 
 console.log('Detection classify* tests:\n');
@@ -82,6 +82,59 @@ test('start: broad self-declared phrase -> P5', () => {
 test('start: ordinary chatter is not a start', () => {
   const p = post('Alice', 'Hello everyone, how is your week going?', { number: 31 });
   assert.strictEqual(classifyStart(p, 0, [p]), null);
+});
+
+// ===== stE: mutual opening check-in (weak-only) =====
+const DAY = 86400;
+// The D01 opening pair: Simorgh #2 opens the check-in @Uruz; Uruz #4 reciprocates @Simorgh quoting #2.
+const openP2 = post('Simorgh', 'Thank you for the new thread! Checking in @Ūruz, ok @ZenMode?', { number: 2, epoch: 0, mentions: ['Ūruz', 'ZenMode'] });
+const openP4 = post('Ūruz', 'Checking in, @Simorgh.', { number: 4, epoch: DAY, quotes: [{ author: 'Simorgh', postId: 2 }] });
+const openArr = [openP2, openP4];
+
+test('start: stE mutual opening check-in -> P5 "Duel started", WEAK-ONLY, quote variant', () => {
+  const r = classifyStart(openP4, 1, openArr);
+  assert.ok(r, 'is a start');
+  assert.strictEqual(r.verdict, 'start');
+  assert.strictEqual(r.patternId, 'P5');
+  assert.strictEqual(r.reason, 'Duel started', 'no duel vocabulary -> the P14 directed relabel does not fire');
+  assert.strictEqual(r.weakOnly, true, 'the mutual-opening start is flagged weak-only for the state machine');
+  assert.strictEqual(r.trace.length, 2, 'trace names the opening post + the reciprocating predecessor');
+});
+
+test('start: stE proximity variant fires without a quote (opponent checked in @me within 6 posts / 72h)', () => {
+  const a = post('Simorgh', 'Checking in @Ūruz', { number: 8, epoch: 10 * DAY, mentions: ['Ūruz'] });
+  const b = post('Ūruz', 'Checking in, @Simorgh.', { number: 9, epoch: 10 * DAY + 3600 }); // no quotes
+  const r = classifyStart(b, 1, [a, b]);
+  assert.ok(r && r.patternId === 'P5' && r.weakOnly === true, 'proximity mutuality is accepted');
+});
+
+test('start: stE rejects a check-in with NO reciprocating mention of the author', () => {
+  const oneSided = post('Simorgh', 'Thanks everyone, checking in today!', { number: 2, epoch: 0 });
+  const r = classifyStart(openP4, 1, [oneSided, openP4]);
+  assert.strictEqual(r, null, 'the quoted predecessor never @mentions Ūruz, so no mutuality');
+});
+
+test('start: stE rejects a body of >= 150 chars', () => {
+  const long = 'Checking in, @Simorgh. ' + 'just reflecting on the week and everything since we started. '.repeat(4);
+  assert.ok(long.length >= 150);
+  const lp = post('Ūruz', long, { number: 4, epoch: DAY, quotes: [{ author: 'Simorgh', postId: 2 }] });
+  assert.strictEqual(classifyStart(lp, 1, [openP2, lp]), null);
+});
+
+test('start: stE rejects a ZenMode author and a day-counter (mid-stream streak, not an opening)', () => {
+  const zm = post('ZenMode', 'Checking in, @Simorgh.', { number: 4, epoch: DAY, quotes: [{ author: 'Simorgh', postId: 2 }] });
+  assert.strictEqual(classifyStart(zm, 1, [openP2, zm]), null, 'the organizer never opens via stE');
+  const dayCount = post('Ūruz', 'Checking in, day 2, @Simorgh!', { number: 4, epoch: DAY, quotes: [{ author: 'Simorgh', postId: 2 }] });
+  assert.strictEqual(classifyStart(dayCount, 1, [openP2, dayCount]), null,
+    'an accumulated "day N" counter means a mid-stream streak, not the duel opening');
+});
+
+test('start: stE rejects an ambiguous opponent set and a quote-header-only (no genuine body mention)', () => {
+  const two = post('Ūruz', 'Checking in, @Simorgh and @Bob!', { number: 4, epoch: DAY, quotes: [{ author: 'Simorgh', postId: 2 }], mentions: ['Simorgh', 'Bob'] });
+  assert.strictEqual(classifyStart(two, 1, [openP2, two]), null, 'two genuine body opponents is not a clean 1:1 opening');
+  const headerOnly = post('Ūruz', 'Checking in!', { number: 4, epoch: DAY, quotes: [{ author: 'Simorgh', postId: 2 }] });
+  assert.strictEqual(classifyStart(headerOnly, 1, [openP2, headerOnly]), null,
+    'a reply with no genuine @Simorgh in the author\'s own body never pairs (quote-header alone is not enough)');
 });
 
 // ===================== classifyEnd =====================

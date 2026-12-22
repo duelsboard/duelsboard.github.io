@@ -42,7 +42,10 @@
 //   4. otherwise  `missing` (GT side) or `extra` (detector side).
 //
 // Kind crosswalk — the two vocabularies are NOT isomorphic, and the gaps are the point:
-//   GT checkin | hard-checkin  <-> det checkin        (R1: one check-in classifier, no hard/soft split)
+//   GT checkin                 <-> det checkin        (R1: one check-in classifier, no hard/soft split)
+//   GT hard-checkin            <-> det checkin | start (an OPENING hard-checkin — opens=true, the
+//                                                      "first" check-in — is the Duel start the detector
+//                                                      records; a mid/non-opening one pairs with a check-in)
 //   GT proposal                <-> det proposal       (P14/P15)
 //   GT accept                  <-> det start          (the accept post IS the state machine's start)
 //   GT commission              <-> det start P1       (a commission is a P1 start whose author is the
@@ -105,9 +108,13 @@ const CLASSES = Object.freeze([
 ]);
 
 // GT kind -> the detector kinds it may pair with.
+// 'hard-checkin' maps to BOTH the synthesized check-in AND the detector 'start': a curated
+// opening check-in (label "first", opens=true) IS the moment the detector models as the Duel
+// start (D01's "Checking in, @Simorgh." at #4). The pairing is still post+actor+pair-gated and
+// the record stays check-in-kind, so it never enters the lifecycle recall/precision basis.
 const KIND_CROSSWALK = {
   'checkin': ['checkin'],
-  'hard-checkin': ['checkin'],
+  'hard-checkin': ['checkin', 'start'],
   'proposal': ['proposal'],
   'accept': ['start'],
   'commission': ['start'],

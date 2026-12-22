@@ -68,9 +68,29 @@
       ],
       "start": 369,
       "why": "#369 replies to Toni7 (quote header); this era's real pairs are Simorgh|timonk and bluedragon9|Toni7, evidenced by their mutual check-ins."
+    },
+    {
+      "change": "recover",
+      "pair": [
+        "Simorgh",
+        "Ūruz"
+      ],
+      "start": 4,
+      "why": "D01 recovered by the new mutual-opening-check-in start (stE): Simorgh #2 opens the check-in @Ūruz, Ūruz #4 reciprocates \"Checking in, @Simorgh.\" quoting #2; Simorgh #58 concedes (\"I admit my first defeat\"). Weak-only start, both-free, no prior duel; winner = non-conceding Ūruz. Verified against the forum thread."
     }
   ],
   "duels": [
+    {
+      "participants": [
+        "Simorgh",
+        "Ūruz"
+      ],
+      "start": 4,
+      "end": 58,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Ūruz"
+    },
     {
       "participants": [
         "KOmega",

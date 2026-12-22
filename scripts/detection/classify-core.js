@@ -28,9 +28,15 @@ function traceStep(postNumber, author, matched, detail) {
   return { postNumber, author, matched, detail };
 }
 
-// The start verdict record: { verdict, patternId, reason, trace[] }.
-function startRecord({ patternId, reason, trace }) {
-  return { verdict: 'start', patternId, reason, trace };
+// The start verdict record: { verdict, patternId, reason, trace[] }. A WEAK-ONLY start
+// (a mutual opening check-in, stE) additionally carries `weakOnly: true` so the state
+// machine forces it down the both-free path and refuses to supersede — a weak start may
+// never auto-cancel an active Duel (.agents/MEMORY.md "Accept missed duels over phantoms").
+// The flag is omitted (never `false`) for every other branch, so existing records stay byte-identical.
+function startRecord({ patternId, reason, trace, weakOnly }) {
+  const rec = { verdict: 'start', patternId, reason, trace };
+  if (weakOnly) rec.weakOnly = true;
+  return rec;
 }
 
 module.exports = { ABORT, runBranches, traceStep, startRecord };

@@ -8,8 +8,11 @@
 // STRICTER veto so this refactor never loosens start detection (accepts fewer, never
 // more, duels). Branch order mirrors the old isStart / classifyStart order.
 
-const { norm, parseMentionsFromBody } = require('../util.js');
+const { norm, parseMentionsFromBody, bodyMentionNames } = require('../util.js');
 const { ABORT, runBranches, traceStep, startRecord } = require('./classify-core.js');
+const { classifyCheckIn } = require('./classify-checkin.js');
+const { genuinelyMentions } = require('./classify-signal.js');
+const { canonicalName } = require('../identities.js');
 
 // Derive the human-readable start Reason from post-text heuristics. Kept here (not
 // in the state machine) because the directed-challenge P14 label is decided by the
@@ -137,12 +140,82 @@ function branchBroadPhrase(ctx) {
   ] };
 }
 
+// stE: mutual opening check-in -> P5, WEAK-ONLY. Two members exchange terse DIRECTED
+// check-ins (each genuinely @mentions the other in their own body text) and reciprocation is
+// the opening of the duel. No challenge / accept / duel word exists in either post, so every
+// other branch (stA-stD) misses it — this is the vocabulary gap that dropped D01 (Simorgh <-> Uruz,
+// report d01-detector-reconciliation). It is the WEAKEST branch (appended LAST; first-match order is
+// behaviour), and its verdict carries `weakOnly` so the state machine may only form a pairing while
+// BOTH participants are free AND neither has any prior recorded duel — it can never supersede a live
+// Duel nor re-mint an ex-pair's post-duel friendly check-ins (no phantoms).
+const DELETED_ACCOUNT = /^Deleted (Account|member)/i;
+
+// A real, non-author, non-organizer, non-deleted counterpart a body @mention may resolve to.
+function isDirectOpponent(name, author) {
+  const c = canonicalName(name);
+  return !!c && c !== author && c !== 'ZenMode' && !DELETED_ACCOUNT.test(c);
+}
+
+function branchMutualOpeningCheckIn(ctx) {
+  const { post, idx, posts, bodyN } = ctx;
+  // (1) an initiation check-in must be terse — mirrors stC / stC2's length discipline (E02 is 22 chars).
+  if (post.author === 'ZenMode' || DELETED_ACCOUNT.test(post.author)) return null;
+  if (classifyCheckIn(post) == null) return null;
+  if (bodyN.length >= 150) return null;
+  // An OPENING carries no accumulated day counter. A "Day N" check-in is a mid-stream streak
+  // that ALREADY began (a friendly day-count exchange, not the duel's first exchange) — e.g. a
+  // "checking in, day 2" / "check-in day 3" back-and-forth. Requiring both sides of the opening
+  // to be day-less keeps the branch faithful to "OPENING check-in" and drops those exchanges.
+  if (/\bday\s*\d+/i.test(bodyN)) return null;
+
+  // (2) exactly ONE genuine body-mention opponent. Author's OWN text only: a quote-header
+  //     name never counts (spec 5b), and organizer / deleted accounts are excluded.
+  const targets = [...new Set(bodyMentionNames(post.body).map(canonicalName))]
+    .filter(n => isDirectOpponent(n, post.author));
+  if (targets.length !== 1) return null;
+  const opponent = targets[0];
+  if (!genuinelyMentions(opponent, post.body)) return null;
+
+  // (3) mutuality, strongest first: a reciprocating check-in by the opponent that genuinely
+  //     @mentions the author back. Either the post QUOTES that predecessor, or (proximity) it sits
+  //     within the last 6 posts / 72h. The opponent MUST be a real post author (a mutual check-in
+  //     post by them exists), so an unresolvable body token can never mint a pairing.
+  const author = post.author;
+  const byId = new Map(posts.map(p => [p.id, p]));
+  const reciprocates = (q) => !!q && canonicalName(q.author) === opponent && q.epoch < post.epoch &&
+    classifyCheckIn(q) != null && genuinelyMentions(author, q.body) && !/\bday\s*\d+/i.test(q.body);
+
+  let recip = null;
+  let viaQuote = false;
+  for (const q of (post.quotes || [])) {
+    if (!q || !q.postId) continue;
+    const qp = byId.get(q.postId);
+    if (reciprocates(qp)) { recip = qp; viaQuote = true; break; }
+  }
+  if (!recip) {
+    for (let j = idx - 1; j >= Math.max(0, idx - 6); j--) {
+      const q = posts[j];
+      if (!q || (post.epoch - q.epoch) > 72 * 3600) continue;
+      if (reciprocates(q)) { recip = q; break; }
+    }
+  }
+  if (!recip) return null;
+
+  return { patternId: 'P5', weakOnly: true, trace: [
+    traceStep(post.number, post.author, '@' + opponent,
+      'mutual opening check-in (len ' + bodyN.length + ' < 150), genuine @' + opponent),
+    traceStep(recip.number, recip.author, '@' + author,
+      'reciprocating check-in @' + author + (viaQuote ? ' (quoted predecessor)' : ' within 6 posts / 72h')),
+  ] };
+}
+
 const START_BRANCHES = [
   branchOrganizerCommission,
   branchExplicitAcceptance,
   branchContextImIn,
   branchContextLetsDoIt,
   branchBroadPhrase,
+  branchMutualOpeningCheckIn,
 ];
 
 // Classify a post as a duel start. Returns the verdict record, or null when the post
@@ -167,7 +240,7 @@ function classifyStart(post, idx, posts) {
       reason.replace(' by @' + post.author, ''), 'directed @challenge by author')];
   }
 
-  return startRecord({ patternId, reason, trace });
+  return startRecord({ patternId, reason, trace, weakOnly: label.weakOnly });
 }
 
 module.exports = { classifyStart, deriveStartReason };
