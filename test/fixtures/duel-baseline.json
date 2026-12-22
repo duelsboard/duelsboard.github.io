@@ -1,0 +1,427 @@
+{
+  "_readme": "HUMAN-REVIEWED duel baseline for the zero-phantom / stability guard in test/detection-proposal-duels.test.js. It is intentionally NOT data/views.json: the detector's freshly computed duels are compared against THIS reviewed list, so a regenerated data/views.json can never approve its own phantoms. Adding a duel here is a deliberate human decision. Entries are canonical (aliases resolved via data/identities.json); participants are stored sorted and matched as a set plus the start post-number anchor.",
+  "reviewedBy": "identity-alias fix (Dec 2026): each pair change below was checked against the forum thread.",
+  "reviewedChanges": [
+    {
+      "change": "rename",
+      "pair": [
+        "Asklepios",
+        "KingPiece"
+      ],
+      "to": [
+        "KingPiece",
+        "Polemistes"
+      ],
+      "start": 47,
+      "why": "'Asklepios' is the old spelling of 'Polemistes' (data/identities.json). Canonicalized; the raw alias must not appear."
+    },
+    {
+      "change": "recover",
+      "pair": [
+        "Goodstreak",
+        "Simorgh"
+      ],
+      "start": 61,
+      "why": "Correct duel from Goodstreak #59 (quoting Simorgh's #58 offer) and Simorgh #61 (quoting Goodstreak's #59). Start anchor #61."
+    },
+    {
+      "change": "recover",
+      "pair": [
+        "Lou Bloom",
+        "Toni7"
+      ],
+      "start": 39,
+      "why": "Recovered: Lou Bloom's #38 challenge + Toni7 #39 accept. Lou Bloom's account was the raw 'Deleted Account' before canonicalization."
+    },
+    {
+      "change": "recover",
+      "pair": [
+        "Solid Snake 582",
+        "Toni7"
+      ],
+      "start": 188,
+      "why": "Recovered: Toni7 #188 'If you challenge me why not. I accept.' is a reply to Solid Snake 582 #185 rematch offer."
+    },
+    {
+      "change": "reject-phantom",
+      "pair": [
+        "Simorgh",
+        "Lou Bloom"
+      ],
+      "start": 61,
+      "why": "#61 quotes Goodstreak (#59), never Lou Bloom; Lou Bloom #60 concedes to Toni7; Simorgh #64 declares he has no opponent."
+    },
+    {
+      "change": "reject-phantom",
+      "pair": [
+        "WonderingKid21",
+        "timonk"
+      ],
+      "start": 277,
+      "why": "#277 replies to Toni7 (quote header), and WonderingKid21's real duel is Toni7 (#289, approved above). timonk was a bystander."
+    },
+    {
+      "change": "reject-phantom",
+      "pair": [
+        "bluedragon9",
+        "timonk"
+      ],
+      "start": 369,
+      "why": "#369 replies to Toni7 (quote header); this era's real pairs are Simorgh|timonk and bluedragon9|Toni7, evidenced by their mutual check-ins."
+    }
+  ],
+  "duels": [
+    {
+      "participants": [
+        "KOmega",
+        "timonk"
+      ],
+      "start": 27,
+      "end": 99,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "timonk"
+    },
+    {
+      "participants": [
+        "Lou Bloom",
+        "Toni7"
+      ],
+      "start": 39,
+      "end": 60,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Toni7"
+    },
+    {
+      "participants": [
+        "KingPiece",
+        "Polemistes"
+      ],
+      "start": 47,
+      "end": 178,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "KingPiece"
+    },
+    {
+      "participants": [
+        "Goodstreak",
+        "Simorgh"
+      ],
+      "start": 61,
+      "end": 139,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Goodstreak"
+    },
+    {
+      "participants": [
+        "KOmega",
+        "timonk"
+      ],
+      "start": 141,
+      "end": 212,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "timonk"
+    },
+    {
+      "participants": [
+        "Still Balling",
+        "ZenMode"
+      ],
+      "start": 147,
+      "end": 189,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "ZenMode"
+    },
+    {
+      "participants": [
+        "Solid Snake 582",
+        "Toni7"
+      ],
+      "start": 188,
+      "end": 205,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Solid Snake 582"
+    },
+    {
+      "participants": [
+        "Nemezis",
+        "ZenMode"
+      ],
+      "start": 210,
+      "end": 244,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Nemezis"
+    },
+    {
+      "participants": [
+        "KOmega",
+        "Solid Snake 582"
+      ],
+      "start": 214,
+      "end": 230,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "KOmega"
+    },
+    {
+      "participants": [
+        "Toni7",
+        "timonk"
+      ],
+      "start": 217,
+      "end": 252,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Toni7"
+    },
+    {
+      "participants": [
+        "KingPiece",
+        "bluedragon9"
+      ],
+      "start": 229,
+      "end": 249,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "KingPiece"
+    },
+    {
+      "participants": [
+        "Still Balling",
+        "timonk"
+      ],
+      "start": 267,
+      "end": 275,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Still Balling"
+    },
+    {
+      "participants": [
+        "Still Balling",
+        "blue-sky-900"
+      ],
+      "start": 287,
+      "end": 2025,
+      "status": "ended",
+      "outcome": "no-contest",
+      "winner": null
+    },
+    {
+      "participants": [
+        "ZenMode",
+        "blue-sky-900"
+      ],
+      "start": 288,
+      "end": 438,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "blue-sky-900"
+    },
+    {
+      "participants": [
+        "Toni7",
+        "WonderingKid21"
+      ],
+      "start": 289,
+      "end": 297,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Toni7"
+    },
+    {
+      "participants": [
+        "Toni7",
+        "bluedragon9"
+      ],
+      "start": 423,
+      "end": 615,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "bluedragon9"
+    },
+    {
+      "participants": [
+        "Chrispl",
+        "blue-sky-900"
+      ],
+      "start": 654,
+      "end": 2083,
+      "status": "ended",
+      "outcome": "no-contest",
+      "winner": null
+    },
+    {
+      "participants": [
+        "Toni7",
+        "bluedragon9"
+      ],
+      "start": 694,
+      "end": 711,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Toni7"
+    },
+    {
+      "participants": [
+        "Eric++;",
+        "bluedragon9"
+      ],
+      "start": 783,
+      "end": 830,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "bluedragon9"
+    },
+    {
+      "participants": [
+        "LiquidLight",
+        "bluedragon9"
+      ],
+      "start": 914,
+      "end": 944,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "bluedragon9"
+    },
+    {
+      "participants": [
+        "Toni7",
+        "blue-sky-900"
+      ],
+      "start": 1266,
+      "end": 2025,
+      "status": "ended",
+      "outcome": "no-contest",
+      "winner": null
+    },
+    {
+      "participants": [
+        "ImFighter",
+        "gummy3434"
+      ],
+      "start": 1540,
+      "end": 1696,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "ImFighter"
+    },
+    {
+      "participants": [
+        "blue-sky-900",
+        "gummy3434"
+      ],
+      "start": 1697,
+      "end": 2025,
+      "status": "ended",
+      "outcome": "both-loss",
+      "winner": null
+    },
+    {
+      "participants": [
+        "Reghu",
+        "ZenMode"
+      ],
+      "start": 1712,
+      "end": 1865,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "ZenMode"
+    },
+    {
+      "participants": [
+        "KingPiece",
+        "bluedragon9"
+      ],
+      "start": 1900,
+      "end": 1912,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "KingPiece"
+    },
+    {
+      "participants": [
+        "Simorgh",
+        "bluedragon9"
+      ],
+      "start": 1985,
+      "end": 1986,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "bluedragon9"
+    },
+    {
+      "participants": [
+        "bluedragon9",
+        "sisifus"
+      ],
+      "start": 1999,
+      "end": 2002,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "sisifus"
+    },
+    {
+      "participants": [
+        "bluedragon9",
+        "luxtorpeda"
+      ],
+      "start": 2037,
+      "end": 2088,
+      "status": "ended",
+      "outcome": "no-contest",
+      "winner": null
+    },
+    {
+      "participants": [
+        "Chrispl",
+        "timonk"
+      ],
+      "start": 2047,
+      "end": 2062,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Chrispl"
+    },
+    {
+      "participants": [
+        "ZenMode",
+        "luxtorpeda"
+      ],
+      "start": 2050,
+      "end": 2065,
+      "status": "ended",
+      "outcome": "win",
+      "winner": "luxtorpeda"
+    },
+    {
+      "participants": [
+        "bluedragon9",
+        "luxtorpeda"
+      ],
+      "start": 2068,
+      "end": null,
+      "status": "active",
+      "outcome": null,
+      "winner": null
+    },
+    {
+      "participants": [
+        "Chrispl",
+        "ZenMode"
+      ],
+      "start": 2075,
+      "end": null,
+      "status": "active",
+      "outcome": null,
+      "winner": null
+    }
+  ]
+}

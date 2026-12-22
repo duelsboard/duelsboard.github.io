@@ -27,6 +27,10 @@
 - **Cadence**:
   - A duel's or a **participant**'s activity over time, qualified by what it counts — post cadence, check-in cadence. The dot-row UI element that visualises it is the **cadence strip**.
 
+- **Identity alias**:
+  - A raw forum spelling (a renamed or deleted account) that resolves to one member's **canonical** display name via `data/identities.json`.
+  - _Avoid_: username (the raw forum string).
+
 ## Decisions
 - **Accept missed duels over phantoms**
   - When a pairing is uncertain the detector creates no duel; false negatives are tolerated because a wrong result damages trust more than a gap.
@@ -40,4 +44,5 @@
   - The daily cron silently stops if the repo default branch ever moves off `main`; keep `main` default.
 - **GitHub Pages caches deployed assets ~10 minutes**
   - Branch-deployed HTML/JS/CSS ship with `Cache-Control: max-age=600`, so a browser won't re-check them for ~10 min after loading — hard-refresh to see a fresh code deploy sooner.
-
+- **`data/identities.json` is hand-authored, cron-protected input**
+  - The detector canonicalizes every post author through it (`scripts/identities.js`), so a renamed/deleted account is one person, not noise. The daily cron (`scrape.js` + `pipeline.js`) writes only `posts.json`/`views.json`/scrape state and NEVER rewrites `identities.json` — a human curates it. Editing it shifts detector output, so re-run the pipeline and deliberately update `data/views.json` + the reviewed `test/fixtures/duel-baseline.json`.

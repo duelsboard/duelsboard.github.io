@@ -1,6 +1,6 @@
 {
   "meta": {
-    "lastUpdated": "2026-12-22T06:53:48.688Z",
+    "lastUpdated": "2026-12-22T09:40:53.173Z",
     "schemaVersion": 5,
     "refEpoch": 1797799778,
     "totalPosts": 2088,
@@ -109,7 +109,7 @@
       "points": 108,
       "currentStreak": 7,
       "longestDuelDuration": 739,
-      "activeDuelId": 31
+      "activeDuelId": 32
     },
     {
       "username": "Toni7",
@@ -155,10 +155,10 @@
         ]
       },
       "firstPostDate": "2024-05-04T15:54:10.000Z",
-      "wins": 3,
-      "losses": 1,
+      "wins": 4,
+      "losses": 2,
       "draws": 0,
-      "points": 91,
+      "points": 93,
       "currentStreak": 0,
       "longestDuelDuration": 495,
       "activeDuelId": null
@@ -203,11 +203,11 @@
       },
       "firstPostDate": "2024-04-28T22:19:31.000Z",
       "wins": 0,
-      "losses": 1,
+      "losses": 2,
       "draws": 0,
-      "points": -1,
+      "points": 0,
       "currentStreak": 0,
-      "longestDuelDuration": 6,
+      "longestDuelDuration": 14,
       "activeDuelId": null
     },
     {
@@ -230,7 +230,7 @@
           0
         ],
         "months": [
-          29,
+          30,
           30,
           21,
           1,
@@ -244,7 +244,7 @@
           0
         ],
         "years": [
-          22
+          21
         ]
       },
       "firstPostDate": "2025-04-05T09:24:44.000Z",
@@ -291,7 +291,7 @@
       "points": 8,
       "currentStreak": 10,
       "longestDuelDuration": 21,
-      "activeDuelId": 30
+      "activeDuelId": 31
     },
     {
       "username": "KingPiece",
@@ -330,12 +330,12 @@
         ]
       },
       "firstPostDate": "2024-05-06T05:41:40.000Z",
-      "wins": 2,
+      "wins": 3,
       "losses": 0,
       "draws": 0,
-      "points": 143,
+      "points": 14,
       "currentStreak": 0,
-      "longestDuelDuration": 958,
+      "longestDuelDuration": 31,
       "activeDuelId": null
     },
     {
@@ -372,12 +372,12 @@
         ]
       },
       "firstPostDate": "2024-04-29T06:09:31.000Z",
-      "wins": 3,
+      "wins": 2,
       "losses": 3,
       "draws": 0,
-      "points": 137,
+      "points": 7,
       "currentStreak": 0,
-      "longestDuelDuration": 885,
+      "longestDuelDuration": 18,
       "activeDuelId": null
     },
     {
@@ -425,12 +425,12 @@
       },
       "firstPostDate": "2024-05-26T06:43:59.000Z",
       "wins": 4,
-      "losses": 5,
+      "losses": 4,
       "draws": 0,
       "points": 27,
       "currentStreak": 10,
       "longestDuelDuration": 81,
-      "activeDuelId": 30
+      "activeDuelId": 31
     },
     {
       "username": "ZenMode",
@@ -452,8 +452,8 @@
           0
         ],
         "weeks": [
-          9,
-          2,
+          6,
+          5,
           2
         ],
         "months": [
@@ -482,7 +482,7 @@
       "points": 20,
       "currentStreak": 7,
       "longestDuelDuration": 57,
-      "activeDuelId": 31
+      "activeDuelId": 32
     },
     {
       "username": "devsMind",
@@ -678,7 +678,7 @@
       "activeDuelId": null
     },
     {
-      "username": "Deleted member 548426",
+      "username": "Goodstreak",
       "userId": 0,
       "forumProfileUrl": null,
       "checkIns": 15,
@@ -701,12 +701,12 @@
         ]
       },
       "firstPostDate": "2024-04-30T04:27:51.000Z",
-      "wins": 0,
+      "wins": 1,
       "losses": 0,
       "draws": 0,
-      "points": 0,
+      "points": 5,
       "currentStreak": 0,
-      "longestDuelDuration": 0,
+      "longestDuelDuration": 14,
       "activeDuelId": null
     },
     {
@@ -1019,11 +1019,11 @@
       },
       "firstPostDate": "2024-05-06T13:04:57.000Z",
       "wins": 0,
-      "losses": 0,
+      "losses": 1,
       "draws": 0,
-      "points": 0,
+      "points": 3,
       "currentStreak": 0,
-      "longestDuelDuration": 0,
+      "longestDuelDuration": 31,
       "activeDuelId": null
     },
     {
@@ -1059,7 +1059,7 @@
       "activeDuelId": null
     },
     {
-      "username": "Deleted member 520853",
+      "username": "Kn0wbie",
       "userId": 0,
       "forumProfileUrl": null,
       "checkIns": 3,
@@ -1091,7 +1091,7 @@
       "activeDuelId": null
     },
     {
-      "username": "Deleted Account",
+      "username": "Lou Bloom",
       "userId": 0,
       "forumProfileUrl": null,
       "checkIns": 2,
@@ -1115,11 +1115,11 @@
       },
       "firstPostDate": "2024-05-04T05:58:10.000Z",
       "wins": 0,
-      "losses": 0,
+      "losses": 1,
       "draws": 0,
-      "points": 0,
+      "points": -1,
       "currentStreak": 0,
-      "longestDuelDuration": 0,
+      "longestDuelDuration": 5,
       "activeDuelId": null
     },
     {
@@ -1181,9 +1181,9 @@
       "wins": 0,
       "losses": 1,
       "draws": 0,
-      "points": 125,
+      "points": -1,
       "currentStreak": 0,
-      "longestDuelDuration": 885,
+      "longestDuelDuration": 3,
       "activeDuelId": null
     },
     {
@@ -1251,10 +1251,10 @@
         ]
       },
       "firstPostDate": "2024-06-04T07:16:12.000Z",
-      "wins": 0,
+      "wins": 1,
       "losses": 1,
       "draws": 0,
-      "points": -1,
+      "points": 2,
       "currentStreak": 0,
       "longestDuelDuration": 3,
       "activeDuelId": null
@@ -1324,7 +1324,7 @@
       "activeDuelId": null
     },
     {
-      "username": "Deleted member 560351",
+      "username": "HeartOfTheOak",
       "userId": 0,
       "forumProfileUrl": null,
       "checkIns": 1,
@@ -1582,7 +1582,7 @@
       "activeDuelId": null
     },
     {
-      "username": "Deleted member 576876",
+      "username": "frostysun",
       "userId": 0,
       "forumProfileUrl": null,
       "checkIns": 0,
@@ -1943,8 +1943,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2024-05-11T00:00:00.000Z",
-          "endIso": "2024-05-11T00:00:00.000Z",
+          "startIso": "2024-05-10T22:00:00.000Z",
+          "endIso": "2024-05-10T22:00:00.000Z",
           "live": false
         },
         "recentDays": {
@@ -1960,26 +1960,163 @@
     {
       "id": 2,
       "participants": [
-        "KingPiece",
-        "Asklepios"
+        "Toni7",
+        "Lou Bloom"
       ],
       "status": "ended",
-      "outcome": "no-contest",
-      "winner": null,
-      "startDate": "2024-05-06T12:15:22-0400",
-      "endDate": "2024-06-16T02:06:12-0400",
-      "duration": 958,
-      "checkInCount": 5,
+      "outcome": "win",
+      "winner": "Toni7",
+      "startDate": "2024-05-04T12:01:07-0400",
+      "endDate": "2024-05-10T00:51:05-0400",
+      "duration": 5,
+      "checkInCount": 4,
       "checkInsByUser": {
-        "KingPiece": 5,
-        "Asklepios": 0
+        "Toni7": 2,
+        "Lou Bloom": 2
       },
       "restarts": 0,
-      "lastCheckIn": "2024-06-07T04:17:08-0400",
+      "lastCheckIn": "2024-05-07T14:00:38-0400",
+      "lastCheckInBy": "Toni7",
+      "lastCheckInByUser": {
+        "Toni7": "2024-05-07T14:00:38-0400",
+        "Lou Bloom": "2024-05-07T01:09:02-0400"
+      },
+      "detectionMethod": "start-detected",
+      "startPost": {
+        "text": "Allright. Let's do this.",
+        "author": "Toni7",
+        "postId": 3785482,
+        "postNumber": 39,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3785482",
+        "timestamp": "2024-05-04T12:01:07-0400"
+      },
+      "endPost": {
+        "text": "@Toni7 you won, mate. I relapsed.\n\nGonna take some time to recover. Will join the challenge again next week seeking a challenge. Stay strong, mates.",
+        "author": "Lou Bloom",
+        "postId": 3788335,
+        "postNumber": 60,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3788335",
+        "timestamp": "2024-05-10T00:51:05-0400"
+      },
+      "startEvent": {
+        "kind": "start",
+        "patternId": "P4",
+        "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 39,
+            "author": "Toni7",
+            "matched": "Let's do this",
+            "detail": "length 24 < 150"
+          },
+          {
+            "postNumber": 38,
+            "author": "Lou Bloom",
+            "matched": "fight",
+            "detail": "1 posts before, different author"
+          }
+        ],
+        "post": {
+          "text": "Allright. Let's do this.",
+          "author": "Toni7",
+          "postId": 3785482,
+          "postNumber": 39,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3785482",
+          "timestamp": "2024-05-04T12:01:07-0400"
+        }
+      },
+      "proposalEvent": {
+        "kind": "proposal",
+        "patternId": "P15",
+        "reason": "Offered by @Lou Bloom (accepted at post #39)",
+        "trace": [
+          {
+            "postNumber": 36,
+            "author": "Lou Bloom",
+            "matched": "@Lou Bloom",
+            "detail": "offered the duel; opponent accepted separately"
+          }
+        ],
+        "post": {
+          "text": "Thank you, mate. I look forward to it.",
+          "author": "Lou Bloom",
+          "postId": 3785464,
+          "postNumber": 36,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3785464",
+          "timestamp": "2024-05-04T11:41:44-0400"
+        }
+      },
+      "endEvent": {
+        "kind": "end",
+        "patternId": "P6",
+        "reason": "Concession by @Lou Bloom",
+        "trace": [
+          {
+            "postNumber": 60,
+            "author": "Lou Bloom",
+            "matched": "you won",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 60,
+            "author": "Lou Bloom",
+            "matched": "Toni7 vs Lou Bloom",
+            "detail": "author is a participant; opponent @Toni7"
+          }
+        ],
+        "post": {
+          "text": "@Toni7 you won, mate. I relapsed.\n\nGonna take some time to recover. Will join the challenge again next week seeking a challenge. Stay strong, mates.",
+          "author": "Lou Bloom",
+          "postId": 3788335,
+          "postNumber": 60,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3788335",
+          "timestamp": "2024-05-10T00:51:05-0400"
+        }
+      },
+      "restartEvents": [],
+      "cadence": {
+        "window": {
+          "startIso": "2024-05-04T22:00:00.000Z",
+          "endIso": "2024-05-06T22:00:00.000Z",
+          "live": false
+        },
+        "recentDays": {
+          "Toni7": [
+            1,
+            0,
+            1
+          ],
+          "Lou Bloom": [
+            1,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "participants": [
+        "KingPiece",
+        "Polemistes"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "KingPiece",
+      "startDate": "2024-05-06T12:15:22-0400",
+      "endDate": "2024-06-07T01:57:00-0400",
+      "duration": 31,
+      "checkInCount": 9,
+      "checkInsByUser": {
+        "KingPiece": 4,
+        "Polemistes": 5
+      },
+      "restarts": 0,
+      "lastCheckIn": "2024-06-04T01:53:47-0400",
       "lastCheckInBy": "KingPiece",
       "lastCheckInByUser": {
-        "KingPiece": "2024-06-07T04:17:08-0400",
-        "Asklepios": null
+        "KingPiece": "2024-06-04T01:53:47-0400",
+        "Polemistes": "2024-06-03T22:08:20-0400"
       },
       "detectionMethod": "start-detected",
       "startPost": {
@@ -1991,12 +2128,12 @@
         "timestamp": "2024-05-06T12:15:22-0400"
       },
       "endPost": {
-        "text": "Checking in @bluedragon9",
-        "author": "KingPiece",
-        "postId": 4098394,
-        "postNumber": 1911,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4098394",
-        "timestamp": "2026-03-26T23:37:05-0400"
+        "text": "Sorry @KingPiece , I have relapsed unfortunately so this duel goes to you\n\nI would like a rematch though if you are a keen?",
+        "author": "Polemistes",
+        "postId": 3802332,
+        "postNumber": 178,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3802332",
+        "timestamp": "2024-06-07T01:57:00-0400"
       },
       "startEvent": {
         "kind": "start",
@@ -2022,53 +2159,176 @@
       "proposalEvent": null,
       "endEvent": {
         "kind": "end",
-        "patternId": "P13",
-        "reason": "Superseded by a new duel for @KingPiece",
+        "patternId": "P6",
+        "reason": "Concession by @Polemistes",
         "trace": [
           {
-            "postNumber": 229,
-            "author": "bluedragon9",
-            "matched": "new duel @bluedragon9 vs @KingPiece",
-            "detail": "supersedes active duel for @KingPiece (strong detection)"
+            "postNumber": 178,
+            "author": "Polemistes",
+            "matched": "this duel goes to you",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 178,
+            "author": "Polemistes",
+            "matched": "KingPiece vs Polemistes",
+            "detail": "author is a participant; opponent @KingPiece"
           }
         ],
         "post": {
-          "text": "Checking in @bluedragon9",
-          "author": "KingPiece",
-          "postId": 4098394,
-          "postNumber": 1911,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4098394",
-          "timestamp": "2026-03-26T23:37:05-0400"
+          "text": "Sorry @KingPiece , I have relapsed unfortunately so this duel goes to you\n\nI would like a rematch though if you are a keen?",
+          "author": "Polemistes",
+          "postId": 3802332,
+          "postNumber": 178,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3802332",
+          "timestamp": "2024-06-07T01:57:00-0400"
         }
       },
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2024-05-14T00:00:00.000Z",
-          "endIso": "2024-06-07T00:00:00.000Z",
+          "startIso": "2024-05-06T22:00:00.000Z",
+          "endIso": "2024-06-06T22:00:00.000Z",
           "live": false
         },
-        "weeks": {
+        "months": {
           "KingPiece": [
-            1,
-            1,
-            1
+            4
           ],
-          "Asklepios": [
-            0,
-            0,
-            0
+          "Polemistes": [
+            5
           ]
         },
         "recentDays": {
           "KingPiece": [
+            1
+          ],
+          "Polemistes": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "participants": [
+        "Simorgh",
+        "Goodstreak"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Goodstreak",
+      "startDate": "2024-05-10T05:05:35-0400",
+      "endDate": "2024-05-25T04:53:27-0400",
+      "duration": 14,
+      "checkInCount": 19,
+      "checkInsByUser": {
+        "Simorgh": 11,
+        "Goodstreak": 8
+      },
+      "restarts": 0,
+      "lastCheckIn": "2024-05-24T11:07:04-0400",
+      "lastCheckInBy": "Simorgh",
+      "lastCheckInByUser": {
+        "Simorgh": "2024-05-24T11:07:04-0400",
+        "Goodstreak": "2024-05-23T14:36:17-0400"
+      },
+      "detectionMethod": "start-detected",
+      "startPost": {
+        "text": "Sounds lovely - I'm up for it! Especially in the name of Snåsamannen lol ! :emoji_sweat_smile:\n\nNo, I'm waitin'!",
+        "author": "Simorgh",
+        "postId": 3788432,
+        "postNumber": 61,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3788432",
+        "timestamp": "2024-05-10T05:05:35-0400"
+      },
+      "endPost": {
+        "text": "@Goodstreak\n\nDamnit! I relapsed last night. I give you this first win.\n\nAnother round? Revansj? Revenge?",
+        "author": "Simorgh",
+        "postId": 3795839,
+        "postNumber": 139,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3795839",
+        "timestamp": "2024-05-25T04:53:27-0400"
+      },
+      "startEvent": {
+        "kind": "start",
+        "patternId": "P3",
+        "reason": "Duel started",
+        "trace": [
+          {
+            "postNumber": 61,
+            "author": "Simorgh",
+            "matched": "I'm up for it",
+            "detail": "length 112 < 150"
+          },
+          {
+            "postNumber": 60,
+            "author": "Lou Bloom",
+            "matched": "challenge",
+            "detail": "1 posts before, different author"
+          }
+        ],
+        "post": {
+          "text": "Sounds lovely - I'm up for it! Especially in the name of Snåsamannen lol ! :emoji_sweat_smile:\n\nNo, I'm waitin'!",
+          "author": "Simorgh",
+          "postId": 3788432,
+          "postNumber": 61,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3788432",
+          "timestamp": "2024-05-10T05:05:35-0400"
+        }
+      },
+      "proposalEvent": null,
+      "endEvent": {
+        "kind": "end",
+        "patternId": "P6",
+        "reason": "Concession by @Simorgh",
+        "trace": [
+          {
+            "postNumber": 139,
+            "author": "Simorgh",
+            "matched": "I give you this first win",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 139,
+            "author": "Simorgh",
+            "matched": "Simorgh vs Goodstreak",
+            "detail": "author is a participant; opponent @Goodstreak"
+          }
+        ],
+        "post": {
+          "text": "@Goodstreak\n\nDamnit! I relapsed last night. I give you this first win.\n\nAnother round? Revansj? Revenge?",
+          "author": "Simorgh",
+          "postId": 3795839,
+          "postNumber": 139,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3795839",
+          "timestamp": "2024-05-25T04:53:27-0400"
+        }
+      },
+      "restartEvents": [],
+      "cadence": {
+        "window": {
+          "startIso": "2024-05-09T22:00:00.000Z",
+          "endIso": "2024-05-25T22:00:00.000Z",
+          "live": false
+        },
+        "weeks": {
+          "Simorgh": [
+            6,
+            4
+          ],
+          "Goodstreak": [
+            5,
+            3
+          ]
+        },
+        "recentDays": {
+          "Simorgh": [
             1,
-            0,
             0,
             1
           ],
-          "Asklepios": [
-            0,
+          "Goodstreak": [
             0,
             0,
             0
@@ -2077,7 +2337,7 @@
       }
     },
     {
-      "id": 3,
+      "id": 5,
       "participants": [
         "KOmega",
         "timonk"
@@ -2189,8 +2449,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2024-05-27T00:00:00.000Z",
-          "endIso": "2024-06-06T00:00:00.000Z",
+          "startIso": "2024-05-26T22:00:00.000Z",
+          "endIso": "2024-06-05T22:00:00.000Z",
           "live": false
         },
         "weeks": {
@@ -2218,7 +2478,7 @@
       }
     },
     {
-      "id": 4,
+      "id": 6,
       "participants": [
         "ZenMode",
         "Still Balling"
@@ -2340,7 +2600,114 @@
       "cadence": null
     },
     {
-      "id": 5,
+      "id": 7,
+      "participants": [
+        "Toni7",
+        "Solid Snake 582"
+      ],
+      "status": "ended",
+      "outcome": "win",
+      "winner": "Solid Snake 582",
+      "startDate": "2024-06-09T05:25:26-0400",
+      "endDate": "2024-06-12T05:29:01-0400",
+      "duration": 3,
+      "checkInCount": 1,
+      "checkInsByUser": {
+        "Toni7": 0,
+        "Solid Snake 582": 1
+      },
+      "restarts": 0,
+      "lastCheckIn": "2024-06-11T01:03:55-0400",
+      "lastCheckInBy": "Solid Snake 582",
+      "lastCheckInByUser": {
+        "Toni7": null,
+        "Solid Snake 582": "2024-06-11T01:03:55-0400"
+      },
+      "detectionMethod": "start-detected",
+      "startPost": {
+        "text": "If you challange me why not. I accept.",
+        "author": "Toni7",
+        "postId": 3803243,
+        "postNumber": 188,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3803243",
+        "timestamp": "2024-06-09T05:25:26-0400"
+      },
+      "endPost": {
+        "text": "@Solid Snake 582 I have relapsed. You won this round.",
+        "author": "Toni7",
+        "postId": 3804812,
+        "postNumber": 205,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3804812",
+        "timestamp": "2024-06-12T05:29:01-0400"
+      },
+      "startEvent": {
+        "kind": "start",
+        "patternId": "P2",
+        "reason": "Accepted challenge",
+        "trace": [
+          {
+            "postNumber": 188,
+            "author": "Toni7",
+            "matched": "I accept",
+            "detail": "explicit acceptance"
+          }
+        ],
+        "post": {
+          "text": "If you challange me why not. I accept.",
+          "author": "Toni7",
+          "postId": 3803243,
+          "postNumber": 188,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3803243",
+          "timestamp": "2024-06-09T05:25:26-0400"
+        }
+      },
+      "proposalEvent": null,
+      "endEvent": {
+        "kind": "end",
+        "patternId": "P6",
+        "reason": "Concession by @Toni7",
+        "trace": [
+          {
+            "postNumber": 205,
+            "author": "Toni7",
+            "matched": "You won",
+            "detail": "end phrase in post"
+          },
+          {
+            "postNumber": 205,
+            "author": "Toni7",
+            "matched": "Toni7 vs Solid Snake 582",
+            "detail": "author is a participant; opponent @Solid Snake 582"
+          }
+        ],
+        "post": {
+          "text": "@Solid Snake 582 I have relapsed. You won this round.",
+          "author": "Toni7",
+          "postId": 3804812,
+          "postNumber": 205,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3804812",
+          "timestamp": "2024-06-12T05:29:01-0400"
+        }
+      },
+      "restartEvents": [],
+      "cadence": {
+        "window": {
+          "startIso": "2024-06-10T22:00:00.000Z",
+          "endIso": "2024-06-10T22:00:00.000Z",
+          "live": false
+        },
+        "recentDays": {
+          "Toni7": [
+            0
+          ],
+          "Solid Snake 582": [
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 8,
       "participants": [
         "ZenMode",
         "Nemezis"
@@ -2439,7 +2806,7 @@
       "cadence": null
     },
     {
-      "id": 6,
+      "id": 9,
       "participants": [
         "KOmega",
         "Solid Snake 582"
@@ -2538,7 +2905,7 @@
       "cadence": null
     },
     {
-      "id": 7,
+      "id": 10,
       "participants": [
         "Toni7",
         "timonk"
@@ -2656,8 +3023,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2024-06-14T00:00:00.000Z",
-          "endIso": "2024-06-22T00:00:00.000Z",
+          "startIso": "2024-06-13T22:00:00.000Z",
+          "endIso": "2024-06-21T22:00:00.000Z",
           "live": false
         },
         "weeks": {
@@ -2681,7 +3048,7 @@
       }
     },
     {
-      "id": 8,
+      "id": 11,
       "participants": [
         "bluedragon9",
         "KingPiece"
@@ -2793,8 +3160,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2024-06-22T00:00:00.000Z",
-          "endIso": "2024-06-22T00:00:00.000Z",
+          "startIso": "2024-06-21T22:00:00.000Z",
+          "endIso": "2024-06-21T22:00:00.000Z",
           "live": false
         },
         "recentDays": {
@@ -2808,7 +3175,7 @@
       }
     },
     {
-      "id": 9,
+      "id": 12,
       "participants": [
         "Still Balling",
         "timonk"
@@ -2900,8 +3267,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2024-07-11T00:00:00.000Z",
-          "endIso": "2024-07-11T00:00:00.000Z",
+          "startIso": "2024-07-10T22:00:00.000Z",
+          "endIso": "2024-07-10T22:00:00.000Z",
           "live": false
         },
         "recentDays": {
@@ -2915,129 +3282,7 @@
       }
     },
     {
-      "id": 10,
-      "participants": [
-        "WonderingKid21",
-        "timonk"
-      ],
-      "status": "ended",
-      "outcome": "no-contest",
-      "winner": null,
-      "startDate": "2024-07-18T03:49:04-0400",
-      "endDate": "2024-07-20T10:25:56-0400",
-      "duration": 885,
-      "checkInCount": 0,
-      "checkInsByUser": {
-        "WonderingKid21": 0,
-        "timonk": 0
-      },
-      "restarts": 1,
-      "lastCheckIn": null,
-      "lastCheckInBy": null,
-      "lastCheckInByUser": {
-        "WonderingKid21": null,
-        "timonk": null
-      },
-      "detectionMethod": "start-detected",
-      "startPost": {
-        "text": "let's do it",
-        "author": "WonderingKid21",
-        "postId": 3821324,
-        "postNumber": 277,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3821324",
-        "timestamp": "2024-07-16T22:46:38-0400"
-      },
-      "endPost": {
-        "text": "I worked 15h today and when I was in my hotel, room I PMOed. I had the thought that situation like this ended badly in the past, but I didn't made a plan to do something against it. I think this would have been doable, but I failed.",
-        "author": "timonk",
-        "postId": 4178610,
-        "postNumber": 2064,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4178610",
-        "timestamp": "2026-12-08T19:55:01-0500"
-      },
-      "startEvent": {
-        "kind": "start",
-        "patternId": "P4",
-        "reason": "Duel started",
-        "trace": [
-          {
-            "postNumber": 277,
-            "author": "WonderingKid21",
-            "matched": "let's do it",
-            "detail": "length 11 < 150"
-          },
-          {
-            "postNumber": 275,
-            "author": "timonk",
-            "matched": "duel",
-            "detail": "2 posts before, different author"
-          }
-        ],
-        "post": {
-          "text": "let's do it",
-          "author": "WonderingKid21",
-          "postId": 3821324,
-          "postNumber": 277,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3821324",
-          "timestamp": "2024-07-16T22:46:38-0400"
-        }
-      },
-      "proposalEvent": null,
-      "endEvent": {
-        "kind": "end",
-        "patternId": "P13",
-        "reason": "Superseded by a new duel for @WonderingKid21",
-        "trace": [
-          {
-            "postNumber": 289,
-            "author": "WonderingKid21",
-            "matched": "new duel @WonderingKid21 vs @Toni7",
-            "detail": "supersedes active duel for @WonderingKid21 (strong detection)"
-          }
-        ],
-        "post": {
-          "text": "I worked 15h today and when I was in my hotel, room I PMOed. I had the thought that situation like this ended badly in the past, but I didn't made a plan to do something against it. I think this would have been doable, but I failed.",
-          "author": "timonk",
-          "postId": 4178610,
-          "postNumber": 2064,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4178610",
-          "timestamp": "2026-12-08T19:55:01-0500"
-        }
-      },
-      "restartEvents": [
-        {
-          "kind": "restart",
-          "patternId": "P10",
-          "reason": "@WonderingKid21 confessed within grace period (day 1 ≤ 3). Restart 1 of 2.",
-          "trace": [
-            {
-              "postNumber": 283,
-              "author": "WonderingKid21",
-              "matched": "relapsed",
-              "detail": "confession by participant"
-            },
-            {
-              "postNumber": 277,
-              "author": "WonderingKid21",
-              "matched": "(start)",
-              "detail": "day 1 ≤ 3, restart 1 of 2"
-            }
-          ],
-          "post": {
-            "text": "I relapsed on Tuesday .. in a day or so, i will be back to 3 days inshallah.. if u r available by then .. we can duel",
-            "author": "WonderingKid21",
-            "postId": 3821863,
-            "postNumber": 283,
-            "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3821863",
-            "timestamp": "2024-07-18T03:49:04-0400"
-          },
-          "restartNumber": 1
-        }
-      ],
-      "cadence": null
-    },
-    {
-      "id": 11,
+      "id": 13,
       "participants": [
         "Still Balling",
         "blue-sky-900"
@@ -3129,8 +3374,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2024-07-20T00:00:00.000Z",
-          "endIso": "2024-07-20T00:00:00.000Z",
+          "startIso": "2024-07-19T22:00:00.000Z",
+          "endIso": "2024-07-19T22:00:00.000Z",
           "live": false
         },
         "recentDays": {
@@ -3144,7 +3389,7 @@
       }
     },
     {
-      "id": 12,
+      "id": 14,
       "participants": [
         "blue-sky-900",
         "ZenMode"
@@ -3242,8 +3487,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2024-07-20T00:00:00.000Z",
-          "endIso": "2024-09-16T00:00:00.000Z",
+          "startIso": "2024-07-19T22:00:00.000Z",
+          "endIso": "2024-09-15T22:00:00.000Z",
           "live": false
         },
         "months": {
@@ -3258,8 +3503,8 @@
           "blue-sky-900": [
             6,
             7,
-            6,
-            6
+            5,
+            7
           ],
           "ZenMode": [
             0,
@@ -3271,7 +3516,7 @@
       }
     },
     {
-      "id": 13,
+      "id": 15,
       "participants": [
         "WonderingKid21",
         "Toni7"
@@ -3370,130 +3615,7 @@
       "cadence": null
     },
     {
-      "id": 14,
-      "participants": [
-        "bluedragon9",
-        "timonk"
-      ],
-      "status": "ended",
-      "outcome": "win",
-      "winner": "timonk",
-      "startDate": "2024-08-22T00:33:56-0400",
-      "endDate": "2024-08-31T03:21:29-0400",
-      "duration": 9,
-      "checkInCount": 4,
-      "checkInsByUser": {
-        "bluedragon9": 1,
-        "timonk": 3
-      },
-      "restarts": 0,
-      "lastCheckIn": "2024-08-29T04:46:39-0400",
-      "lastCheckInBy": "timonk",
-      "lastCheckInByUser": {
-        "bluedragon9": "2024-08-24T08:10:00-0400",
-        "timonk": "2024-08-29T04:46:39-0400"
-      },
-      "detectionMethod": "start-detected",
-      "startPost": {
-        "text": "Lets do it",
-        "author": "bluedragon9",
-        "postId": 3838323,
-        "postNumber": 369,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3838323",
-        "timestamp": "2024-08-22T00:33:56-0400"
-      },
-      "endPost": {
-        "text": "I relapsed yesterday, you win, congrats",
-        "author": "bluedragon9",
-        "postId": 3842505,
-        "postNumber": 399,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3842505",
-        "timestamp": "2024-08-31T03:21:29-0400"
-      },
-      "startEvent": {
-        "kind": "start",
-        "patternId": "P4",
-        "reason": "Duel started",
-        "trace": [
-          {
-            "postNumber": 369,
-            "author": "bluedragon9",
-            "matched": "Lets do it",
-            "detail": "length 10 < 150"
-          },
-          {
-            "postNumber": 367,
-            "author": "timonk",
-            "matched": "duel",
-            "detail": "2 posts before, different author"
-          }
-        ],
-        "post": {
-          "text": "Lets do it",
-          "author": "bluedragon9",
-          "postId": 3838323,
-          "postNumber": 369,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3838323",
-          "timestamp": "2024-08-22T00:33:56-0400"
-        }
-      },
-      "proposalEvent": null,
-      "endEvent": {
-        "kind": "end",
-        "patternId": "P6",
-        "reason": "Concession by @bluedragon9",
-        "trace": [
-          {
-            "postNumber": 399,
-            "author": "bluedragon9",
-            "matched": "you win",
-            "detail": "end phrase in post"
-          },
-          {
-            "postNumber": 399,
-            "author": "bluedragon9",
-            "matched": "bluedragon9 vs timonk",
-            "detail": "author is a participant; opponent @timonk"
-          }
-        ],
-        "post": {
-          "text": "I relapsed yesterday, you win, congrats",
-          "author": "bluedragon9",
-          "postId": 3842505,
-          "postNumber": 399,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-3842505",
-          "timestamp": "2024-08-31T03:21:29-0400"
-        }
-      },
-      "restartEvents": [],
-      "cadence": {
-        "window": {
-          "startIso": "2024-08-24T00:00:00.000Z",
-          "endIso": "2024-08-29T00:00:00.000Z",
-          "live": false
-        },
-        "recentDays": {
-          "bluedragon9": [
-            1,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          "timonk": [
-            0,
-            0,
-            1,
-            0,
-            1,
-            1
-          ]
-        }
-      }
-    },
-    {
-      "id": 15,
+      "id": 16,
       "participants": [
         "Toni7",
         "bluedragon9"
@@ -3591,8 +3713,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2024-10-02T00:00:00.000Z",
-          "endIso": "2024-11-29T00:00:00.000Z",
+          "startIso": "2024-10-01T22:00:00.000Z",
+          "endIso": "2024-11-28T23:00:00.000Z",
           "live": false
         },
         "months": {
@@ -3620,7 +3742,7 @@
       }
     },
     {
-      "id": 16,
+      "id": 17,
       "participants": [
         "blue-sky-900",
         "Chrispl"
@@ -3732,8 +3854,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2024-12-11T00:00:00.000Z",
-          "endIso": "2025-08-11T00:00:00.000Z",
+          "startIso": "2024-12-10T23:00:00.000Z",
+          "endIso": "2025-08-11T22:00:00.000Z",
           "live": false
         },
         "months": {
@@ -3742,17 +3864,17 @@
             31,
             28,
             31,
-            27,
+            26,
             31,
-            12,
+            13,
             29
           ],
           "Chrispl": [
             27,
             29,
             26,
-            29,
-            23,
+            28,
+            24,
             24,
             0,
             0
@@ -3760,16 +3882,18 @@
         },
         "recentDays": {
           "blue-sky-900": [
+            0,
             1
           ],
           "Chrispl": [
+            0,
             0
           ]
         }
       }
     },
     {
-      "id": 17,
+      "id": 18,
       "participants": [
         "Toni7",
         "bluedragon9"
@@ -3867,8 +3991,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2024-12-29T00:00:00.000Z",
-          "endIso": "2025-01-01T00:00:00.000Z",
+          "startIso": "2024-12-28T23:00:00.000Z",
+          "endIso": "2024-12-31T23:00:00.000Z",
           "live": false
         },
         "recentDays": {
@@ -3888,7 +4012,7 @@
       }
     },
     {
-      "id": 18,
+      "id": 19,
       "participants": [
         "Eric++;",
         "bluedragon9"
@@ -3980,8 +4104,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2025-02-13T00:00:00.000Z",
-          "endIso": "2025-02-19T00:00:00.000Z",
+          "startIso": "2025-02-12T23:00:00.000Z",
+          "endIso": "2025-02-18T23:00:00.000Z",
           "live": false
         },
         "weeks": {
@@ -3995,7 +4119,7 @@
       }
     },
     {
-      "id": 19,
+      "id": 20,
       "participants": [
         "LiquidLight",
         "bluedragon9"
@@ -4093,8 +4217,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2025-03-11T00:00:00.000Z",
-          "endIso": "2025-03-14T00:00:00.000Z",
+          "startIso": "2025-03-10T23:00:00.000Z",
+          "endIso": "2025-03-13T23:00:00.000Z",
           "live": false
         },
         "recentDays": {
@@ -4114,7 +4238,7 @@
       }
     },
     {
-      "id": 20,
+      "id": 21,
       "participants": [
         "blue-sky-900",
         "Toni7"
@@ -4200,8 +4324,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2025-08-11T00:00:00.000Z",
-          "endIso": "2026-01-11T00:00:00.000Z",
+          "startIso": "2025-08-11T22:00:00.000Z",
+          "endIso": "2026-01-10T23:00:00.000Z",
           "live": false
         },
         "months": {
@@ -4209,29 +4333,45 @@
             20,
             15,
             12,
-            11,
-            12
+            11
           ],
           "Toni7": [
             11,
             12,
             7,
-            8,
-            8
+            9
+          ]
+        },
+        "weeks": {
+          "blue-sky-900": [
+            3,
+            4,
+            2,
+            2
+          ],
+          "Toni7": [
+            1,
+            3,
+            1,
+            1
           ]
         },
         "recentDays": {
           "blue-sky-900": [
+            1,
+            0,
             1
           ],
           "Toni7": [
+            1,
+            0,
             0
           ]
         }
       }
     },
     {
-      "id": 21,
+      "id": 22,
       "participants": [
         "ImFighter",
         "gummy3434"
@@ -4343,8 +4483,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2025-12-24T00:00:00.000Z",
-          "endIso": "2026-01-12T00:00:00.000Z",
+          "startIso": "2025-12-23T23:00:00.000Z",
+          "endIso": "2026-01-11T23:00:00.000Z",
           "live": false
         },
         "weeks": {
@@ -4378,7 +4518,7 @@
       }
     },
     {
-      "id": 22,
+      "id": 23,
       "participants": [
         "blue-sky-900",
         "gummy3434"
@@ -4476,8 +4616,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2026-01-16T00:00:00.000Z",
-          "endIso": "2026-11-24T00:00:00.000Z",
+          "startIso": "2026-01-15T23:00:00.000Z",
+          "endIso": "2026-11-23T23:00:00.000Z",
           "live": false
         },
         "months": {
@@ -4527,7 +4667,7 @@
       }
     },
     {
-      "id": 23,
+      "id": 24,
       "participants": [
         "ZenMode",
         "Reghu"
@@ -4625,8 +4765,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2026-01-16T00:00:00.000Z",
-          "endIso": "2026-02-28T00:00:00.000Z",
+          "startIso": "2026-01-15T23:00:00.000Z",
+          "endIso": "2026-02-27T23:00:00.000Z",
           "live": false
         },
         "months": {
@@ -4666,7 +4806,7 @@
       }
     },
     {
-      "id": 24,
+      "id": 25,
       "participants": [
         "bluedragon9",
         "KingPiece"
@@ -4784,8 +4924,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2026-03-22T00:00:00.000Z",
-          "endIso": "2026-03-27T00:00:00.000Z",
+          "startIso": "2026-03-21T23:00:00.000Z",
+          "endIso": "2026-03-26T23:00:00.000Z",
           "live": false
         },
         "recentDays": {
@@ -4809,7 +4949,7 @@
       }
     },
     {
-      "id": 25,
+      "id": 26,
       "participants": [
         "bluedragon9",
         "Simorgh"
@@ -4928,7 +5068,7 @@
       "cadence": null
     },
     {
-      "id": 26,
+      "id": 27,
       "participants": [
         "sisifus",
         "bluedragon9"
@@ -5026,8 +5166,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2026-09-23T00:00:00.000Z",
-          "endIso": "2026-09-23T00:00:00.000Z",
+          "startIso": "2026-09-22T22:00:00.000Z",
+          "endIso": "2026-09-22T22:00:00.000Z",
           "live": false
         },
         "recentDays": {
@@ -5041,7 +5181,7 @@
       }
     },
     {
-      "id": 27,
+      "id": 28,
       "participants": [
         "luxtorpeda",
         "bluedragon9"
@@ -5147,8 +5287,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2026-11-29T00:00:00.000Z",
-          "endIso": "2026-12-03T00:00:00.000Z",
+          "startIso": "2026-11-28T23:00:00.000Z",
+          "endIso": "2026-12-02T23:00:00.000Z",
           "live": false
         },
         "recentDays": {
@@ -5170,7 +5310,7 @@
       }
     },
     {
-      "id": 28,
+      "id": 29,
       "participants": [
         "luxtorpeda",
         "ZenMode"
@@ -5282,8 +5422,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2026-12-02T00:00:00.000Z",
-          "endIso": "2026-12-10T00:00:00.000Z",
+          "startIso": "2026-12-01T23:00:00.000Z",
+          "endIso": "2026-12-09T23:00:00.000Z",
           "live": false
         },
         "weeks": {
@@ -5307,7 +5447,7 @@
       }
     },
     {
-      "id": 29,
+      "id": 30,
       "participants": [
         "Chrispl",
         "timonk"
@@ -5482,8 +5622,8 @@
       ],
       "cadence": {
         "window": {
-          "startIso": "2026-12-04T00:00:00.000Z",
-          "endIso": "2026-12-08T00:00:00.000Z",
+          "startIso": "2026-12-03T23:00:00.000Z",
+          "endIso": "2026-12-07T23:00:00.000Z",
           "live": false
         },
         "recentDays": {
@@ -5505,7 +5645,7 @@
       }
     },
     {
-      "id": 30,
+      "id": 31,
       "participants": [
         "luxtorpeda",
         "bluedragon9"
@@ -5590,8 +5730,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2026-12-13T00:00:00.000Z",
-          "endIso": "2026-12-20T00:00:00.000Z",
+          "startIso": "2026-12-12T23:00:00.000Z",
+          "endIso": "2026-12-19T23:00:00.000Z",
           "live": true
         },
         "weeks": {
@@ -5613,7 +5753,7 @@
       }
     },
     {
-      "id": 31,
+      "id": 32,
       "participants": [
         "Chrispl",
         "ZenMode"
@@ -5698,8 +5838,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2026-12-14T00:00:00.000Z",
-          "endIso": "2026-12-20T00:00:00.000Z",
+          "startIso": "2026-12-13T23:00:00.000Z",
+          "endIso": "2026-12-19T23:00:00.000Z",
           "live": true
         },
         "weeks": {
@@ -5715,7 +5855,7 @@
   ],
   "activeDuels": [
     {
-      "id": 30,
+      "id": 31,
       "participants": [
         "luxtorpeda",
         "bluedragon9"
@@ -5800,8 +5940,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2026-12-13T00:00:00.000Z",
-          "endIso": "2026-12-20T00:00:00.000Z",
+          "startIso": "2026-12-12T23:00:00.000Z",
+          "endIso": "2026-12-19T23:00:00.000Z",
           "live": true
         },
         "weeks": {
@@ -5823,7 +5963,7 @@
       }
     },
     {
-      "id": 31,
+      "id": 32,
       "participants": [
         "Chrispl",
         "ZenMode"
@@ -5908,8 +6048,8 @@
       "restartEvents": [],
       "cadence": {
         "window": {
-          "startIso": "2026-12-14T00:00:00.000Z",
-          "endIso": "2026-12-20T00:00:00.000Z",
+          "startIso": "2026-12-13T23:00:00.000Z",
+          "endIso": "2026-12-19T23:00:00.000Z",
           "live": true
         },
         "weeks": {

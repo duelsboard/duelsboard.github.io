@@ -14,7 +14,7 @@
  *       genuine body @mention) and the directed-invitation phrasings ("match me up with X",
  *       "looking for a duel buddy") are recognised.
  *   (5) FULL CORPUS: the three new duels land with the owner's exact outcomes, #4/#5 are the only
- *       active duels, every other duel is byte-stable vs the committed views.json, and NO new
+ *       active duels, every other duel is byte-stable vs the human-reviewed fixture, and NO new
  *       pair appears (zero phantoms).
  */
 
@@ -105,7 +105,9 @@ test('the quote-header pairing is a LAST RESORT: a genuine body @mention always 
 
 // ===== (5) FULL CORPUS: exact outcomes, active set, byte-stability, zero phantoms =====
 const posts = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'posts.json'), 'utf8'));
-const views = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'views.json'), 'utf8'));
+// Human-reviewed pair baseline - the source of truth for this guard, deliberately decoupled
+// from data/views.json so regenerating that file can never self-approve a phantom.
+const BASELINE = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'duel-baseline.json'), 'utf8'));
 const duels = computeDuels(posts);
 const key = d => pk(d) + '#' + spn(d);
 const find = k => duels.find(d => key(d) === k);
@@ -158,29 +160,34 @@ test('#4 and #5 are the ONLY active duels, unchanged', () => {
     'exactly the two owner-required active duels');
 });
 
-// ZERO phantoms + byte-stability of every unrelated duel.
-const KNOWN_NEW = new Set(['ZenMode|luxtorpeda#2050', 'Chrispl|timonk#2047', 'bluedragon9|luxtorpeda#2068']);
-const KNOWN_TRANSITION = 'bluedragon9|luxtorpeda#2037'; // active -> ended no-contest (becomes Duel #1)
+// ZERO phantoms + ZERO regressions vs the human-reviewed fixture (test/fixtures/duel-baseline.json).
+// A computed duel missing from the fixture is a PHANTOM; a fixture pair missing from the detector is
+// a REGRESSION. Either fails until a human edits the fixture - the deliberate-approval gate.
+const bkey = d => [...d.pair].slice().sort().join('|') + '#' + d.start;
+const fixtureKeySet = new Set(BASELINE.duels.map(d => [...d.participants].sort().join('|') + '#' + d.start));
+const fixtureByKey = new Map(BASELINE.duels.map(d => [[...d.participants].sort().join('|') + '#' + d.start, d]));
 
-test('ZERO phantom duels: every computed pair existed in the committed views.json (or is one of the 3 owner-required new ones)', () => {
-  const committed = new Set(views.duels.map(d => pk(d) + '#' + spn(d)));
-  const phantoms = duels.filter(d => !committed.has(key(d)) && !KNOWN_NEW.has(key(d)))
-    .map(d => key(d));
-  assert.deepStrictEqual(phantoms, [], 'no pair is invented: ' + JSON.stringify(phantoms));
+test('ZERO phantom duels: every computed pair is an APPROVED pair in the reviewed fixture', () => {
+  const phantoms = duels.filter(d => !fixtureKeySet.has(key(d))).map(d => key(d));
+  assert.deepStrictEqual(phantoms, [], 'pair not in the reviewed baseline (a new phantom?): ' + JSON.stringify(phantoms));
 });
 
-test('every unrelated duel is byte-stable in participants/status/outcome/winner/start (vs committed views.json)', () => {
-  const bmap = new Map(views.duels.map(d => [pk(d) + '#' + spn(d), d]));
+test('ZERO regressions: every reviewed-fixture pair is still produced by the detector', () => {
+  const computed = new Set(duels.map(key));
+  const missing = BASELINE.duels.map(d => [...d.participants].sort().join('|') + '#' + d.start).filter(k => !computed.has(k));
+  assert.deepStrictEqual(missing, [], 'approved duel lost by the detector: ' + JSON.stringify(missing));
+});
+
+test('every duel matches the reviewed fixture in pair/status/outcome/winner/start', () => {
+  const sigF = x => JSON.stringify([[...x.participants].sort().join('|'), x.status, x.outcome, x.winner, x.start]);
+  const sigD = x => JSON.stringify([pk(x), x.status, x.outcome, x.winner, spn(x)]);
   const drift = [];
   for (const d of duels) {
-    const k = key(d);
-    if (KNOWN_NEW.has(k) || k === KNOWN_TRANSITION) continue;
-    const b = bmap.get(k);
-    if (!b) { drift.push(k + ' (no baseline)'); continue; }
-    const sig = x => JSON.stringify([pk(x), x.status, x.outcome, x.winner, spn(x)]);
-    if (sig(b) !== sig(d)) drift.push(k + ': ' + sig(b) + ' -> ' + sig(d));
+    const b = fixtureByKey.get(key(d));
+    if (!b) { drift.push(key(d) + ' (no approved baseline)'); continue; }
+    if (sigF(b) !== sigD(d)) drift.push(key(d) + ': ' + sigF(b) + ' -> ' + sigD(d));
   }
-  assert.deepStrictEqual(drift, [], 'no unrelated duel changed: ' + JSON.stringify(drift));
+  assert.deepStrictEqual(drift, [], 'no duel drifted from the reviewed baseline: ' + JSON.stringify(drift));
 });
 
 test('no author is ever substituted as their own opponent, and no duel self-pairs', () => {

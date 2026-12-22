@@ -15,6 +15,9 @@ const { RULES, endDuel, supersedeDuel, graceRestart, thirdConfessionLoss, record
 // Shared post-text helpers (norm / firstLine / bodyMentionNames / stripAtMentions /
 // parseMentionsFromBody / editDistance) live in scripts/util.js, shared with detection.
 const { norm, bodyMentionNames, parseMentionsFromBody, editDistance, gluedAuthorPrefix } = require('./util');
+// Identity aliases (see scripts/identities.js + data/identities.json): collapse renamed/
+// deleted forum accounts to one canonical display name before the detector reads authors.
+const { canonicalName, normalizePosts, augmentAuthorMap } = require('./identities');
 
 // Post-detectable Duel event classifiers (one per event kind), see scripts/detection.
 // deriveStartReason is required from its submodule (not the index) only to keep it on
@@ -119,6 +122,8 @@ function extractParticipants(post, idx, posts) {
       posts._authorLowerMap.set(a.toLowerCase().replace(/\s+/g, ''), a);
       posts._authorLowerMap.set(a.toLowerCase().replace(/(\w)\s+(\d)/g, '$1$2'), a);
     }
+    // Alias spellings of present canonical authors resolve the OLD name in a body @mention.
+    augmentAuthorMap(posts._authorLowerMap, allAuthors);
     posts._authorList = allAuthors;
   }
   const authorLowerMap = posts._authorLowerMap;
@@ -176,13 +181,15 @@ function extractParticipants(post, idx, posts) {
       // second participant is UNRESOLVABLE → return no partner so no duel is
       // created. Never substitute the post author (spec §5a / bug a).
       const rawRight = rightWords[0] && rightWords[0].startsWith('@') ? rightWords[0].slice(1) : null;
-      if (rawRight && rawRight !== p1) return [p1, rawRight];
+      const resolvedRight = rawRight ? canonicalName(rawRight) : null;
+      if (resolvedRight && resolvedRight !== p1) return [p1, resolvedRight];
       return null;
     }
     if (p2 && !p1) {
       // Symmetric: genuine raw @mention on the left, else reject (spec §5a).
       const rawLeft = leftWords[leftWords.length - 1] && leftWords[leftWords.length - 1].startsWith('@') ? leftWords[leftWords.length - 1].slice(1) : null;
-      if (rawLeft && rawLeft !== p2) return [p2, rawLeft];
+      const resolvedLeft = rawLeft ? canonicalName(rawLeft) : null;
+      if (resolvedLeft && resolvedLeft !== p2) return [p2, resolvedLeft];
       return null;
     }
     // If neither resolves but both sides look like @mentions, use them directly
@@ -190,8 +197,8 @@ function extractParticipants(post, idx, posts) {
       const rawL = leftWords[leftWords.length - 1];
       const rawR = rightWords[0];
       if (rawL.startsWith('@') && rawR.startsWith('@')) {
-        const nameL = rawL.slice(1);
-        const nameR = rawR.slice(1);
+        const nameL = canonicalName(rawL.slice(1));
+        const nameR = canonicalName(rawR.slice(1));
         if (nameL && nameR && nameL !== nameR) return [nameL, nameR];
       }
     }
@@ -211,9 +218,10 @@ function extractParticipants(post, idx, posts) {
   // Recover genuine mentions the ASCII tokenizer missed (spaces / unicode names)
   // but which do appear verbatim in the body as `@Name`.
   for (const mn of metadataNames) {
-    if (mn === author) continue;
-    if (mentionedUsers.includes(mn)) continue;
-    if (body.includes('@' + mn)) mentionedUsers.push(mn);
+    const cmn = canonicalName(mn);
+    if (cmn === author) continue;
+    if (mentionedUsers.includes(cmn)) continue;
+    if (body.includes('@' + mn) || body.includes('@' + cmn)) mentionedUsers.push(cmn);
   }
 
   const others = [...new Set(mentionedUsers)].filter(n => n !== author);
@@ -230,6 +238,15 @@ function extractParticipants(post, idx, posts) {
 
   // Pattern 3: Context - recent posts with duel language
   const recent = posts.slice(Math.max(0, idx - 6), idx);
+  // When THIS accept/challenge post replies to (quotes) a specific non-organizer member, that
+  // quoted member is the true counterpart, and the loose proximity pairing below may only lift
+  // THEM - never an unrelated nearby duelist who merely used a duel word (the Simorgh | Lou Bloom
+  // phantom lifted Lou Bloom while the post actually quoted Goodstreak). If the quote names only
+  // the organizer, or there is no quote header, proximity is the only signal and is used exactly
+  // as before, so organizer-arranged duels and the historical state machine stay byte-stable.
+  const quotedOpponents = new Set((post.quotes || [])
+    .map(q => (q && q.author ? canonicalName(q.author) : null))
+    .filter(a => a && a !== author && a !== 'ZenMode' && !isDeleted(a)));
   for (let i = recent.length - 1; i >= 0; i--) {
     const p = recent[i];
     if (p.author === author) continue;
@@ -237,7 +254,8 @@ function extractParticipants(post, idx, posts) {
     // Direct: they genuinely @mentioned us in their OWN text + duel language
     // (metadata mentions are quote-header-prone, so require body corroboration).
     const mentionsAuthor = bodyMentionNames(p.body).some(m => resolveName(m) === author) ||
-                           (p.mentions || []).some(m => m.name === author && p.body.includes('@' + author));
+                           (p.mentions || []).some(m => canonicalName(m.name) === author &&
+                             (p.body.includes('@' + author) || p.body.includes('@' + m.name)));
     if (mentionsAuthor && /duel|challenge|fight|match|partner|ready|want/i.test(p.body)) {
       return [author, p.author];
     }
@@ -247,8 +265,10 @@ function extractParticipants(post, idx, posts) {
       return [author, p.author];
     }
 
-    // Last 3 posts: different user with duel language (not organizer unless we are organizer)
-    if (i >= recent.length - 3 && /duel|challenge|fight|match|partner/i.test(p.body)) {
+    // Last 3 posts: different user with duel language (not organizer unless we are organizer).
+    // If this post quotes a specific non-organizer counterpart, only that counterpart may be lifted.
+    if (i >= recent.length - 3 && /duel|challenge|fight|match|partner/i.test(p.body)
+        && (quotedOpponents.size === 0 || quotedOpponents.has(p.author))) {
       if (p.author !== 'ZenMode' || author === 'ZenMode') {
         return [author, p.author];
       }
@@ -282,9 +302,10 @@ function extractParticipants(post, idx, posts) {
   if (others.length === 0 && !vsMatch) {
     for (const q of (post.quotes || [])) {
       if (!q || !q.author) continue;
-      if (q.author === author || isDeleted(q.author)) continue;
+      const quoted = canonicalName(q.author);
+      if (quoted === author || isDeleted(quoted)) continue;
       const quotedPost = posts.find(p => p.id === q.postId);
-      if (directedInvitationToAuthor(quotedPost, author)) return [author, q.author];
+      if (directedInvitationToAuthor(quotedPost, author)) return [author, quoted];
     }
   }
 
@@ -354,7 +375,8 @@ function findProposalPost(startPost, idx, posts, author, opponent, byId) {
   // Rule 1 - the start post replies to the opponent's directed invitation.
   if (opponent) for (const q of (startPost.quotes || [])) {
     if (!q || !q.author) continue;
-    if (!(q.author === opponent || q.author.toLowerCase() === opponent.toLowerCase())) continue;
+    const qAuthor = canonicalName(q.author);
+    if (!(qAuthor === opponent || qAuthor.toLowerCase() === opponent.toLowerCase())) continue;
     const qp = byId.get(q.postId);
     if (qp && directedInvitationToAuthor(qp, author)) return qp;
   }
@@ -436,6 +458,8 @@ function ensureAuthorMap(posts) {
       posts._authorLowerMap.set(a.toLowerCase().replace(/\s+/g, ''), a);
       posts._authorLowerMap.set(a.toLowerCase().replace(/(\w)\s+(\d)/g, '$1$2'), a);
     }
+    // Alias spellings of present canonical authors resolve the OLD name in a body @mention.
+    augmentAuthorMap(posts._authorLowerMap, allAuthors);
     posts._authorList = allAuthors;
   }
   return posts;
@@ -511,6 +535,7 @@ function applyRegistryEffect(duel, effect, userActiveDuel, activeDuels) {
 }
 
 function computeDuels(posts) {
+  posts = normalizePosts(posts); // alias-normalize authors before the state machine reads them
   const sorted = [...posts].sort((a, b) => a.epoch - b.epoch);
   const byId = new Map(sorted.map(p => [p.id, p])); // for quoted-post (reply-to) lookup
 
@@ -631,7 +656,7 @@ function computeDuels(posts) {
           (/\bvs\b/i.test(post.body) || genuinelyMentions(opponent, post.body));
         const quoteHeaderOnly = opponent != null && !namesOpponentInOwnText &&
           (post.quotes || []).some(q => q && q.author &&
-            (q.author === opponent || q.author.toLowerCase() === opponent.toLowerCase()));
+            (canonicalName(q.author) === opponent || canonicalName(q.author).toLowerCase() === opponent.toLowerCase()));
         const opponentFree = opponent == null || !userActiveDuel[opponent] ||
           userActiveDuel[opponent].status === 'ended';
         // 'full'   -> supersede both participants' prior duels (organizer / vs / @mention).
@@ -1037,6 +1062,7 @@ function computeDuelStats(duels, users) {
 // ===== Public API =====
 
 function processDuels(posts, users) {
+  posts = normalizePosts(posts); // canonical authors flow to cadence + duel post refs
   const duels = computeDuels(posts);
   const lastEpoch = posts.length > 0 ? Math.max(...posts.map(p => p.epoch)) : Date.now() / 1000;
 

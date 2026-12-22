@@ -6,10 +6,12 @@ const path = require('path');
 const { isCheckIn } = require('./duels');
 const { processDuels } = require('./duels');
 const { computeUserPostCadence } = require('./duels');
+const { normalizePosts } = require('./identities');
 
 // ===== Pipeline =====
 
 function computeUsers(posts) {
+  posts = normalizePosts(posts); // group stats by canonical display name (merge raw deleted aliases)
   const userMap = {};
   const refEpoch = posts.length > 0 ? Math.max(...posts.map(p => p.epoch)) : Date.now() / 1000;
 
@@ -31,6 +33,12 @@ function computeUsers(posts) {
 
     const user = userMap[author];
     user.totalPosts++;
+    // A merged canonical+alias user keeps the REAL profile link: an alias (deleted) post has
+    // userId 0, so upgrade from any later post that carries a real userId.
+    if ((!user.userId || user.userId === 0) && post.userId && post.userId !== 0) {
+      user.userId = post.userId;
+      user.forumProfileUrl = 'https://forum.nofap.com/members/.' + post.userId + '/';
+    }
 
     if (post.epoch < new Date(user.firstSeen).getTime() / 1000) {
       user.firstSeen = post.timestamp;
