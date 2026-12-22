@@ -333,6 +333,23 @@ test('committed index.html on disk is present, self-contained, and has only its 
   assert.strictEqual((html.match(/<\/script>/g) || []).length, 2, 'exactly the two real script closers survive');
 });
 
+test('generated workbench is mobile-responsive', () => {
+  skip(!fs.existsSync(path.join(OUT, 'events.json')), 'out/ artifacts not present');
+  const ruleset = JSON.parse(fs.readFileSync(path.join(OUT, 'ruleset.json'), 'utf8'));
+  const traces = JSON.parse(fs.readFileSync(path.join(OUT, 'traces.json'), 'utf8'));
+  const events = JSON.parse(fs.readFileSync(path.join(OUT, 'events.json'), 'utf8'));
+  const html = buildHtml({ ruleset, traces, events, gt });
+  for (const s of [
+    'width=device-width',
+    '@media (max-width: 720px)',
+    '.layout,.layout.wide{grid-template-columns:1fr',
+    'nav#tabs{display:block;overflow-x:auto',
+    '.col.detail{order:3;border-left:none;border-top:1px solid var(--line);position:sticky;bottom:0;max-height:52vh;overflow:auto',
+    'button{min-height:44px}',
+    'table{display:block; width:100%; overflow-x:auto',
+  ]) assert.ok(html.includes(s), 'missing responsive CSS token: ' + s);
+});
+
 // ---------------------------------------------------------------------------
 console.log('\ndetector-v2 :: Tier-2 workbench');
 // ---------------------------------------------------------------------------

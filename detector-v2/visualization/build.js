@@ -278,6 +278,31 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
 .section-h{font-size:13px;color:var(--ink);font-weight:600;margin:14px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
 .section-h:first-child{margin-top:0;padding-top:0;border-top:none}
 .arrow{color:var(--muted)}
+@media (max-width: 720px){
+  html,body{max-width:100%;overflow-x:hidden}
+  header{padding:10px 12px;gap:8px}
+  .window{order:3;margin-left:0;flex:1 0 100%;width:100%;line-height:1.35}
+  .search{order:2;flex:1 0 100%}
+  #q{width:100%;min-width:0;min-height:44px;font-size:16px}
+  nav#tabs{display:block;overflow-x:auto;white-space:nowrap;padding:8px 8px 0;position:sticky;top:0;z-index:20;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+  nav#tabs button{display:inline-block;flex:none;min-height:44px;padding:10px 12px;margin:0 4px 8px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px}
+  .layout,.layout.wide{grid-template-columns:1fr;height:auto;min-height:calc(100svh - 146px)}
+  .col{overflow:auto;padding:12px;max-height:none}
+  .col.side{order:2;border-right:none;border-bottom:1px solid var(--line)}
+  .col:not(.side):not(.detail){order:1}
+  .col.detail{order:3;border-left:none;border-top:1px solid var(--line);position:sticky;bottom:0;max-height:52vh;overflow:auto;box-shadow:0 -8px 18px rgba(0,0,0,.24);z-index:10}
+  button{min-height:44px}
+  .listbutton{padding:12px;margin:0 0 8px;line-height:1.35}
+  .postsel button{min-width:52px;padding:10px 14px}
+  .seg{display:flex;width:100%;overflow-x:auto}
+  .seg button{flex:1 0 auto;min-width:90px}
+  input[type="search"]{font-size:16px;min-height:44px}
+  table{display:block; width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch}
+  th,td{padding:10px 12px;white-space:nowrap;vertical-align:top}
+  th{position:static}
+  .duel{overflow-x:auto;padding:12px}
+  .duel table{min-width:520px}
+}
 `;
 
 // clientMain — the whole browser app, self-contained, embedded by toString().
