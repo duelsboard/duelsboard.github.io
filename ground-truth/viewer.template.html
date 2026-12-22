@@ -1,0 +1,686 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{ --gt-bg:#f4f5f9; --gt-card:#ffffff; --gt-ink:#191b24; --gt-muted:#5d6376; --gt-border:#d6d9e4; --d1:#2563eb; --d2:#0d9488; --d3:#c2410c; --d4:#b91c1c; --d5:#7c3aed; --d6:#db2777; --d7:#65a30d; --d8:#475569; --day-even:rgba(255,255,255,.10); --day-odd:rgba(0,0,0,.055); }
+@media (prefers-color-scheme: dark){ :root:not([data-theme]){ --gt-bg:#0d1016; --gt-card:#161a24; --gt-ink:#e8ebf2; --gt-muted:#8b93a7; --gt-border:#28303f; --d1:#5b8def; --d2:#2dd4bf; --d3:#fb923c; --d4:#f87171; --d5:#a78bfa; --d6:#f472b6; --d7:#a3e635; --d8:#94a3b8; --day-even:rgba(255,255,255,.055); --day-odd:rgba(0,0,0,.11); } }
+:root[data-theme="dark"]{ --gt-bg:#0d1016; --gt-card:#161a24; --gt-ink:#e8ebf2; --gt-muted:#8b93a7; --gt-border:#28303f; --d1:#5b8def; --d2:#2dd4bf; --d3:#fb923c; --d4:#f87171; --d5:#a78bfa; --d6:#f472b6; --d7:#a3e635; --d8:#94a3b8; --day-even:rgba(255,255,255,.055); --day-odd:rgba(0,0,0,.11); }
+:root[data-theme="light"]{ --gt-bg:#f4f5f9; --gt-card:#ffffff; --gt-ink:#191b24; --gt-muted:#5d6376; --gt-border:#d6d9e4; --d1:#2563eb; --d2:#0d9488; --d3:#c2410c; --d4:#b91c1c; --d5:#7c3aed; --d6:#db2777; --d7:#65a30d; --d8:#475569; --day-even:rgba(255,255,255,.10); --day-odd:rgba(0,0,0,.055); }
+*{box-sizing:border-box}
+body{margin:0;background:var(--gt-bg);color:var(--gt-ink);font-family:var(--font-sans,system-ui,sans-serif);padding:10px}
+.gthead{display:flex;align-items:center;gap:10px;margin:0 0 8px;flex-wrap:wrap}
+.gttitle{font-weight:650;font-size:1.05rem}
+.gtsub{color:var(--gt-muted);font-size:.82rem}
+.gtactions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.gtbtn{font:inherit;font-size:.82rem;padding:6px 11px;border-radius:8px;border:1px solid var(--gt-border);background:var(--gt-card);color:var(--gt-ink);cursor:pointer}
+.gtbtn:hover{border-color:var(--d1)}
+.gtbtn[aria-pressed="true"]{border-color:var(--d1)}
+.gtnote{color:var(--gt-muted);font-size:.82rem;margin:0 0 10px;line-height:1.4}
+.chartwrap{overflow-x:auto;border:1px solid var(--gt-border);border-radius:12px;background:var(--gt-card)}
+.chart{position:relative;min-width:100%}
+.dayband{position:absolute;pointer-events:none;z-index:5}
+.dayband.vband{left:0;right:0}
+.dayband.hband{top:0;left:0;right:auto}
+.dayband.even{background:var(--day-even)}
+.dayband.odd{background:var(--day-odd)}
+.pagesep{position:absolute;left:0;right:0;border-top:2px dashed color-mix(in srgb, var(--gt-border) 55%, var(--gt-muted));transform:translateY(-50%);pointer-events:none;z-index:6}
+.pagesep.hsep{left:0;right:auto;top:0;height:100%;width:0;border-top:none;border-left:2px dashed color-mix(in srgb, var(--gt-border) 55%, var(--gt-muted));transform:none}
+.pagegap{position:absolute;left:0;right:0;pointer-events:none;background:color-mix(in srgb, var(--gt-muted) 8%, var(--gt-card));z-index:0}
+.pagegap.hgap{top:0;left:0;right:auto}
+.ruler{position:sticky;left:0;top:0;width:36px;height:100%;background:var(--gt-card);border-right:1px solid var(--gt-border);box-shadow:2px 0 6px rgba(0,0,0,.06);z-index:12;pointer-events:none;overflow:hidden}
+.tick{position:absolute;left:0;width:36px;transform:translateY(-50%);padding-left:3px;font-size:.6rem;line-height:1.04;color:var(--gt-muted);overflow:hidden}
+.pagetick{position:absolute;left:0;width:36px;transform:translateY(-50%);padding-left:2px;font-size:.54rem;font-weight:700;letter-spacing:.03em;color:var(--gt-muted);line-height:1.05;white-space:pre-line}
+.datesrow{position:absolute;left:0;top:0;width:100%;background:var(--gt-card);border-bottom:1px solid var(--gt-border);box-shadow:0 2px 6px rgba(0,0,0,.06);z-index:14;pointer-events:none;overflow:hidden}
+.htick{position:absolute;top:20px;transform:translateX(-50%);font-size:.6rem;line-height:1.04;color:var(--gt-muted);white-space:nowrap}
+.htick.page{top:2px;white-space:pre-line;font-weight:700;letter-spacing:.03em;text-align:center}
+.col{position:absolute;top:0;height:100%}
+.lane{position:absolute;left:0;width:100%}
+.duellabel{position:absolute;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.04;background:var(--gt-card);padding:2px 3px 3px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.08);z-index:10}
+.chip{display:inline-block;font-size:.58rem;font-weight:700;padding:1px 5px;border-radius:999px;background:var(--c);color:#fff}
+.pair{font-size:.49rem;color:var(--gt-muted);overflow-wrap:anywhere}
+.box{position:absolute;border-radius:8px;border:1.5px solid var(--c);background:color-mix(in srgb, var(--c) 15%, var(--gt-card));z-index:2}
+.box.active{border-bottom-style:dashed}
+.box.active::after{content:"";position:absolute;left:50%;bottom:-1px;width:0;height:0;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--c);border-bottom:0}
+.box.active.revup{border-top-style:dashed;border-bottom-style:solid}
+.box.active.revup::after{content:"";position:absolute;left:50%;top:-1px;bottom:auto;width:0;height:0;transform:translateX(-50%);border:5px solid transparent;border-bottom-color:var(--c);border-top:0}
+.box.active.hright{border-right-style:dashed;border-bottom-style:solid}
+.box.active.hright::after{content:"";position:absolute;right:-1px;left:auto;top:50%;bottom:auto;width:0;height:0;transform:translateY(-50%);border:5px solid transparent;border-left-color:var(--c);border-right:0}
+.box.active.hleft{border-left-style:dashed;border-right-style:solid;border-bottom-style:solid}
+.box.active.hleft::after{content:"";position:absolute;left:-1px;right:auto;top:50%;bottom:auto;width:0;height:0;transform:translateY(-50%);border:5px solid transparent;border-right-color:var(--c);border-left:0}
+.dot{position:absolute;cursor:pointer;border:0;padding:0;background:transparent;z-index:3}
+.dot.kp,.dot.ka,.dot.kh,.dot.kx,.dot.kcl,.dot.kf,.dot.kd,.dot.ke{transform:translate(-50%,-50%)}
+.dot.kc{transform:translate(-50%,-50%) rotate(45deg)}
+.dot:hover{filter:brightness(1.25)}
+@keyframes dotPulse{0%{transform:translate(-50%,-50%) scale(1)}40%{transform:translate(-50%,-50%) scale(1.85)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes dotPulseRot{0%{transform:translate(-50%,-50%) rotate(45deg) scale(1)}40%{transform:translate(-50%,-50%) rotate(45deg) scale(1.85)}100%{transform:translate(-50%,-50%) rotate(45deg) scale(1)}}
+.dot.pulse{animation:dotPulse .65s ease}
+.dot.kc.pulse{animation:dotPulseRot .65s ease}
+.m{display:inline-block;box-sizing:border-box;vertical-align:middle}
+.m.kp{width:11px;height:11px;border:2px solid currentColor;border-radius:50%}
+.m.ka{width:14px;height:14px;border:2.5px solid currentColor;border-radius:50%;background:var(--gt-card)}
+.m.kc{width:12px;height:12px;background:currentColor;border-radius:2px}
+.legend .m.kc{transform:rotate(45deg)}
+.m.kh{width:15px;height:15px;background:currentColor;border-radius:50%}
+.m.kx{width:9px;height:9px;background:currentColor;opacity:.85;border-radius:50%}
+.m.kcl{width:11px;height:11px;background:currentColor;border-radius:2px}
+.m.kf{width:12px;height:12px;border:2px solid currentColor;border-radius:2px;background:var(--gt-card)}
+.m.kd{width:14px;height:14px;border:2px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,var(--gt-card) 50%)}
+.m.ke{width:12px;height:4px;border-radius:2px;background:currentColor}
+.ring{position:absolute;width:24px;height:24px;border-radius:50%;border:2.5px solid #f59e0b;box-shadow:0 0 0 2px var(--gt-card),0 0 10px 3px #fbbf24;transform:translate(-50%,-50%);pointer-events:none;z-index:3}
+.pop{position:fixed;bottom:12px;z-index:100;background:var(--gt-card);border:1px solid var(--gt-border);border-radius:10px;padding:12px 14px;width:300px;max-width:calc(100vw - 12px);max-height:50vh;box-shadow:0 10px 28px rgba(0,0,0,.22);font-size:.84rem;line-height:1.4;display:flex;flex-direction:column;overflow:hidden}
+.pop[hidden]{display:none}
+.pcontent{flex:1;min-height:0;overflow-y:auto;padding-right:2px}
+.pop .ph{display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap}
+.pop .pk{font-weight:700;text-transform:uppercase;font-size:.64rem;letter-spacing:.04em;color:var(--gt-muted)}
+.pop .peid{font-weight:700;font-size:.7rem;padding:1px 6px;border-radius:6px;border:1px solid var(--gt-border);background:var(--gt-card);color:var(--gt-ink)}
+.pop .flag{font-size:.58rem;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid var(--c);color:var(--c)}
+.pop .mut{color:var(--gt-muted)}
+.pop a{color:var(--gt-ink);text-decoration:none;border-bottom:1px dashed var(--gt-border)}
+.pop a:hover{color:var(--c)}
+.pop .pex{margin-top:7px;font-size:.76rem;color:var(--gt-muted);border-left:2px solid var(--gt-border);padding-left:7px;line-height:1.32}
+.pop .warn{margin-top:7px;font-size:.76rem;color:var(--gt-ink);background:color-mix(in srgb,#f59e0b 18%,var(--gt-card));border-left:2px solid #f59e0b;padding:6px 8px;border-radius:6px;line-height:1.32}
+.refs{margin-top:8px;font-size:.76rem;line-height:1.35}
+.refs .rl{display:block;color:var(--gt-muted);font-weight:600;margin-bottom:2px}
+.refbtn{font:inherit;font-size:.72rem;margin:2px 5px 0 0;padding:3px 7px;border-radius:7px;border:1px solid var(--gt-border);background:var(--gt-card);color:var(--gt-ink);cursor:pointer}
+.refbtn:hover{border-color:var(--c);color:var(--c)}
+.pnav{display:flex;gap:6px;margin-top:9px;flex:none}
+.pnav button{font:inherit;font-size:.74rem;padding:4px 8px;border-radius:7px;border:1px solid var(--gt-border);background:var(--gt-card);color:var(--gt-ink);cursor:pointer;flex:1}
+.pnav button:hover{border-color:var(--c)}
+.pnav button:disabled{opacity:.35;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:.78rem;color:var(--gt-muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.ringicon{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #f59e0b;box-shadow:0 0 6px #fbbf24}
+.gterr{color:var(--d4);font-size:.85rem;padding:10px}
+</style></head>
+<body>
+<script id="gt-data" type="application/json">__GT_DATA__</script>
+<div class="gthead"><span class="gttitle" id="ttl">Ground truth</span><span class="gtsub" id="src">loading…</span>
+<span class="gtactions"><button class="gtbtn" id="revBtn" aria-pressed="false">Newest on top</button><button class="gtbtn" id="modeBtn" aria-pressed="false">Horizontal day columns</button><button class="gtbtn" id="themeBtn">Toggle theme</button></span></div>
+<p class="gtnote" id="note">Both orientations use calendar-day slots: vertical mode gives each date a row, horizontal mode gives each date a column. Duel boxes span their calendar open/close range. Same-duel events on the same day fan across the lane; vertically this is left-to-right oldest first, horizontally it is top-to-bottom oldest first. Duel labels use an adjacent empty day slot when possible and then stick to the screen edge while their box remains visible. Page breaks keep their own gap, and a page break inside one date is rounded to the previous day. Click a dot for its event ID, details, excerpt, linked events and chronological prev/next navigation (← older, → newer). The popover is anchored to the bottom, grows upward, and scrolls within half the screen.</p>
+<div class="chartwrap"><div class="chart" id="chart"><div class="ruler" id="ruler"></div><div class="cols" id="cols"></div></div></div>
+<div class="pop" id="pop" hidden></div>
+<div class="legend">
+  <span><i class="m kp" style="color:var(--gt-muted)"></i>proposal</span>
+  <span><i class="m ka" style="color:var(--gt-muted)"></i>accept</span>
+  <span><i class="m kc" style="color:var(--gt-muted)"></i>commission</span>
+  <span><i class="m kh" style="color:var(--gt-muted)"></i>hard-checkin</span>
+  <span><i class="m kx" style="color:var(--gt-muted)"></i>check-in</span>
+  <span><i class="m kcl" style="color:var(--gt-muted)"></i>concede</span>
+  <span><i class="m kf" style="color:var(--gt-muted)"></i>forfeit</span>
+  <span><i class="m kd" style="color:var(--gt-muted)"></i>draw</span>
+  <span><i class="m ke" style="color:var(--gt-muted)"></i>end</span>
+  <span class="ringicon"></span>
+  <span style="color:var(--gt-ink)">flagged / surprising</span>
+  <span style="color:var(--gt-ink)">box ends = open/close; dashed edge = still active</span>
+</div>
+<script>
+const P_DEFAULT='https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-';
+function inlineData(){
+  var el=document.getElementById('gt-data');
+  if(!el) return null;
+  var t=(el.textContent||'').trim();
+  if(!t) return null;
+  try{ return JSON.parse(t); }catch(e){ return null; }
+}
+function loadData(){
+  var d=inlineData();
+  if(d) return Promise.resolve({data:d, via:'inline'});
+  return fetch('./ground-truth.json').then(function(r){
+    if(!r.ok) throw new Error('http '+r.status);
+    return r.json().then(function(d){ return {data:d, via:'fetch'}; });
+  }).catch(function(){
+    return new Promise(function(resolve,reject){
+      if(window.GT_DATA){ resolve({data:window.GT_DATA, via:'script-fallback'}); return; }
+      var s=document.createElement('script'); s.src='./ground-truth.js';
+      s.onload=function(){ resolve({data:window.GT_DATA, via:'script-fallback'}); };
+      s.onerror=function(){ reject(new Error('inline data missing, and ground-truth.json/.js not readable')); };
+      document.body.appendChild(s);
+    });
+  });
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function duelColor(id){ return ((parseInt(String(id).slice(1),10)||1)-1)%8+1; }
+
+loadData().then(boot).catch(function(err){
+  document.getElementById('src').textContent='load failed';
+  var chart=document.getElementById('chart');
+  chart.style.height='auto';
+  chart.innerHTML='<div class="gterr">Could not load timeline data: '+esc(err.message)+'<br>Rebuild viewer.html so the JSON is embedded inline (run build.py).</div>';
+});
+
+function boot(res){
+  var data=res.data, DUEL=data.duels, E=data.events, base=data.meta.base||P_DEFAULT;
+  document.getElementById('ttl').textContent=data.meta.title||'Ground truth';
+  var TOP=60, BOT=18, DAY_H=56, DOT_Y=28, PAGE_GAP=16, rulerW=36, colW=70, LABEL_H=36, V_LABEL_PAD=10, HEADER_STRIP_TOP=14;
+  var DAY_W=56, DOT_X=28, TIME_LEFT=70, HEADER_STRIP_LEFT=8, DATE_ROW_H=46, LANE_H=56, BOX_H=54, LANE_TOP=50, HLW=52, H_LABEL_PAD=2;
+  var mobileMQ=window.matchMedia('(max-width: 640px)');
+  var lastAutoH=!mobileMQ.matches;
+  var hmode=lastAutoH;
+  var reversed=false;
+  var chart=document.getElementById('chart'), pop=document.getElementById('pop');
+  var wrap=document.querySelector('.chartwrap');
+  var ruler=null, datesRow=null, cols=null;
+  var Dcur=[], duelIndex={}, idxById={}, dotsByEvent=[], labelRecs=[];
+  var currentIdx=null, cancelScrollPulse=null;
+  var revBtn=document.getElementById('revBtn'), modeBtn=document.getElementById('modeBtn');
+
+  function keyFor(e){ return e.id || ('post:'+e.post+':'+e.duel+':'+e.kind); }
+  function chronoIdx(e){ return chronologyIndex[keyFor(e)] || 0; }
+  function minusOneDay(date){ var dt=new Date(date+'T00:00:00Z'); dt.setUTCDate(dt.getUTCDate()-1); return dt.toISOString().slice(0,10); }
+  function pageBoundaryList(){
+    var out=[];
+    for(var idx=1; idx<E.length; idx++){
+      if(E[idx].page !== E[idx-1].page){
+        var boundaryDate = E[idx].date === E[idx-1].date ? minusOneDay(E[idx].date) : E[idx-1].date;
+        out.push({ date:boundaryDate, page:E[idx].page });
+      }
+    }
+    return out;
+  }
+  var PAGE_BOUNDARIES = pageBoundaryList();
+  var chronologyIndex={};
+  E.forEach(function(e,ci){ chronologyIndex[keyFor(e)] = ci; });
+
+  function updateButtons(){
+    revBtn.textContent=(reversed?'Oldest':'Newest')+(hmode?' left':' on top');
+    revBtn.setAttribute('aria-pressed', reversed?'true':'false');
+    modeBtn.textContent=hmode?'Vertical day rows':'Horizontal day columns';
+    modeBtn.setAttribute('aria-pressed', hmode?'true':'false');
+  }
+  function positionPop(){
+    var pw=pop.offsetWidth||300;
+    var left=(window.innerWidth-pw)/2;
+    pop.style.left=Math.max(6,Math.min(left, window.innerWidth-pw-6))+'px';
+  }
+  function pulseDot(d){
+    if(!d) return;
+    d.classList.remove('pulse'); void d.offsetWidth; d.classList.add('pulse');
+    clearTimeout(d._pulseTimer);
+    d._pulseTimer=setTimeout(function(){ d.classList.remove('pulse'); }, 760);
+  }
+  function pulseAfterScroll(d){
+    if(!d) return;
+    if(cancelScrollPulse) cancelScrollPulse();
+    var timer=null, active=false;
+    function cleanup(){
+      active=false; clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+      wrap.removeEventListener('scroll', onScroll);
+      if(cancelScrollPulse===cleanup) cancelScrollPulse=null;
+    }
+    function settle(){ cleanup(); pulseDot(d); }
+    function onScroll(){ if(!active) return; clearTimeout(timer); timer=setTimeout(settle, 160); }
+    active=true;
+    window.addEventListener('scroll', onScroll, {passive:true});
+    wrap.addEventListener('scroll', onScroll, {passive:true});
+    cancelScrollPulse=cleanup;
+    d.scrollIntoView({block:'center', inline:'center', behavior:'smooth'});
+    timer=setTimeout(settle, 320);
+  }
+  function openEvent(tidx, ev){
+    if(ev) ev.stopPropagation();
+    showAt(tidx);
+    var d=dotsByEvent[tidx];
+    if(d) pulseAfterScroll(d);
+  }
+  function showAt(idx){
+    currentIdx=idx;
+    var e=Dcur[idx], c=duelColor(e.duel), id=e.duel, idxs=duelIndex[id], pos=idxs.indexOf(idx);
+    pop.hidden=false; pop.style.setProperty('--c','var(--d'+c+')');
+    var inner='<div class="ph"><span class="chip" style="--c:var(--d'+c+')">'+id+'</span>';
+    if(e.id) inner+='<span class="peid">'+esc(e.id)+'</span>';
+    inner+='<span class="pk">'+e.kind+'</span>';
+    if(e.opens) inner+='<span class="flag">opens</span>';
+    if(e.closes) inner+='<span class="flag">closes</span>';
+    inner+='</div>';
+    inner+='<div class="mut" style="margin-bottom:4px">'+e.date+' \u00b7 <a href="'+(base+e.post)+'" target="_blank">post-'+e.post+'</a> \u00b7 event '+(pos+1)+'/'+idxs.length+'</div>';
+    inner+='<div><b>'+esc(e.actor)+'</b>'+(e.counterpart?' \u2192 '+esc(e.counterpart):'')+(e.label?' <span class="mut">('+esc(e.label)+')</span>':'')+'</div>';
+    if(e.flag) inner+='<div class="warn"><b>flagged:</b> '+esc(e.flag)+'</div>';
+    if(e.refs && e.refs.length){
+      inner+='<div class="refs"><span class="rl">linked events</span>';
+      e.refs.forEach(function(r){
+        inner+='<button class="refbtn" data-ref="'+esc(r.id)+'" title="open '+esc(r.id)+'">'+esc(r.id)+(r.note?' \u00b7 '+esc(r.note):'')+'</button>';
+      });
+      inner+='</div>';
+    }
+    if(e.excerpt) inner+='<div class="pex">'+esc(e.excerpt)+'</div>';
+    var nav='<div class="pnav">'
+      +'<button id="pFirst" title="oldest event"'+(pos>0?'':' disabled')+'>&lt;&lt;</button>'
+      +'<button id="pPrev" title="older event (←)"'+(pos>0?'':' disabled')+'>&lt;</button>'
+      +'<button id="pNext" title="newer event (→)"'+(pos<idxs.length-1?'':' disabled')+'>&gt;</button>'
+      +'<button id="pLast" title="newest event"'+(pos<idxs.length-1?'':' disabled')+'>&gt;&gt;</button>'
+      +'</div>';
+    pop.innerHTML='<div class="pcontent">'+inner+'</div>'+nav;
+    function go(tidx, ev){ openEvent(tidx, ev); }
+    var bf=document.getElementById('pFirst'); if(bf) bf.addEventListener('click', function(ev){ if(pos>0) go(idxs[0], ev); });
+    var bp=document.getElementById('pPrev'); if(bp) bp.addEventListener('click', function(ev){ if(pos>0) go(idxs[pos-1], ev); });
+    var bn=document.getElementById('pNext'); if(bn) bn.addEventListener('click', function(ev){ if(pos<idxs.length-1) go(idxs[pos+1], ev); });
+    var bl=document.getElementById('pLast'); if(bl) bl.addEventListener('click', function(ev){ if(pos<idxs.length-1) go(idxs[idxs.length-1], ev); });
+    Array.prototype.forEach.call(pop.querySelectorAll('.refbtn'), function(btn){
+      btn.addEventListener('click', function(ev){
+        var ti=idxById[btn.getAttribute('data-ref')];
+        if(ti!=null) openEvent(ti, ev);
+      });
+    });
+    positionPop();
+    var pc=pop.querySelector('.pcontent'); if(pc) pc.scrollTop=0;
+  }
+
+  function updateStickyLabels(){
+    var rect=chart.getBoundingClientRect();
+    var edge=8;
+    labelRecs.forEach(function(r){
+      if(r.mode==='v'){
+        var lh=r.el.offsetHeight||LABEL_H;
+        var naturalTop=rect.top + r.top;
+        var boxBottomScreen=rect.top + r.bottom;
+        var off=0;
+        if(naturalTop < edge){
+          off=edge-naturalTop;
+          var maxOff=boxBottomScreen-naturalTop-lh-2;
+          if(off>maxOff) off=Math.max(0,maxOff);
+        }
+        r.el.style.transform=off>0 ? 'translateY('+off+'px)' : '';
+      } else {
+        var lw=r.el.offsetWidth||HLW;
+        var naturalLeft=rect.left + r.left;
+        var extentRightScreen=rect.left + r.right;
+        var offx=0;
+        if(naturalLeft < edge){
+          offx=edge-naturalLeft;
+          var maxOffx=extentRightScreen-naturalLeft-lw-2;
+          if(offx>maxOffx) offx=Math.max(0,maxOffx);
+        }
+        r.el.style.transform=offx>0 ? 'translateX('+offx+'px)' : '';
+      }
+    });
+    if(hmode && datesRow){
+      var nat=rect.top, off=0;
+      if(nat < edge){
+        off=edge-nat;
+        var maxOff=rect.bottom-nat-DATE_ROW_H-2;
+        if(off>maxOff) off=Math.max(0,maxOff);
+      }
+      datesRow.style.transform=off>0 ? 'translateY('+off+'px)' : '';
+    }
+  }
+
+  function fanOffsets(indices,D,axis){
+    var out=new Array(D.length);
+    var a;
+    for(a=0; a<D.length; a++) out[a]=0;
+    var byDuel={};
+    indices.forEach(function(idx){
+      var du=D[idx].duel;
+      if(!byDuel[du]) byDuel[du]=[];
+      byDuel[du].push(idx);
+    });
+    Object.keys(byDuel).forEach(function(du){
+      var arr=byDuel[du];
+      arr.sort(function(x,y){ return chronoIdx(D[x]) - chronoIdx(D[y]); });
+      var n=arr.length;
+      if(n <= 1) return;
+      var spacing;
+      if(axis==='x') spacing = n === 2 ? 32 : (n === 3 ? 22 : Math.max(12, Math.floor(56 / (n - 1))));
+      else spacing = n === 2 ? 16 : (n === 3 ? 16 : Math.max(10, Math.floor(44 / (n - 1))));
+      arr.forEach(function(idx,k){ out[idx]=(k-(n-1)/2)*spacing; });
+    });
+    return out;
+  }
+
+  function kindClass(kind){
+    return {proposal:'kp',accept:'ka',commission:'kc','hard-checkin':'kh',checkin:'kx',concede:'kcl',forfeit:'kf',draw:'kd',end:'ke'}[kind]||'kx';
+  }
+
+  function labelHtml(id,c){
+    return '<span class="chip" style="--c:var(--d'+c+')">'+id+'</span><div class="pair">'+(DUEL[id]||[]).join('\u2194')+'</div>';
+  }
+
+  function render(){
+    pop.hidden=true; currentIdx=null;
+    chart.innerHTML=''; chart.classList.toggle('hmode', hmode);
+    var D=reversed ? E.slice().reverse() : E;
+    Dcur=D;
+    var firstByDuel={};
+    D.forEach(function(e,i){ if(!(e.duel in firstByDuel)) firstByDuel[e.duel]=i; });
+    idxById={}; duelIndex={};
+    D.forEach(function(e,gi){ if(e.id) idxById[e.id]=gi; });
+
+    if(!hmode) renderVertical(D, firstByDuel);
+    else renderHorizontal(D, firstByDuel);
+  }
+
+  function renderVertical(D, firstByDuel){
+    ruler=document.createElement('div'); ruler.className='ruler'; chart.appendChild(ruler);
+    cols=document.createElement('div'); cols.className='cols'; chart.appendChild(cols);
+
+    var eventCenter=new Array(D.length), eventTop=new Array(D.length), dayIndexByEvent=new Array(D.length);
+    var days=[], pageSeps=[], offsets=new Array(D.length);
+    var y=TOP, i=0, prevDate=null;
+    while(i<D.length){
+      var date=D[i].date, j=i;
+      while(j<D.length && D[j].date===date) j++;
+      var indices=[], k;
+      for(k=i; k<j; k++) indices.push(k);
+      var boundaryPages=[];
+      if(prevDate!==null){
+        PAGE_BOUNDARIES.forEach(function(b){
+          var crosses = reversed ? (date <= b.date && b.date < prevDate) : (prevDate <= b.date && b.date < date);
+          if(crosses && boundaryPages.indexOf(b.page)<0) boundaryPages.push(b.page);
+        });
+      }
+      if(boundaryPages.length){
+        pageSeps.push({ y:y+PAGE_GAP/2, page:boundaryPages[0], pages:boundaryPages });
+        y += PAGE_GAP;
+      }
+      prevDate=date;
+      var day={ top:y, height:DAY_H, center:y+DOT_Y, indices:indices, date:date, duels:{} };
+      days.push(day);
+      var di=days.length-1;
+      indices.forEach(function(idx){ eventTop[idx]=day.top; eventCenter[idx]=day.center; dayIndexByEvent[idx]=di; day.duels[D[idx].duel]=true; });
+      var off=fanOffsets(indices,D,'x');
+      indices.forEach(function(idx){ offsets[idx]=off[idx]||0; });
+      y += DAY_H;
+      i=j;
+    }
+    var chartH=y+BOT;
+    chart.style.height=chartH+'px';
+    chart.style.width='auto';
+
+    days.forEach(function(day){
+      var tk=document.createElement('div'); tk.className='tick'; tk.style.top=day.center+'px';
+      tk.textContent=day.date.slice(5);
+      ruler.appendChild(tk);
+    });
+    pageSeps.forEach(function(ps){
+      var gap=document.createElement('div'); gap.className='pagegap'; gap.style.top=(ps.y-PAGE_GAP/2)+'px'; gap.style.height=PAGE_GAP+'px';
+      chart.appendChild(gap);
+      var sep=document.createElement('div'); sep.className='pagesep'; sep.style.top=ps.y+'px';
+      chart.appendChild(sep);
+      var pt=document.createElement('div'); pt.className='pagetick'; pt.style.top=ps.y+'px';
+      pt.textContent='PAGE\n'+ps.page;
+      pt.title='Pages '+((ps.pages || [ps.page]).join(', '));
+      ruler.appendChild(pt);
+    });
+    days.forEach(function(day,di){
+      var band=document.createElement('div'); band.className='dayband vband '+(di%2===0?'even':'odd'); band.style.top=day.top+'px'; band.style.height=DAY_H+'px';
+      chart.appendChild(band);
+    });
+
+    function labelTopFor(firstIdx,id,active){
+      if(active && reversed) return HEADER_STRIP_TOP;
+      var di=dayIndexByEvent[firstIdx];
+      function emptyDay(ni){ return ni>=0 && ni<days.length && !days[ni].duels[id]; }
+      function topFor(ni){ return days[ni].top + V_LABEL_PAD; }
+      var candidates=[];
+      if(!reversed){
+        if(di>0 && emptyDay(di-1)) candidates.push(topFor(di-1));
+        if(!active && di+1<days.length && emptyDay(di+1)) candidates.push(topFor(di+1));
+      } else {
+        if(di+1<days.length && emptyDay(di+1)) candidates.push(topFor(di+1));
+        if(di>0 && emptyDay(di-1)) candidates.push(topFor(di-1));
+      }
+      if(!candidates.length) candidates.push(HEADER_STRIP_TOP);
+      return Math.max(HEADER_STRIP_TOP, candidates[0]);
+    }
+
+    var intervals=Object.keys(DUEL).map(function(id){
+      var idxs=[];
+      D.forEach(function(e,gi){ if(e.duel===id) idxs.push(gi); });
+      duelIndex[id]=idxs.slice().sort(function(a,b){ return chronoIdx(D[a]) - chronoIdx(D[b]); });
+      if(!idxs.length) return null;
+      var firstIdx=idxs[0];
+      var openIdx=idxs.filter(function(gi){ return D[gi].opens; })[0];
+      var closeIdx=idxs.filter(function(gi){ return D[gi].closes; })[0];
+      var oi=(openIdx!=null)?openIdx:firstIdx;
+      var openY=eventCenter[oi];
+      var closeY=(closeIdx!=null)?eventCenter[closeIdx]:chartH-BOT;
+      var boxTop, boxBottom;
+      if(closeIdx!=null){ boxTop=Math.min(openY,closeY); boxBottom=Math.max(openY,closeY); }
+      else { boxTop = reversed ? TOP : openY; boxBottom = reversed ? openY : chartH-BOT; }
+      var labelTop=labelTopFor(firstIdx,id,closeIdx==null);
+      var eventMax=0; idxs.forEach(function(gi){ if(eventCenter[gi]>eventMax) eventMax=eventCenter[gi]; });
+      var spanStart=Math.min(labelTop, boxTop, eventCenter[firstIdx]);
+      var spanEnd=Math.max(eventMax, boxBottom, labelTop+LABEL_H);
+      return {id:id, idxs:idxs, firstIdx:firstIdx, openIdx:oi, closeIdx:closeIdx, boxTop:boxTop, boxBottom:boxBottom, labelTop:labelTop, spanStart:spanStart, spanEnd:spanEnd, closed:closeIdx!=null};
+    }).filter(Boolean);
+
+    var sorted=intervals.slice().sort(function(a,b){ return a.spanStart-b.spanStart || a.spanEnd-b.spanEnd; });
+    var colEnds=[];
+    sorted.forEach(function(it){
+      var col=0;
+      while(col<colEnds.length && colEnds[col]>=it.spanStart) col++;
+      if(col===colEnds.length) colEnds.push(it.spanEnd); else colEnds[col]=Math.max(colEnds[col],it.spanEnd);
+      it.col=col;
+    });
+    var numCols=Math.max(1, Math.max.apply(null, intervals.map(function(it){ return it.col; })) + 1);
+    chart.style.width=(rulerW + numCols*colW)+'px';
+    document.getElementById('src').textContent='loaded via '+res.via+' \u00b7 '+E.length+' events \u00b7 '+days.length+' calendar day rows \u00b7 '+Object.keys(DUEL).length+' duels'+(reversed?' \u00b7 newest on top':' \u00b7 oldest on top')+' \u00b7 vertical';
+
+    var colEls={};
+    dotsByEvent=[]; labelRecs=[];
+    intervals.forEach(function(it){
+      var c=duelColor(it.id);
+      var col=colEls[it.col];
+      if(!col){ col=document.createElement('div'); col.className='col'; col.style.left=(rulerW + it.col*colW)+'px'; col.style.width=colW+'px'; cols.appendChild(col); colEls[it.col]=col; }
+      var lab=document.createElement('div'); lab.className='duellabel';
+      lab.style.top=it.labelTop+'px'; lab.style.left='8px'; lab.style.width=(colW-16)+'px';
+      lab.innerHTML=labelHtml(it.id,c);
+      col.appendChild(lab);
+      labelRecs.push({el:lab, mode:'v', top:it.labelTop, bottom:it.boxBottom});
+
+      var box=document.createElement('div'); box.className='box'+(it.closed?'':' active'+(reversed?' revup':''));
+      box.style.setProperty('--c','var(--d'+c+')');
+      box.style.left='8px'; box.style.width=(colW-16)+'px';
+      box.style.top=it.boxTop+'px'; box.style.height=Math.max(10,(it.boxBottom-it.boxTop))+'px';
+      col.appendChild(box);
+
+      it.idxs.forEach(function(gi){
+        var e=D[gi];
+        var dot=document.createElement('button'); dot.className='dot m '+kindClass(e.kind);
+        dot.style.left=(colW/2 + offsets[gi])+'px'; dot.style.top=eventCenter[gi]+'px'; dot.style.color='var(--d'+c+')';
+        dot.title=(e.id?e.id+' \u00b7 ':'')+e.actor+' \u00b7 '+e.kind+(e.counterpart?' \u2192 '+e.counterpart:'')+(e.flag?' \u00b7 flagged':'');
+        dot.addEventListener('click', function(ev){ ev.stopPropagation(); showAt(gi); });
+        col.appendChild(dot); dotsByEvent[gi]=dot;
+        if(e.flag){
+          var ring=document.createElement('span'); ring.className='ring';
+          ring.style.left=(colW/2 + offsets[gi])+'px'; ring.style.top=eventCenter[gi]+'px';
+          col.appendChild(ring);
+        }
+      });
+    });
+  }
+
+  function renderHorizontal(D, firstByDuel){
+    datesRow=document.createElement('div'); datesRow.className='datesrow'; datesRow.style.height=DATE_ROW_H+'px'; chart.appendChild(datesRow);
+    cols=document.createElement('div'); cols.className='cols'; chart.appendChild(cols);
+
+    var eventX=new Array(D.length), eventLeft=new Array(D.length), dayIndexByEvent=new Array(D.length);
+    var days=[], pageSeps=[], offsets=new Array(D.length);
+    var x=TIME_LEFT, i=0, prevDate=null;
+    while(i<D.length){
+      var date=D[i].date, j=i;
+      while(j<D.length && D[j].date===date) j++;
+      var indices=[], k;
+      for(k=i; k<j; k++) indices.push(k);
+      var boundaryPages=[];
+      if(prevDate!==null){
+        PAGE_BOUNDARIES.forEach(function(b){
+          var crosses = reversed ? (date <= b.date && b.date < prevDate) : (prevDate <= b.date && b.date < date);
+          if(crosses && boundaryPages.indexOf(b.page)<0) boundaryPages.push(b.page);
+        });
+      }
+      if(boundaryPages.length){
+        pageSeps.push({ x:x+PAGE_GAP/2, page:boundaryPages[0], pages:boundaryPages });
+        x += PAGE_GAP;
+      }
+      prevDate=date;
+      var day={ left:x, width:DAY_W, center:x+DOT_X, indices:indices, date:date, duels:{} };
+      days.push(day);
+      var di=days.length-1;
+      indices.forEach(function(idx){ eventLeft[idx]=day.left; eventX[idx]=day.center; dayIndexByEvent[idx]=di; day.duels[D[idx].duel]=true; });
+      var off=fanOffsets(indices,D,'y');
+      indices.forEach(function(idx){ offsets[idx]=off[idx]||0; });
+      x += DAY_W;
+      i=j;
+    }
+    var chartW=x+BOT;
+
+    function labelLeftFor(firstIdx,id,active){
+      if(active && reversed) return HEADER_STRIP_LEFT;
+      var di=dayIndexByEvent[firstIdx];
+      function emptyDay(ni){ return ni>=0 && ni<days.length && !days[ni].duels[id]; }
+      function leftFor(ni){ return days[ni].left + H_LABEL_PAD; }
+      var candidates=[];
+      if(!reversed){
+        if(di>0 && emptyDay(di-1)) candidates.push(leftFor(di-1));
+        if(!active && di+1<days.length && emptyDay(di+1)) candidates.push(leftFor(di+1));
+      } else {
+        if(di+1<days.length && emptyDay(di+1)) candidates.push(leftFor(di+1));
+        if(di>0 && emptyDay(di-1)) candidates.push(leftFor(di-1));
+      }
+      if(!candidates.length) candidates.push(HEADER_STRIP_LEFT);
+      return Math.max(HEADER_STRIP_LEFT, candidates[0]);
+    }
+
+    var intervals=Object.keys(DUEL).map(function(id){
+      var idxs=[];
+      D.forEach(function(e,gi){ if(e.duel===id) idxs.push(gi); });
+      duelIndex[id]=idxs.slice().sort(function(a,b){ return chronoIdx(D[a]) - chronoIdx(D[b]); });
+      if(!idxs.length) return null;
+      var firstIdx=idxs[0];
+      var openIdx=idxs.filter(function(gi){ return D[gi].opens; })[0];
+      var closeIdx=idxs.filter(function(gi){ return D[gi].closes; })[0];
+      var oi=(openIdx!=null)?openIdx:firstIdx;
+      var openX=eventX[oi];
+      var closeX=(closeIdx!=null)?eventX[closeIdx]:chartW-BOT;
+      var boxLeft, boxRight;
+      if(closeIdx!=null){ boxLeft=Math.min(openX,closeX); boxRight=Math.max(openX,closeX); }
+      else if(reversed){ boxLeft=TIME_LEFT; boxRight=openX; }
+      else { boxLeft=openX; boxRight=chartW-BOT; }
+      var labelLeft=labelLeftFor(firstIdx,id,closeIdx==null);
+      var eventMaxX=0; idxs.forEach(function(gi){ if(eventX[gi]>eventMaxX) eventMaxX=eventX[gi]; });
+      var spanStart=Math.min(labelLeft, boxLeft, eventX[firstIdx]);
+      var spanEnd=Math.max(eventMaxX, boxRight, labelLeft+HLW);
+      return {id:id, idxs:idxs, firstIdx:firstIdx, openIdx:oi, closeIdx:closeIdx, boxLeft:boxLeft, boxRight:boxRight, labelLeft:labelLeft, spanStart:spanStart, spanEnd:spanEnd, closed:closeIdx!=null};
+    }).filter(Boolean);
+
+    var sorted=intervals.slice().sort(function(a,b){ return a.spanStart-b.spanStart || a.spanEnd-b.spanEnd; });
+    var laneEnds=[];
+    sorted.forEach(function(it){
+      var lane=0;
+      while(lane<laneEnds.length && laneEnds[lane]>=it.spanStart) lane++;
+      if(lane===laneEnds.length) laneEnds.push(it.spanEnd); else laneEnds[lane]=Math.max(laneEnds[lane],it.spanEnd);
+      it.lane=lane;
+    });
+    var numLanes=Math.max(1, Math.max.apply(null, intervals.map(function(it){ return it.lane; })) + 1);
+    var chartH=LANE_TOP + numLanes*LANE_H + BOT;
+    chart.style.width=chartW+'px';
+    chart.style.height=chartH+'px';
+    document.getElementById('src').textContent='loaded via '+res.via+' \u00b7 '+E.length+' events \u00b7 '+days.length+' calendar day columns \u00b7 '+Object.keys(DUEL).length+' duels'+(reversed?' \u00b7 newest left':' \u00b7 oldest left')+' \u00b7 horizontal';
+
+    pageSeps.forEach(function(ps){
+      var gap=document.createElement('div'); gap.className='pagegap hgap'; gap.style.left=(ps.x-PAGE_GAP/2)+'px'; gap.style.width=PAGE_GAP+'px'; gap.style.height=chartH+'px';
+      chart.appendChild(gap);
+    });
+    days.forEach(function(day,di){
+      var band=document.createElement('div'); band.className='dayband hband '+(di%2===0?'even':'odd'); band.style.left=day.left+'px'; band.style.width=DAY_W+'px'; band.style.height=chartH+'px';
+      chart.appendChild(band);
+    });
+    pageSeps.forEach(function(ps){
+      var sep=document.createElement('div'); sep.className='pagesep hsep'; sep.style.left=ps.x+'px'; sep.style.height=chartH+'px';
+      chart.appendChild(sep);
+    });
+    days.forEach(function(day){
+      var tk=document.createElement('div'); tk.className='htick'; tk.style.left=day.center+'px';
+      tk.textContent=day.date.slice(5);
+      datesRow.appendChild(tk);
+    });
+    pageSeps.forEach(function(ps){
+      var pt=document.createElement('div'); pt.className='htick page'; pt.style.left=ps.x+'px';
+      pt.textContent='PAGE\n'+ps.page;
+      pt.title='Pages '+((ps.pages || [ps.page]).join(', '));
+      datesRow.appendChild(pt);
+    });
+
+    var laneEls={};
+    dotsByEvent=[]; labelRecs=[];
+    intervals.forEach(function(it){
+      var c=duelColor(it.id);
+      var lane=laneEls[it.lane];
+      if(!lane){ lane=document.createElement('div'); lane.className='lane'; lane.style.top=(LANE_TOP + it.lane*LANE_H)+'px'; lane.style.left='0'; lane.style.width=chartW+'px'; lane.style.height=LANE_H+'px'; cols.appendChild(lane); laneEls[it.lane]=lane; }
+      var lab=document.createElement('div'); lab.className='duellabel';
+      lab.style.left=it.labelLeft+'px'; lab.style.top='8px'; lab.style.width=HLW+'px';
+      lab.innerHTML=labelHtml(it.id,c);
+      lane.appendChild(lab);
+      labelRecs.push({el:lab, mode:'h', left:it.labelLeft, right:it.spanEnd});
+
+      var box=document.createElement('div'); box.className='box'+(it.closed?'':' active'+(reversed?' hleft':' hright'));
+      box.style.setProperty('--c','var(--d'+c+')');
+      box.style.left=it.boxLeft+'px'; box.style.top=((LANE_H-BOX_H)/2)+'px';
+      box.style.width=Math.max(10,(it.boxRight-it.boxLeft))+'px'; box.style.height=BOX_H+'px';
+      lane.appendChild(box);
+
+      it.idxs.forEach(function(gi){
+        var e=D[gi];
+        var dot=document.createElement('button'); dot.className='dot m '+kindClass(e.kind);
+        dot.style.left=eventX[gi]+'px'; dot.style.top=(LANE_H/2 + offsets[gi])+'px'; dot.style.color='var(--d'+c+')';
+        dot.title=(e.id?e.id+' \u00b7 ':'')+e.actor+' \u00b7 '+e.kind+(e.counterpart?' \u2192 '+e.counterpart:'')+(e.flag?' \u00b7 flagged':'');
+        dot.addEventListener('click', function(ev){ ev.stopPropagation(); showAt(gi); });
+        lane.appendChild(dot); dotsByEvent[gi]=dot;
+        if(e.flag){
+          var ring=document.createElement('span'); ring.className='ring';
+          ring.style.left=eventX[gi]+'px'; ring.style.top=(LANE_H/2 + offsets[gi])+'px';
+          lane.appendChild(ring);
+        }
+      });
+    });
+  }
+
+  wrap.addEventListener('click', function(){ pop.hidden=true; });
+  wrap.addEventListener('scroll', updateStickyLabels, {passive:true});
+  pop.addEventListener('click', function(ev){ ev.stopPropagation(); });
+  window.addEventListener('scroll', updateStickyLabels, {passive:true});
+  window.addEventListener('resize', function(){
+    var autoH=!mobileMQ.matches;
+    if(autoH!==lastAutoH){
+      lastAutoH=autoH;
+      hmode=autoH;
+      updateButtons();
+      render();
+    }
+    if(!pop.hidden) positionPop();
+    updateStickyLabels();
+  });
+  document.addEventListener('keydown', function(ev){
+    if(pop.hidden || currentIdx==null) return;
+    if(ev.key!=='ArrowLeft' && ev.key!=='ArrowRight') return;
+    var e=Dcur[currentIdx], idxs=duelIndex[e.duel], pos=idxs.indexOf(currentIdx);
+    var target=ev.key==='ArrowLeft'?(pos>0?idxs[pos-1]:null):(pos<idxs.length-1?idxs[pos+1]:null);
+    if(target==null) return;
+    ev.preventDefault();
+    openEvent(target);
+  });
+
+  document.getElementById('themeBtn').addEventListener('click', function(){
+    var cur=document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    document.documentElement.setAttribute('data-theme', cur==='dark'?'light':'dark');
+  });
+  revBtn.addEventListener('click', function(){
+    reversed=!reversed;
+    updateButtons();
+    render();
+    updateStickyLabels();
+  });
+  modeBtn.addEventListener('click', function(){
+    hmode=!hmode;
+    updateButtons();
+    render();
+    updateStickyLabels();
+  });
+
+  updateButtons();
+  render();
+  updateStickyLabels();
+}
+</script>
+</body></html>

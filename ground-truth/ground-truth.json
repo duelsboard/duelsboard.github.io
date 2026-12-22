@@ -1,0 +1,670 @@
+{
+  "meta": {
+    "title": "The Duels of NOFAP Championships",
+    "base": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-",
+    "pages": 4
+  },
+  "duels": {
+    "D01": [
+      "Simorgh",
+      "Ūruz"
+    ],
+    "D02": [
+      "voltex",
+      "Kn0wbie"
+    ],
+    "D03": [
+      "ZenMode",
+      "Goodstreak"
+    ],
+    "D04": [
+      "KOmega",
+      "timonk"
+    ],
+    "D05": [
+      "Lou Bloom",
+      "Toni7"
+    ],
+    "D06": [
+      "KingPiece",
+      "Polemistes"
+    ],
+    "D07": [
+      "Goodstreak",
+      "Simorgh"
+    ]
+  },
+  "events": [
+    {
+      "id": "E01",
+      "duel": "D01",
+      "date": "2024-04-28",
+      "post": "3782982",
+      "page": 1,
+      "actor": "Simorgh",
+      "kind": "hard-checkin",
+      "counterpart": "Ūruz",
+      "label": "first",
+      "opens": false,
+      "excerpt": "Thank you so much for great work you put in to creating this new thread! Checking in @Ūruz We ought to just continue here, is that ok @ZenMode ?"
+    },
+    {
+      "id": "E02",
+      "duel": "D01",
+      "date": "2024-04-29",
+      "post": "3783106",
+      "page": 1,
+      "actor": "Ūruz",
+      "kind": "hard-checkin",
+      "counterpart": "Simorgh",
+      "label": "first",
+      "opens": true,
+      "excerpt": "Checking in, @Simorgh."
+    },
+    {
+      "id": "E03",
+      "duel": "D02",
+      "date": "2024-04-30",
+      "post": "3783909",
+      "page": 1,
+      "actor": "voltex",
+      "kind": "proposal",
+      "counterpart": "",
+      "opens": false,
+      "excerpt": "@Kn0wbie You wanna continue our duel here?"
+    },
+    {
+      "id": "E04",
+      "duel": "D02",
+      "date": "2024-05-01",
+      "post": "3783982",
+      "page": 1,
+      "actor": "Kn0wbie",
+      "kind": "accept",
+      "counterpart": "voltex",
+      "opens": true,
+      "refs": [
+        {
+          "id": "E03",
+          "note": "proposal"
+        }
+      ],
+      "excerpt": "Ok bud - checking in!!"
+    },
+    {
+      "id": "E05",
+      "duel": "D03",
+      "date": "2024-05-01",
+      "post": "3784282",
+      "page": 1,
+      "actor": "ZenMode",
+      "kind": "proposal",
+      "counterpart": "",
+      "opens": false,
+      "excerpt": "Timonk has not replied. I am open for a duel if your up for it. Day 1 for me."
+    },
+    {
+      "id": "E06",
+      "duel": "D04",
+      "date": "2024-05-01",
+      "post": "3784412",
+      "page": 1,
+      "actor": "KOmega",
+      "kind": "proposal",
+      "counterpart": "",
+      "opens": false,
+      "excerpt": "This is awesome! I'm in! Current Streak is 1 day. Longest streak is about 15 days."
+    },
+    {
+      "id": "E07",
+      "duel": "D03",
+      "date": "2024-05-02",
+      "post": "3784423",
+      "page": 1,
+      "actor": "Goodstreak",
+      "kind": "accept",
+      "counterpart": "ZenMode",
+      "opens": true,
+      "refs": [
+        {
+          "id": "E05",
+          "note": "proposal"
+        }
+      ],
+      "excerpt": "Yes, I'm in! Checking in for today!"
+    },
+    {
+      "id": "E08",
+      "duel": "D04",
+      "date": "2024-05-02",
+      "post": "3784462",
+      "page": 2,
+      "actor": "timonk",
+      "kind": "accept",
+      "counterpart": "KOmega",
+      "opens": false,
+      "refs": [
+        {
+          "id": "E06",
+          "note": "proposal"
+        }
+      ],
+      "excerpt": "Hi, I was planning to check in only twice a week, so I didn't read your reply till now. Sorry @Goodstreak @ZenMode It makes sense to check in daily wh…"
+    },
+    {
+      "id": "E09",
+      "duel": "D02",
+      "date": "2024-05-02",
+      "post": "3784648",
+      "page": 2,
+      "actor": "voltex",
+      "kind": "checkin",
+      "counterpart": "Kn0wbie",
+      "label": "first+last",
+      "opens": false,
+      "excerpt": "Check in Another road trip so soon? Lucky you, do you wanna switch places :( All good bro, I'm gonna try a detox again so let's meet again when someth…"
+    },
+    {
+      "id": "E10",
+      "duel": "D03",
+      "date": "2024-05-03",
+      "post": "3784780",
+      "page": 2,
+      "actor": "Goodstreak",
+      "kind": "checkin",
+      "counterpart": "ZenMode",
+      "label": "first",
+      "opens": false,
+      "excerpt": "@ZenMode, checking in."
+    },
+    {
+      "id": "E11",
+      "duel": "D03",
+      "date": "2024-05-03",
+      "post": "3784884",
+      "page": 2,
+      "actor": "ZenMode",
+      "kind": "checkin",
+      "counterpart": "Goodstreak",
+      "label": "first+last",
+      "opens": false,
+      "excerpt": "check-in. lets begin."
+    },
+    {
+      "id": "E12",
+      "duel": "D04",
+      "date": "2024-05-03",
+      "post": "3784885",
+      "page": 2,
+      "actor": "ZenMode",
+      "kind": "commission",
+      "counterpart": "KOmega + timonk",
+      "opens": true,
+      "refs": [
+        {
+          "id": "E06",
+          "note": "proposal"
+        },
+        {
+          "id": "E08",
+          "note": "accept"
+        }
+      ],
+      "excerpt": "yes sounds good. KOmega vs Timonk begins"
+    },
+    {
+      "id": "E13",
+      "duel": "D02",
+      "date": "2024-05-03",
+      "post": "3785199",
+      "page": 2,
+      "actor": "Kn0wbie",
+      "kind": "checkin",
+      "counterpart": "voltex",
+      "label": "first",
+      "opens": false,
+      "excerpt": "Yep - this is the big one! A couple of thousand miles!! See you on the other side my friend!"
+    },
+    {
+      "id": "E14",
+      "duel": "D05",
+      "date": "2024-05-04",
+      "post": "3785296",
+      "page": 2,
+      "actor": "Lou Bloom",
+      "kind": "proposal",
+      "counterpart": "",
+      "opens": false,
+      "excerpt": "I seek a challenger!"
+    },
+    {
+      "id": "E15",
+      "duel": "D05",
+      "date": "2024-05-04",
+      "post": "3785473",
+      "page": 2,
+      "actor": "Toni7",
+      "kind": "accept",
+      "counterpart": "Lou Bloom",
+      "opens": false,
+      "refs": [
+        {
+          "id": "E14",
+          "note": "proposal"
+        }
+      ],
+      "excerpt": "We can duel. @ZenMode"
+    },
+    {
+      "id": "E16",
+      "duel": "D05",
+      "date": "2024-05-04",
+      "post": "3785577",
+      "page": 2,
+      "actor": "ZenMode",
+      "kind": "commission",
+      "counterpart": "Lou Bloom + Toni7",
+      "opens": true,
+      "refs": [
+        {
+          "id": "E14",
+          "note": "proposal"
+        },
+        {
+          "id": "E15",
+          "note": "accept"
+        }
+      ],
+      "excerpt": "Match commissioned! @Lou Bloom Vs @Toni7"
+    },
+    {
+      "id": "E17",
+      "duel": "D05",
+      "date": "2024-05-05",
+      "post": "3785798",
+      "page": 3,
+      "actor": "Lou Bloom",
+      "kind": "checkin",
+      "counterpart": "Toni7",
+      "label": "first",
+      "opens": false,
+      "excerpt": "Checking in, mate. @Toni7"
+    },
+    {
+      "id": "E18",
+      "duel": "D05",
+      "date": "2024-05-05",
+      "post": "3785827",
+      "page": 3,
+      "actor": "Toni7",
+      "kind": "checkin",
+      "counterpart": "Lou Bloom",
+      "label": "first",
+      "opens": false,
+      "excerpt": "Checking in."
+    },
+    {
+      "id": "E19",
+      "duel": "D01",
+      "date": "2024-05-05",
+      "post": "3785860",
+      "page": 3,
+      "actor": "Simorgh",
+      "kind": "checkin",
+      "counterpart": "Ūruz",
+      "label": "last",
+      "opens": false,
+      "excerpt": "Checking in!"
+    },
+    {
+      "id": "E20",
+      "duel": "D06",
+      "date": "2024-05-06",
+      "post": "3786245",
+      "page": 3,
+      "actor": "KingPiece",
+      "kind": "proposal",
+      "counterpart": "",
+      "opens": false,
+      "excerpt": "Available for a duel"
+    },
+    {
+      "id": "E21",
+      "duel": "D06",
+      "date": "2024-05-06",
+      "post": "3786422",
+      "page": 3,
+      "actor": "Polemistes",
+      "kind": "proposal",
+      "counterpart": "",
+      "opens": false,
+      "flag": "proposal addressed to ZenMode; E22 commission pairs Polemistes with KingPiece",
+      "refs": [
+        {
+          "id": "E22",
+          "note": "commission"
+        }
+      ],
+      "excerpt": "Hello! I am glad the duels are still going on after all these years. @ZenMode , I would like to participate in a duel. My current streak is 5 days and…"
+    },
+    {
+      "id": "E22",
+      "duel": "D06",
+      "date": "2024-05-06",
+      "post": "3786467",
+      "page": 3,
+      "actor": "ZenMode",
+      "kind": "commission",
+      "counterpart": "KingPiece + Polemistes",
+      "opens": true,
+      "flag": "commission pairs KingPiece+Polemistes although E21 Polemistes asked ZenMode for a duel",
+      "refs": [
+        {
+          "id": "E20",
+          "note": "proposal"
+        },
+        {
+          "id": "E21",
+          "note": "proposal"
+        }
+      ],
+      "excerpt": "Thank you both for your participation. @KingPiece Vs @Asklepios is commissioned! Good luck both fighters."
+    },
+    {
+      "id": "E23",
+      "duel": "D01",
+      "date": "2024-05-07",
+      "post": "3786804",
+      "page": 3,
+      "actor": "Ūruz",
+      "kind": "checkin",
+      "counterpart": "Simorgh",
+      "label": "last",
+      "opens": false,
+      "excerpt": "Checking in! @Simorgh, I will stop checking in daily from now on. Gonna take a little brake from this website for a week or two. I feel like it's not …"
+    },
+    {
+      "id": "E24",
+      "duel": "D05",
+      "date": "2024-05-07",
+      "post": "3786806",
+      "page": 3,
+      "actor": "Lou Bloom",
+      "kind": "checkin",
+      "counterpart": "Toni7",
+      "label": "last",
+      "opens": false,
+      "excerpt": "Checking in @Toni7"
+    },
+    {
+      "id": "E25",
+      "duel": "D03",
+      "date": "2024-05-07",
+      "post": "3786847",
+      "page": 3,
+      "actor": "ZenMode",
+      "kind": "restart",
+      "counterpart": "Goodstreak",
+      "opens": false,
+      "flag": "restart 5 days after D03 opened at E07 (#20, May 2); ruleset allows restart only within 3 days of start",
+      "refs": [
+        {
+          "id": "E07",
+          "note": "duel opened"
+        }
+      ],
+      "excerpt": "@Goodstreak I have relapsed, but it was under 3 days. We continue but I am on my last chance."
+    },
+    {
+      "id": "E26",
+      "duel": "D03",
+      "date": "2024-05-07",
+      "post": "3786864",
+      "page": 3,
+      "actor": "Goodstreak",
+      "kind": "checkin",
+      "counterpart": "ZenMode",
+      "label": "last",
+      "opens": false,
+      "excerpt": "Alright:emoji_clap: Check-in."
+    },
+    {
+      "id": "E27",
+      "duel": "D05",
+      "date": "2024-05-07",
+      "post": "3787069",
+      "page": 3,
+      "actor": "Toni7",
+      "kind": "checkin",
+      "counterpart": "Lou Bloom",
+      "label": "last",
+      "opens": false,
+      "excerpt": "Checking in!"
+    },
+    {
+      "id": "E28",
+      "duel": "D01",
+      "date": "2024-05-09",
+      "post": "3788054",
+      "page": 3,
+      "actor": "Simorgh",
+      "kind": "concede",
+      "counterpart": "Ūruz",
+      "opens": false,
+      "closes": true,
+      "refs": [
+        {
+          "id": "E02",
+          "note": "duel opened"
+        }
+      ],
+      "excerpt": "I relapsed, @Ūruz wins. I admit my first defeat in this Championship. I'm going no P-mode (light). If someone is up for it, we can duel. If not, I tak…"
+    },
+    {
+      "id": "E29",
+      "duel": "D07",
+      "date": "2024-05-09",
+      "post": "3788110",
+      "page": 3,
+      "actor": "Goodstreak",
+      "kind": "proposal",
+      "counterpart": "",
+      "opens": false,
+      "excerpt": ":emoji_hand_splayed::emoji_hand_splayed::emoji_hand_splayed: Yes!! I'm up for a duel! Let's create a real Ragnarok in the name of Odin, Tor, Tyr, Frøy…"
+    },
+    {
+      "id": "E30",
+      "duel": "D05",
+      "date": "2024-05-10",
+      "post": "3788335",
+      "page": 3,
+      "actor": "Lou Bloom",
+      "kind": "concede",
+      "counterpart": "Toni7",
+      "opens": false,
+      "flag": "concede does not close D05; draw completes at E32 (#62 Toni7 concedes within 3 days)",
+      "refs": [
+        {
+          "id": "E32",
+          "note": "draw close"
+        }
+      ],
+      "excerpt": "@Toni7 you won, mate. I relapsed. Gonna take some time to recover. Will join the challenge again next week seeking a challenge. Stay strong, mates."
+    },
+    {
+      "id": "E31",
+      "duel": "D07",
+      "date": "2024-05-10",
+      "post": "3788432",
+      "page": 4,
+      "actor": "Simorgh",
+      "kind": "accept",
+      "counterpart": "Goodstreak",
+      "opens": true,
+      "flag": "opens D07 via E29 Goodstreak proposal (#59); owner annotation instead used #68/#69 as proposal/accept (E34 is #69 check-in)",
+      "refs": [
+        {
+          "id": "E29",
+          "note": "accepted proposal"
+        },
+        {
+          "id": "E34",
+          "note": "annotation’s #69 check-in"
+        }
+      ],
+      "excerpt": "Sounds lovely - I'm up for it! Especially in the name of Snåsamannen lol ! :emoji_sweat_smile: No, I'm waitin'!"
+    },
+    {
+      "id": "E32",
+      "duel": "D05",
+      "date": "2024-05-10",
+      "post": "3788496",
+      "page": 4,
+      "actor": "Toni7",
+      "kind": "concede",
+      "counterpart": "Lou Bloom",
+      "opens": false,
+      "closes": true,
+      "flag": "closes D05 as draw — Lou Bloom and Toni7 both conceded within 3 days (same day)",
+      "refs": [
+        {
+          "id": "E16",
+          "note": "duel opened"
+        },
+        {
+          "id": "E30",
+          "note": "prior concede"
+        }
+      ],
+      "excerpt": "Maybe you won becaouse I have relapsed yesterday."
+    },
+    {
+      "id": "E33",
+      "duel": "D03",
+      "date": "2024-05-11",
+      "post": "3788847",
+      "page": 4,
+      "actor": "ZenMode",
+      "kind": "concede",
+      "counterpart": "Goodstreak",
+      "opens": false,
+      "closes": true,
+      "refs": [
+        {
+          "id": "E07",
+          "note": "duel opened"
+        }
+      ],
+      "excerpt": "@Goodstreak you win I relapsed on day 4"
+    },
+    {
+      "id": "E34",
+      "duel": "D07",
+      "date": "2024-05-11",
+      "post": "3788914",
+      "page": 4,
+      "actor": "Simorgh",
+      "kind": "checkin",
+      "counterpart": "Goodstreak",
+      "label": "first",
+      "opens": false,
+      "excerpt": "Checking in there, fellow Reboot Cowboy! :D In the name of Berthas Kokosboller and Snåsamannen! Checking in day 1 with @Goodstreak Checking in day 2 w…"
+    },
+    {
+      "id": "E35",
+      "duel": "D04",
+      "date": "2024-05-11",
+      "post": "3788915",
+      "page": 4,
+      "actor": "timonk",
+      "kind": "checkin",
+      "counterpart": "KOmega",
+      "label": "first+last",
+      "opens": false,
+      "flag": "timonk check-in 8 days after D04 commissioned at E12 (May 3) / 9 after accept E08; outside 7-day window",
+      "refs": [
+        {
+          "id": "E12",
+          "note": "commission"
+        },
+        {
+          "id": "E08",
+          "note": "accept"
+        }
+      ],
+      "excerpt": "@KOmega Check in. I'm still sick and did some dangerous actions, but turned away from them after seconds."
+    },
+    {
+      "id": "E36",
+      "duel": "D07",
+      "date": "2024-05-12",
+      "post": "3789454",
+      "page": 4,
+      "actor": "Goodstreak",
+      "kind": "checkin",
+      "counterpart": "Simorgh",
+      "label": "first",
+      "opens": false,
+      "excerpt": "Checking in, day 1!"
+    },
+    {
+      "id": "E37",
+      "duel": "D02",
+      "date": "2024-05-12",
+      "post": "3789545",
+      "page": 4,
+      "actor": "Kn0wbie",
+      "kind": "checkin",
+      "counterpart": "voltex",
+      "label": "last",
+      "opens": false,
+      "flag": "9 days after Kn0wbie previous check-in E13 (#30 May 3), beyond 7-day window",
+      "refs": [
+        {
+          "id": "E13",
+          "note": "prior check-in"
+        }
+      ],
+      "excerpt": "Checkin @voltex - back home from my epic road trip Wednesday…"
+    },
+    {
+      "id": "E38",
+      "duel": "D07",
+      "date": "2024-05-13",
+      "post": "3789906",
+      "page": 4,
+      "actor": "Goodstreak",
+      "kind": "checkin",
+      "counterpart": "Simorgh",
+      "label": "last",
+      "opens": false,
+      "excerpt": "Checking in @Simorgh, day 2:emoji_muscle:"
+    },
+    {
+      "id": "E39",
+      "duel": "D07",
+      "date": "2024-05-13",
+      "post": "3789973",
+      "page": 4,
+      "actor": "Simorgh",
+      "kind": "checkin",
+      "counterpart": "Goodstreak",
+      "label": "last",
+      "opens": false,
+      "excerpt": "Checking in day 2 @Goodstreak !"
+    },
+    {
+      "id": "E40",
+      "duel": "D06",
+      "date": "2024-05-13",
+      "post": "3790048",
+      "page": 4,
+      "actor": "Polemistes",
+      "kind": "checkin",
+      "counterpart": "KingPiece",
+      "label": "first+last",
+      "opens": false,
+      "excerpt": "Checking in @KingPiece !"
+    }
+  ]
+}
