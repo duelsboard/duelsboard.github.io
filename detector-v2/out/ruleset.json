@@ -1,0 +1,1455 @@
+{
+  "rulesetVersion": 1,
+  "schemaVersion": "duels-detector-v2/1",
+  "rules": {
+    "organizer": "ZenMode",
+    "graceWindowDays": 3,
+    "maxRestarts": 2,
+    "silenceOneSidedDays": 7,
+    "silenceBothDays": 14,
+    "shortPostChars": 150,
+    "contextLookback": 5,
+    "checkinLookback": 6,
+    "checkinRecipHours": 72
+  },
+  "predicates": [
+    "activeDuel",
+    "attachAuthorDuel",
+    "bodyLength",
+    "bothParticipantsFree",
+    "checkinReciprocated",
+    "containsAll",
+    "containsAny",
+    "daysSinceStart",
+    "duelVocab",
+    "eventKindIs",
+    "genuineMention",
+    "inPhraseGuard",
+    "isCheckin",
+    "isOrganizer",
+    "mentionCountIs",
+    "namesOpponent",
+    "nearbyDuelLanguage",
+    "noOpponentRequired",
+    "notContainsAny",
+    "notOrganizer",
+    "notOrganizerOpponent",
+    "opponentIsCounterpart",
+    "opponentUnresolvable",
+    "publishAuthorVsOpponent",
+    "publishCommissionPair",
+    "rejectWeakWhenBusy",
+    "resolveFromContext",
+    "resolveOpponent",
+    "restartsUsed",
+    "rulesPostVeto",
+    "silenceDays",
+    "silenceWinner",
+    "startIsStrong",
+    "startIsWeak",
+    "startsWithAny",
+    "supersedeCandidate",
+    "vsPair"
+  ],
+  "patterns": [
+    {
+      "id": "P1",
+      "group": "start",
+      "name": "Organizer commission",
+      "shortDesc": "Fires when the organizer posts 'commissioned', 'X vs Y begins', 'game on', or 'can duel @user'."
+    },
+    {
+      "id": "P2",
+      "group": "start",
+      "name": "Explicit acceptance",
+      "shortDesc": "Fires when a post says 'I accept', 'challenge accepted', 'I would be happy to duel', or 'our duel has begun'."
+    },
+    {
+      "id": "P3",
+      "group": "start",
+      "name": "Contextual acceptance (\"I'm in\")",
+      "shortDesc": "Fires when a short post says \"I'm in / ready / down / up for it\" and a nearby prior post has duel language."
+    },
+    {
+      "id": "P4",
+      "group": "start",
+      "name": "Contextual acceptance (\"let's do it\")",
+      "shortDesc": "Fires when a post under 150 chars says \"let's do it/duel\" and a nearby prior post has duel language."
+    },
+    {
+      "id": "P5",
+      "group": "start",
+      "name": "Broad start phrase",
+      "shortDesc": "Fires on explicit self-declared starts: \"let's duel @user\", \"I'll duel you/him\", or \"I'm starting my (first) duel\"."
+    },
+    {
+      "id": "P6",
+      "group": "concession",
+      "name": "Concession",
+      "shortDesc": "Fires when a participant says 'you win', 'I forfeit', 'I concede', or 'I give you the victory'."
+    },
+    {
+      "id": "P7",
+      "group": "draw",
+      "name": "Draw / no contest",
+      "shortDesc": "Fires when a participant calls the duel 'a draw' or 'no contest', or says both relapsed."
+    },
+    {
+      "id": "P8",
+      "group": "concession",
+      "name": "Win by default",
+      "shortDesc": "Fires when a post says the duel is won 'by default' or asks 'Do I win?'."
+    },
+    {
+      "id": "P9",
+      "group": "silence",
+      "name": "One-sided silence loss",
+      "shortDesc": "Fires when one participant has no check-in for 7+ days while the other stays active; the silent one loses."
+    },
+    {
+      "id": "P10",
+      "group": "restart",
+      "name": "Grace restart",
+      "shortDesc": "Fires when a participant confesses a relapse within 3 days of (re)start and restarts < 2. Resets day counter."
+    },
+    {
+      "id": "P11",
+      "group": "silence",
+      "name": "Mutual silence no-contest",
+      "shortDesc": "Fires when BOTH participants have no check-in for 14+ days; the duel is ruled no contest for both."
+    },
+    {
+      "id": "P12",
+      "group": "restart",
+      "name": "Grace-restart exhaustion",
+      "shortDesc": "Fires when a participant confesses a third relapse within 3 days after using both grace restarts; they lose."
+    },
+    {
+      "id": "P13",
+      "group": "cancel",
+      "name": "Superseded auto-cancel",
+      "shortDesc": "Fires when a new, strongly-detected duel is created for someone with an active duel; the old duel is cancelled."
+    },
+    {
+      "id": "P14",
+      "group": "proposal",
+      "name": "Directed challenge",
+      "shortDesc": "A start created because the author issued a direct @challenge to a specific opponent."
+    },
+    {
+      "id": "P15",
+      "group": "proposal",
+      "name": "Open offer",
+      "shortDesc": "A public offer to duel with no specific named opponent; recognized but not turned into a duel on its own."
+    },
+    {
+      "id": "P16",
+      "group": "checkin",
+      "name": "Check-in",
+      "shortDesc": "Recognizes a streak check-in (\"check in\", \"Day N\", \"checking in\") for a participant, feeding the cadence strip and silence patterns."
+    },
+    {
+      "id": "P17",
+      "group": "restart",
+      "name": "Grace-expiry loss",
+      "shortDesc": "A Participant admits a break and declares the grace window closed, conceding the Duel."
+    }
+  ],
+  "postTrees": [
+    {
+      "meta": {
+        "name": "start",
+        "group": "post",
+        "label": "START",
+        "eventKind": "start"
+      },
+      "shape": {
+        "id": "start.root",
+        "kind": "root",
+        "label": "START",
+        "mode": "firstMatch",
+        "children": [
+          {
+            "id": "start.veto-rulespost",
+            "kind": "predicate",
+            "label": "not the rules post #1",
+            "pred": "rulesPostVeto"
+          },
+          {
+            "id": "start.s1-commission",
+            "kind": "all",
+            "label": "S1 · Organizer commission",
+            "ruleId": "S1",
+            "patternId": "P1",
+            "strength": "strong",
+            "children": [
+              {
+                "id": "start.s1.organizer",
+                "kind": "predicate",
+                "label": "author is the organizer",
+                "pred": "isOrganizer"
+              },
+              {
+                "id": "start.s1.commission-word",
+                "kind": "predicate",
+                "label": "commission wording",
+                "pred": "containsAny",
+                "args": {
+                  "phrases": [
+                    "commissioned",
+                    "commission",
+                    " vs ",
+                    "begins",
+                    "game on",
+                    "officially",
+                    "is set"
+                  ]
+                }
+              },
+              {
+                "id": "start.s1.pair",
+                "kind": "context",
+                "label": "resolve the two named fighters",
+                "ruleId": "S1",
+                "patternId": "P1",
+                "strength": "strong",
+                "reason": "organizer commissioned a duel",
+                "pred": "publishCommissionPair"
+              }
+            ]
+          },
+          {
+            "id": "start.s2-accept",
+            "kind": "all",
+            "label": "S2 · Explicit acceptance",
+            "ruleId": "S2",
+            "patternId": "P2",
+            "strength": "strong",
+            "children": [
+              {
+                "id": "start.s2.accept-word",
+                "kind": "predicate",
+                "label": "explicit accept phrase",
+                "pred": "containsAny",
+                "args": {
+                  "phrases": [
+                    "i accept",
+                    "challenge accepted",
+                    "i would be happy to duel",
+                    "our duel has begun",
+                    "i accept the challenge"
+                  ]
+                }
+              },
+              {
+                "id": "start.s2.not-conditional",
+                "kind": "predicate",
+                "label": "not a conditional challenge",
+                "pred": "notContainsAny",
+                "args": {
+                  "phrases": [
+                    "if you accept",
+                    "if he accepts",
+                    "if she accepts",
+                    "if x accepts"
+                  ]
+                }
+              },
+              {
+                "id": "start.s2.resolve",
+                "kind": "any",
+                "label": "resolve an opponent",
+                "children": [
+                  {
+                    "id": "start.s2.resolve-mention",
+                    "kind": "all",
+                    "label": "from @mention",
+                    "children": [
+                      {
+                        "id": "start.s2.mention",
+                        "kind": "predicate",
+                        "label": "genuine @mention",
+                        "pred": "genuineMention"
+                      },
+                      {
+                        "id": "start.s2.opp",
+                        "kind": "context",
+                        "label": "opponent = @mention",
+                        "pred": "resolveOpponent"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "start.s2.resolve-context",
+                    "kind": "context",
+                    "label": "from context",
+                    "pred": "resolveFromContext"
+                  }
+                ]
+              },
+              {
+                "id": "start.s2.noorg",
+                "kind": "predicate",
+                "label": "opponent is not the organizer (members never duel the organizer)",
+                "ruleId": "S-noorg",
+                "reason": "a member may not pair against the organizer — the D03 organizer-as-fighter rule",
+                "pred": "notOrganizerOpponent"
+              },
+              {
+                "id": "start.s2.pair",
+                "kind": "context",
+                "label": "pair author vs opponent",
+                "ruleId": "S2",
+                "patternId": "P2",
+                "strength": "strong",
+                "reason": "explicit duel acceptance",
+                "pred": "publishAuthorVsOpponent"
+              }
+            ]
+          },
+          {
+            "id": "start.s3-ctxin",
+            "kind": "all",
+            "label": "S3 · Contextual acceptance (\"I'm in\")",
+            "ruleId": "S3",
+            "patternId": "P3",
+            "strength": "strong",
+            "children": [
+              {
+                "id": "start.s3.short",
+                "kind": "thresholdRef",
+                "label": "is a short post",
+                "valuePred": "bodyLength",
+                "op": "<",
+                "ref": "shortPostChars"
+              },
+              {
+                "id": "start.s3.phrase",
+                "kind": "predicate",
+                "label": "says I'm in / up for it",
+                "pred": "containsAny",
+                "args": {
+                  "phrases": [
+                    "i'm in",
+                    "i am in",
+                    "i'm ready",
+                    "i'm up for it",
+                    "i am up for it",
+                    "i'm down",
+                    "let's do it",
+                    "let's duel",
+                    "let us duel"
+                  ]
+                }
+              },
+              {
+                "id": "start.s3.guard",
+                "kind": "predicate",
+                "label": "\"in\" is not a prepositional phrase",
+                "pred": "inPhraseGuard"
+              },
+              {
+                "id": "start.s3.nearby",
+                "kind": "predicate",
+                "label": "a nearby post carries duel language",
+                "pred": "nearbyDuelLanguage"
+              },
+              {
+                "id": "start.s3.resolve",
+                "kind": "any",
+                "label": "resolve an opponent",
+                "children": [
+                  {
+                    "id": "start.s3.resolve-mention",
+                    "kind": "all",
+                    "label": "from @mention",
+                    "children": [
+                      {
+                        "id": "start.s3.mention",
+                        "kind": "predicate",
+                        "label": "genuine @mention",
+                        "pred": "genuineMention"
+                      },
+                      {
+                        "id": "start.s3.opp",
+                        "kind": "context",
+                        "label": "opponent = @mention",
+                        "pred": "resolveOpponent"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "start.s3.resolve-context",
+                    "kind": "context",
+                    "label": "from context / nearby author",
+                    "pred": "resolveFromContext"
+                  }
+                ]
+              },
+              {
+                "id": "start.s3.noorg",
+                "kind": "predicate",
+                "label": "opponent is not the organizer (members never duel the organizer)",
+                "ruleId": "S-noorg",
+                "reason": "a member may not pair against the organizer — the D03 organizer-as-fighter rule",
+                "pred": "notOrganizerOpponent"
+              },
+              {
+                "id": "start.s3.pair",
+                "kind": "context",
+                "label": "pair author vs opponent",
+                "ruleId": "S3",
+                "patternId": "P3",
+                "strength": "strong",
+                "reason": "contextual acceptance forms a duel",
+                "pred": "publishAuthorVsOpponent"
+              }
+            ]
+          },
+          {
+            "id": "start.s4-directed",
+            "kind": "all",
+            "label": "S4 · Directed challenge",
+            "ruleId": "S4",
+            "patternId": "P14",
+            "strength": "strong",
+            "children": [
+              {
+                "id": "start.s4.member",
+                "kind": "predicate",
+                "label": "author is a member (not the organizer)",
+                "pred": "notOrganizer"
+              },
+              {
+                "id": "start.s4.mention",
+                "kind": "predicate",
+                "label": "genuine @mention",
+                "pred": "genuineMention"
+              },
+              {
+                "id": "start.s4.one",
+                "kind": "predicate",
+                "label": "exactly one opponent tagged",
+                "pred": "mentionCountIs",
+                "args": {
+                  "n": 1
+                }
+              },
+              {
+                "id": "start.s4.opp",
+                "kind": "context",
+                "label": "opponent = @mention",
+                "pred": "resolveOpponent"
+              },
+              {
+                "id": "start.s4.vocab",
+                "kind": "predicate",
+                "label": "duel vocabulary",
+                "pred": "duelVocab",
+                "args": {
+                  "words": [
+                    "duel",
+                    "challenge",
+                    "fight",
+                    "match"
+                  ]
+                }
+              },
+              {
+                "id": "start.s4.verb",
+                "kind": "predicate",
+                "label": "a challenge verb",
+                "pred": "containsAny",
+                "args": {
+                  "phrases": [
+                    "wanna",
+                    "want to",
+                    "shall we",
+                    "duel me",
+                    "fight me",
+                    "we can duel",
+                    "continue our duel",
+                    "up for a duel",
+                    "ready to duel",
+                    "can duel",
+                    "i seek a challenger",
+                    "seeking a challenge",
+                    "would like to participate",
+                    "available for a duel"
+                  ]
+                }
+              },
+              {
+                "id": "start.s4.noorg",
+                "kind": "predicate",
+                "label": "opponent is not the organizer (members never duel the organizer)",
+                "ruleId": "S-noorg",
+                "reason": "a member may not pair against the organizer — the D03 organizer-as-fighter rule",
+                "pred": "notOrganizerOpponent"
+              },
+              {
+                "id": "start.s4.pair",
+                "kind": "context",
+                "label": "pair author vs opponent",
+                "ruleId": "S4",
+                "patternId": "P14",
+                "strength": "strong",
+                "reason": "directed challenge to a named opponent",
+                "pred": "publishAuthorVsOpponent"
+              }
+            ]
+          },
+          {
+            "id": "start.s5-weak",
+            "kind": "all",
+            "label": "S5 · Mutual opening check-in (weak)",
+            "ruleId": "S5",
+            "patternId": "P5",
+            "weakOnly": true,
+            "children": [
+              {
+                "id": "start.s5.checkin",
+                "kind": "predicate",
+                "label": "is a check-in",
+                "pred": "isCheckin"
+              },
+              {
+                "id": "start.s5.short",
+                "kind": "thresholdRef",
+                "label": "is a terse post",
+                "valuePred": "bodyLength",
+                "op": "<",
+                "ref": "shortPostChars"
+              },
+              {
+                "id": "start.s5.mention",
+                "kind": "predicate",
+                "label": "genuine @mention",
+                "pred": "genuineMention"
+              },
+              {
+                "id": "start.s5.one",
+                "kind": "predicate",
+                "label": "exactly one opponent tagged",
+                "pred": "mentionCountIs",
+                "args": {
+                  "n": 1
+                }
+              },
+              {
+                "id": "start.s5.opp",
+                "kind": "context",
+                "label": "opponent = @mention",
+                "pred": "resolveOpponent"
+              },
+              {
+                "id": "start.s5.recip",
+                "kind": "context",
+                "label": "opponent reciprocates with their own check-in",
+                "pred": "checkinReciprocated"
+              },
+              {
+                "id": "start.s5.noorg",
+                "kind": "predicate",
+                "label": "opponent is not the organizer (members never duel the organizer)",
+                "ruleId": "S-noorg",
+                "reason": "a member may not pair against the organizer — the D03 organizer-as-fighter rule",
+                "pred": "notOrganizerOpponent"
+              },
+              {
+                "id": "start.s5.pair",
+                "kind": "context",
+                "label": "pair author vs opponent",
+                "ruleId": "S5",
+                "patternId": "P5",
+                "weakOnly": true,
+                "reason": "mutual opening check-in (weak — cannot supersede)",
+                "pred": "publishAuthorVsOpponent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "meta": {
+        "name": "end",
+        "group": "post",
+        "label": "END",
+        "eventKind": "end"
+      },
+      "shape": {
+        "id": "end.root",
+        "kind": "root",
+        "label": "END",
+        "mode": "firstMatch",
+        "children": [
+          {
+            "id": "end.veto-rulespost",
+            "kind": "predicate",
+            "label": "not the rules post #1",
+            "pred": "rulesPostVeto"
+          },
+          {
+            "id": "end.s7-draw",
+            "kind": "all",
+            "label": "S7 · Draw / no contest",
+            "ruleId": "S7",
+            "patternId": "P7",
+            "endType": "draw",
+            "reason": "draw / no contest declared",
+            "children": [
+              {
+                "id": "end.s7.phrase",
+                "kind": "predicate",
+                "label": "draw wording",
+                "endType": "draw",
+                "pred": "containsAny",
+                "args": {
+                  "phrases": [
+                    "call it a draw",
+                    "rule it a draw",
+                    "rule it a no contest",
+                    "it's a draw",
+                    "it is a draw",
+                    "no contest",
+                    "we both relapsed",
+                    "both relapsed",
+                    "we both lost",
+                    "call it a no contest"
+                  ]
+                }
+              },
+              {
+                "id": "end.s7.not-concede",
+                "kind": "predicate",
+                "label": "not actually a concession",
+                "pred": "notContainsAny",
+                "args": {
+                  "phrases": [
+                    "i forfeit",
+                    "i concede",
+                    "i admit my defeat"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "end.s8-default",
+            "kind": "all",
+            "label": "S8 · Win by default",
+            "ruleId": "S8",
+            "patternId": "P8",
+            "endType": "default-win",
+            "reason": "win by default declared",
+            "children": [
+              {
+                "id": "end.s8.phrase",
+                "kind": "predicate",
+                "label": "default-win wording",
+                "pred": "containsAny",
+                "args": {
+                  "phrases": [
+                    "win the duel by default",
+                    "won by default",
+                    "by default",
+                    "do i win"
+                  ]
+                }
+              },
+              {
+                "id": "end.s8.not-draw",
+                "kind": "predicate",
+                "label": "not a draw line",
+                "pred": "notContainsAny",
+                "args": {
+                  "phrases": [
+                    "no contest",
+                    "a draw"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "end.s6-concede",
+            "kind": "all",
+            "label": "S6 · Concession",
+            "ruleId": "S6",
+            "patternId": "P6",
+            "endType": "concede",
+            "reason": "concession declared",
+            "children": [
+              {
+                "id": "end.s6.phrase",
+                "kind": "predicate",
+                "label": "concede wording",
+                "pred": "containsAny",
+                "args": {
+                  "phrases": [
+                    "you win",
+                    "you won",
+                    "you are the winner",
+                    "you've won",
+                    "i lose",
+                    "i lost",
+                    "i forfeit",
+                    "i concede",
+                    "i admit my defeat",
+                    "victory is yours",
+                    "i give you the win",
+                    "i give you the victory",
+                    "this round goes to you",
+                    "this duel goes to you",
+                    "i'm out of the duel",
+                    "i lose the duel",
+                    "wins. i admit",
+                    " wins"
+                  ]
+                }
+              },
+              {
+                "id": "end.s6.guard",
+                "kind": "predicate",
+                "label": "negation guard clears",
+                "pred": "notContainsAny",
+                "args": {
+                  "phrases": [
+                    "not going to let you win",
+                    "n't let you win",
+                    "believe i win",
+                    "think i win",
+                    "hope i win",
+                    "suppose to relapse",
+                    "if i lose",
+                    "unless i lose",
+                    "dont you win",
+                    "don't you win"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "meta": {
+        "name": "checkin",
+        "group": "post",
+        "label": "CHECK-IN",
+        "eventKind": "checkin"
+      },
+      "shape": {
+        "id": "checkin.root",
+        "kind": "root",
+        "label": "CHECK-IN",
+        "mode": "firstMatch",
+        "children": [
+          {
+            "id": "checkin.veto-rulespost",
+            "kind": "predicate",
+            "label": "not the rules post #1",
+            "pred": "rulesPostVeto"
+          },
+          {
+            "id": "checkin.s16",
+            "kind": "all",
+            "label": "S16 · Streak check-in",
+            "ruleId": "S16",
+            "patternId": "P16",
+            "reason": "streak check-in",
+            "children": [
+              {
+                "id": "checkin.s16.marker",
+                "kind": "predicate",
+                "label": "opens with / contains a check-in marker",
+                "patternId": "P16",
+                "pred": "isCheckin"
+              },
+              {
+                "id": "checkin.s16.opp",
+                "kind": "any",
+                "label": "optional opponent from @mention",
+                "children": [
+                  {
+                    "id": "checkin.s16.opp-mention",
+                    "kind": "all",
+                    "label": "from a genuine @mention",
+                    "children": [
+                      {
+                        "id": "checkin.s16.mention",
+                        "kind": "predicate",
+                        "label": "genuine @mention",
+                        "pred": "genuineMention"
+                      },
+                      {
+                        "id": "checkin.s16.resolve",
+                        "kind": "context",
+                        "label": "opponent = @mention",
+                        "pred": "resolveOpponent"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "checkin.s16.opp-none",
+                    "kind": "predicate",
+                    "label": "no opponent (still a valid check-in)",
+                    "pred": "noOpponentRequired"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "meta": {
+        "name": "confession",
+        "group": "post",
+        "label": "CONFESSION",
+        "eventKind": "confession"
+      },
+      "shape": {
+        "id": "confession.root",
+        "kind": "root",
+        "label": "CONFESSION",
+        "mode": "firstMatch",
+        "children": [
+          {
+            "id": "confession.veto-rulespost",
+            "kind": "predicate",
+            "label": "not the rules post #1",
+            "pred": "rulesPostVeto"
+          },
+          {
+            "id": "confession.s10",
+            "kind": "all",
+            "label": "S10 · Relapse confession (signal)",
+            "ruleId": "S10",
+            "patternId": "P10",
+            "reason": "relapse confession (grace handling is decided in the lifecycle)",
+            "children": [
+              {
+                "id": "confession.s10.relapse",
+                "kind": "predicate",
+                "label": "relapse wording",
+                "patternId": "P10",
+                "pred": "containsAny",
+                "args": {
+                  "phrases": [
+                    "relapsed",
+                    "relapse",
+                    "reset my",
+                    "i have reset",
+                    "slipped",
+                    "broke my streak",
+                    "on my last chance",
+                    "broke the streak",
+                    "fell off"
+                  ]
+                }
+              },
+              {
+                "id": "confession.s10.no-concede",
+                "kind": "predicate",
+                "label": "does not also concede",
+                "pred": "notContainsAny",
+                "args": {
+                  "phrases": [
+                    "you win",
+                    "you won",
+                    " i forfeit",
+                    " i concede",
+                    "admit my defeat",
+                    " wins.",
+                    " wins ",
+                    "win i relapsed",
+                    "win, i relapsed"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "meta": {
+        "name": "proposal",
+        "group": "post",
+        "label": "PROPOSAL",
+        "eventKind": "proposal"
+      },
+      "shape": {
+        "id": "proposal.root",
+        "kind": "root",
+        "label": "PROPOSAL",
+        "mode": "firstMatch",
+        "children": [
+          {
+            "id": "proposal.veto-rulespost",
+            "kind": "predicate",
+            "label": "not the rules post #1",
+            "pred": "rulesPostVeto"
+          },
+          {
+            "id": "proposal.s15",
+            "kind": "all",
+            "label": "S15 · Open offer",
+            "ruleId": "S15",
+            "patternId": "P15",
+            "offer": true,
+            "children": [
+              {
+                "id": "proposal.s15.vocab",
+                "kind": "predicate",
+                "label": "duel vocabulary",
+                "pred": "duelVocab",
+                "args": {
+                  "words": [
+                    "duel",
+                    "challenge",
+                    "challange",
+                    "fight",
+                    "match"
+                  ]
+                }
+              },
+              {
+                "id": "proposal.s15.offer",
+                "kind": "predicate",
+                "label": "an open-offer phrase",
+                "pred": "containsAny",
+                "args": {
+                  "phrases": [
+                    "open for a duel",
+                    "open for a challange",
+                    "open for a challenge",
+                    "available for a duel",
+                    "available for a challenge",
+                    "i seek a challenger",
+                    "seeking a challenge",
+                    "looking for a duel",
+                    "would like to participate",
+                    "i am open for",
+                    "i'm open for",
+                    "up for a duel",
+                    "anyone want to duel"
+                  ]
+                }
+              },
+              {
+                "id": "proposal.s15.unresolvable",
+                "kind": "context",
+                "label": "no single resolvable opponent",
+                "ruleId": "S15",
+                "patternId": "P15",
+                "offer": true,
+                "reason": "open offer — recognised, but creates no duel on its own",
+                "pred": "opponentUnresolvable"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "silenceTree": {
+    "meta": {
+      "name": "silence",
+      "group": "post",
+      "label": "SILENCE",
+      "eventKind": "silence",
+      "context": "duel"
+    },
+    "shape": {
+      "id": "silence.root",
+      "kind": "root",
+      "label": "SILENCE (duel context)",
+      "mode": "firstMatch",
+      "children": [
+        {
+          "id": "silence.guard",
+          "kind": "guard",
+          "label": "duel is active at the edge",
+          "children": [
+            {
+              "id": "silence.active",
+              "kind": "predicate",
+              "label": "activeDuel",
+              "pred": "activeDuel"
+            }
+          ]
+        },
+        {
+          "id": "silence.s11",
+          "kind": "all",
+          "label": "S11 · Mutual silence no-contest",
+          "ruleId": "S11",
+          "patternId": "P11",
+          "endType": "mutual-silence",
+          "reason": "both fighters silent past the no-contest window",
+          "children": [
+            {
+              "id": "silence.s11.a-silent",
+              "kind": "thresholdRef",
+              "label": "days since first fighter silent > silenceBothDays",
+              "args": {
+                "side": "a"
+              },
+              "valuePred": "silenceDays",
+              "op": ">",
+              "ref": "silenceBothDays"
+            },
+            {
+              "id": "silence.s11.b-silent",
+              "kind": "thresholdRef",
+              "label": "days since second fighter silent > silenceBothDays",
+              "args": {
+                "side": "b"
+              },
+              "valuePred": "silenceDays",
+              "op": ">",
+              "ref": "silenceBothDays"
+            }
+          ]
+        },
+        {
+          "id": "silence.s9",
+          "kind": "any",
+          "label": "S9 · One-sided silence loss",
+          "ruleId": "S9",
+          "patternId": "P9",
+          "endType": "one-sided-silence",
+          "reason": "one fighter went silent; the other wins by silence",
+          "children": [
+            {
+              "id": "silence.s9.a-silent",
+              "kind": "all",
+              "label": "first fighter silent, second active",
+              "children": [
+                {
+                  "id": "silence.s9.a-gt",
+                  "kind": "thresholdRef",
+                  "label": "days since first fighter silent > silenceOneSidedDays",
+                  "args": {
+                    "side": "a"
+                  },
+                  "valuePred": "silenceDays",
+                  "op": ">",
+                  "ref": "silenceOneSidedDays"
+                },
+                {
+                  "id": "silence.s9.a-active",
+                  "kind": "thresholdRef",
+                  "label": "days since second fighter still active (<= silenceOneSidedDays)",
+                  "args": {
+                    "side": "b"
+                  },
+                  "valuePred": "silenceDays",
+                  "op": "<=",
+                  "ref": "silenceOneSidedDays"
+                },
+                {
+                  "id": "silence.s9.a-winner",
+                  "kind": "context",
+                  "label": "second fighter wins",
+                  "pred": "silenceWinner",
+                  "args": {
+                    "silentSide": "a"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "silence.s9.b-silent",
+              "kind": "all",
+              "label": "second fighter silent, first active",
+              "children": [
+                {
+                  "id": "silence.s9.b-gt",
+                  "kind": "thresholdRef",
+                  "label": "days since second fighter silent > silenceOneSidedDays",
+                  "args": {
+                    "side": "b"
+                  },
+                  "valuePred": "silenceDays",
+                  "op": ">",
+                  "ref": "silenceOneSidedDays"
+                },
+                {
+                  "id": "silence.s9.b-active",
+                  "kind": "thresholdRef",
+                  "label": "days since first fighter still active (<= silenceOneSidedDays)",
+                  "args": {
+                    "side": "a"
+                  },
+                  "valuePred": "silenceDays",
+                  "op": "<=",
+                  "ref": "silenceOneSidedDays"
+                },
+                {
+                  "id": "silence.s9.b-winner",
+                  "kind": "context",
+                  "label": "first fighter wins",
+                  "pred": "silenceWinner",
+                  "args": {
+                    "silentSide": "b"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "lifecycleTree": {
+    "meta": {
+      "name": "duel-transition",
+      "group": "lifecycle",
+      "label": "DUEL LIFECYCLE"
+    },
+    "shape": {
+      "id": "lc.root",
+      "kind": "root",
+      "label": "DUEL LIFECYCLE",
+      "mode": "firstMatch",
+      "children": [
+        {
+          "id": "lc.start",
+          "kind": "branch",
+          "label": "START transition",
+          "children": [
+            {
+              "id": "lc.start.create",
+              "kind": "all",
+              "label": "create — both fighters free",
+              "ruleId": "L-create",
+              "action": "create",
+              "reason": "a fresh pairing forms a duel",
+              "children": [
+                {
+                  "id": "lc.start.create.kind",
+                  "kind": "predicate",
+                  "label": "is a start event",
+                  "pred": "eventKindIs",
+                  "args": {
+                    "kind": "start"
+                  }
+                },
+                {
+                  "id": "lc.start.create.free",
+                  "kind": "predicate",
+                  "label": "both fighters free",
+                  "pred": "bothParticipantsFree"
+                }
+              ]
+            },
+            {
+              "id": "lc.start.supersede",
+              "kind": "all",
+              "label": "supersede — strong start, one fighter busy elsewhere",
+              "ruleId": "L-supersede",
+              "patternId": "P13",
+              "action": "supersede",
+              "reason": "a strong start supersedes a prior duel to a no-contest",
+              "children": [
+                {
+                  "id": "lc.start.sup.kind",
+                  "kind": "predicate",
+                  "label": "is a start event",
+                  "pred": "eventKindIs",
+                  "args": {
+                    "kind": "start"
+                  }
+                },
+                {
+                  "id": "lc.start.sup.strong",
+                  "kind": "predicate",
+                  "label": "a strong start",
+                  "pred": "startIsStrong"
+                },
+                {
+                  "id": "lc.start.sup.candidate",
+                  "kind": "context",
+                  "label": "find the duel to supersede",
+                  "pred": "supersedeCandidate"
+                }
+              ]
+            },
+            {
+              "id": "lc.start.reject-weak",
+              "kind": "all",
+              "label": "reject-weak — weak start while a fighter is busy",
+              "ruleId": "L-reject-weak",
+              "action": "reject-weak",
+              "reason": "a weak start may not displace an active duel",
+              "children": [
+                {
+                  "id": "lc.start.rw.kind",
+                  "kind": "predicate",
+                  "label": "is a start event",
+                  "pred": "eventKindIs",
+                  "args": {
+                    "kind": "start"
+                  }
+                },
+                {
+                  "id": "lc.start.rw.weak",
+                  "kind": "predicate",
+                  "label": "a weak-only start",
+                  "pred": "startIsWeak"
+                },
+                {
+                  "id": "lc.start.rw.busy",
+                  "kind": "predicate",
+                  "label": "one side already holds an active duel",
+                  "pred": "rejectWeakWhenBusy"
+                }
+              ]
+            },
+            {
+              "id": "lc.start.reject",
+              "kind": "all",
+              "label": "reject — no valid transition for this start",
+              "ruleId": "L-reject",
+              "action": "reject",
+              "reason": "start does not change the board (already paired, or nothing to supersede)",
+              "children": [
+                {
+                  "id": "lc.start.rej.kind",
+                  "kind": "predicate",
+                  "label": "is a start event",
+                  "pred": "eventKindIs",
+                  "args": {
+                    "kind": "start"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lc.checkin",
+          "kind": "all",
+          "label": "CHECK-IN transition",
+          "ruleId": "L-checkin",
+          "action": "checkin-update",
+          "reason": "update the duel's last check-in for this fighter",
+          "children": [
+            {
+              "id": "lc.checkin.kind",
+              "kind": "predicate",
+              "label": "is a check-in event",
+              "pred": "eventKindIs",
+              "args": {
+                "kind": "checkin"
+              }
+            },
+            {
+              "id": "lc.checkin.duel",
+              "kind": "context",
+              "label": "attach the author's active duel",
+              "pred": "attachAuthorDuel"
+            }
+          ]
+        },
+        {
+          "id": "lc.end",
+          "kind": "all",
+          "label": "END transition",
+          "ruleId": "L-end",
+          "action": "end",
+          "reason": "close the duel with the signalled outcome",
+          "children": [
+            {
+              "id": "lc.end.kind",
+              "kind": "predicate",
+              "label": "is an end event",
+              "pred": "eventKindIs",
+              "args": {
+                "kind": "end"
+              }
+            },
+            {
+              "id": "lc.end.duel",
+              "kind": "context",
+              "label": "attach the author's active duel",
+              "pred": "attachAuthorDuel"
+            },
+            {
+              "id": "lc.end.counterpart",
+              "kind": "any",
+              "label": "a named opponent must be the counterpart",
+              "children": [
+                {
+                  "id": "lc.end.counterpart.check",
+                  "kind": "all",
+                  "label": "opponent named and matches the duel",
+                  "children": [
+                    {
+                      "id": "lc.end.names-opp",
+                      "kind": "predicate",
+                      "label": "event names an opponent",
+                      "pred": "namesOpponent"
+                    },
+                    {
+                      "id": "lc.end.counter",
+                      "kind": "predicate",
+                      "label": "named opponent is the duel counterpart",
+                      "pred": "opponentIsCounterpart"
+                    }
+                  ]
+                },
+                {
+                  "id": "lc.end.counterpart.none",
+                  "kind": "not",
+                  "label": "event names no opponent",
+                  "children": [
+                    {
+                      "id": "lc.end.names-opp2",
+                      "kind": "predicate",
+                      "label": "event names an opponent",
+                      "pred": "namesOpponent"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lc.confession",
+          "kind": "branch",
+          "label": "CONFESSION transition",
+          "children": [
+            {
+              "id": "lc.conf.grace",
+              "kind": "all",
+              "label": "grace-restart — relapse inside the grace window, restarts left",
+              "ruleId": "L-grace",
+              "patternId": "P10",
+              "action": "grace-restart",
+              "reason": "grace restart: the day counter resets, the duel continues",
+              "children": [
+                {
+                  "id": "lc.conf.grace.kind",
+                  "kind": "predicate",
+                  "label": "is a confession event",
+                  "pred": "eventKindIs",
+                  "args": {
+                    "kind": "confession"
+                  }
+                },
+                {
+                  "id": "lc.conf.grace.duel",
+                  "kind": "context",
+                  "label": "attach the author's active duel",
+                  "pred": "attachAuthorDuel"
+                },
+                {
+                  "id": "lc.conf.grace.within",
+                  "kind": "thresholdRef",
+                  "label": "within the grace window",
+                  "valuePred": "daysSinceStart",
+                  "op": "<=",
+                  "ref": "graceWindowDays"
+                },
+                {
+                  "id": "lc.conf.grace.left",
+                  "kind": "thresholdRef",
+                  "label": "a restart is still owed",
+                  "valuePred": "restartsUsed",
+                  "op": "<",
+                  "ref": "maxRestarts"
+                }
+              ]
+            },
+            {
+              "id": "lc.conf.exhaust",
+              "kind": "all",
+              "label": "grace-exhaustion — relapse inside the window, no restarts left",
+              "ruleId": "L-exhaustion",
+              "patternId": "P12",
+              "action": "grace-exhaustion",
+              "endType": "restart-exhaustion",
+              "reason": "restart exhaustion: the confessor loses",
+              "children": [
+                {
+                  "id": "lc.conf.ex.kind",
+                  "kind": "predicate",
+                  "label": "is a confession event",
+                  "pred": "eventKindIs",
+                  "args": {
+                    "kind": "confession"
+                  }
+                },
+                {
+                  "id": "lc.conf.ex.duel",
+                  "kind": "context",
+                  "label": "attach the author's active duel",
+                  "pred": "attachAuthorDuel"
+                },
+                {
+                  "id": "lc.conf.ex.within",
+                  "kind": "thresholdRef",
+                  "label": "within the grace window",
+                  "valuePred": "daysSinceStart",
+                  "op": "<=",
+                  "ref": "graceWindowDays"
+                },
+                {
+                  "id": "lc.conf.ex.none",
+                  "kind": "thresholdRef",
+                  "label": "all restarts used",
+                  "valuePred": "restartsUsed",
+                  "op": "<=",
+                  "ref": "maxRestarts"
+                }
+              ]
+            },
+            {
+              "id": "lc.conf.expiry",
+              "kind": "all",
+              "label": "grace-expiry-loss — relapse declared after the grace window",
+              "ruleId": "L-expiry",
+              "patternId": "P17",
+              "action": "grace-expiry-loss",
+              "endType": "grace-expiry",
+              "reason": "grace window closed: the declaring fighter concedes",
+              "children": [
+                {
+                  "id": "lc.conf.exp.kind",
+                  "kind": "predicate",
+                  "label": "is a confession event",
+                  "pred": "eventKindIs",
+                  "args": {
+                    "kind": "confession"
+                  }
+                },
+                {
+                  "id": "lc.conf.exp.duel",
+                  "kind": "context",
+                  "label": "attach the author's active duel",
+                  "pred": "attachAuthorDuel"
+                },
+                {
+                  "id": "lc.conf.exp.past",
+                  "kind": "thresholdRef",
+                  "label": "past the grace window",
+                  "valuePred": "daysSinceStart",
+                  "op": ">",
+                  "ref": "graceWindowDays"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

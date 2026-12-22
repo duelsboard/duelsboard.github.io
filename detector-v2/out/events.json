@@ -1,0 +1,2370 @@
+{
+  "window": {
+    "pages": 4,
+    "corpusPosts": 80,
+    "windowPosts": 80,
+    "edgeNumber": 80,
+    "edgeId": 3790048,
+    "edgeTimestamp": "2024-05-13T17:29:53-0400"
+  },
+  "signals": [
+    {
+      "kind": "checkin",
+      "postNumber": 2,
+      "page": 1,
+      "author": "Simorgh",
+      "opponent": "Ūruz",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "checkin",
+        "Ūruz",
+        "ZenMode"
+      ],
+      "epoch": 1714342771,
+      "timestamp": "2024-04-28T18:19:31-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "start",
+      "postNumber": 4,
+      "page": 1,
+      "author": "Ūruz",
+      "opponent": "Simorgh",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": true,
+      "offer": null,
+      "ruleId": "S5",
+      "patternId": "P5",
+      "reason": "pair: Ūruz vs Simorgh",
+      "evidence": [
+        "checking in",
+        "Simorgh"
+      ],
+      "epoch": 1714367486,
+      "timestamp": "2024-04-29T01:11:26-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 4,
+      "page": 1,
+      "author": "Ūruz",
+      "opponent": "Simorgh",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Simorgh"
+      ],
+      "epoch": 1714367486,
+      "timestamp": "2024-04-29T01:11:26-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 5,
+      "page": 1,
+      "author": "timonk",
+      "opponent": "ZenMode",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "day ",
+        "ZenMode"
+      ],
+      "epoch": 1714370971,
+      "timestamp": "2024-04-29T02:09:31-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 7,
+      "page": 1,
+      "author": "Simorgh",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checkin"
+      ],
+      "epoch": 1714429979,
+      "timestamp": "2024-04-29T18:32:59-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 8,
+      "page": 1,
+      "author": "Goodstreak",
+      "opponent": "ZenMode",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "day ",
+        "ZenMode",
+        "timonk"
+      ],
+      "epoch": 1714451271,
+      "timestamp": "2024-04-30T00:27:51-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "proposal",
+      "postNumber": 8,
+      "page": 1,
+      "author": "Goodstreak",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": true,
+      "ruleId": "S15",
+      "patternId": "P15",
+      "reason": "2 opponents tagged, ambiguous",
+      "evidence": [
+        "duel",
+        "match",
+        "open for a duel",
+        "i'm open for"
+      ],
+      "epoch": 1714451271,
+      "timestamp": "2024-04-30T00:27:51-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 10,
+      "page": 1,
+      "author": "Ūruz",
+      "opponent": "Simorgh",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Simorgh"
+      ],
+      "epoch": 1714503056,
+      "timestamp": "2024-04-30T14:50:56-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "start",
+      "postNumber": 11,
+      "page": 1,
+      "author": "voltex",
+      "opponent": "Kn0wbie",
+      "participants": [
+        "voltex",
+        "Kn0wbie"
+      ],
+      "endType": null,
+      "strength": "strong",
+      "strong": true,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S4",
+      "patternId": "P14",
+      "reason": "pair: voltex vs Kn0wbie",
+      "evidence": [
+        "Kn0wbie",
+        "duel",
+        "wanna",
+        "continue our duel"
+      ],
+      "epoch": 1714518814,
+      "timestamp": "2024-04-30T19:13:34-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 12,
+      "page": 1,
+      "author": "Kn0wbie",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "checkin"
+      ],
+      "epoch": 1714541539,
+      "timestamp": "2024-05-01T01:32:19-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 13,
+      "page": 1,
+      "author": "Ūruz",
+      "opponent": "Simorgh",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Simorgh"
+      ],
+      "epoch": 1714558697,
+      "timestamp": "2024-05-01T06:18:17-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "start",
+      "postNumber": 14,
+      "page": 1,
+      "author": "Simorgh",
+      "opponent": "Ūruz",
+      "participants": [
+        "Simorgh",
+        "Ūruz"
+      ],
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": true,
+      "offer": null,
+      "ruleId": "S5",
+      "patternId": "P5",
+      "reason": "pair: Simorgh vs Ūruz",
+      "evidence": [
+        "checking in",
+        "Ūruz"
+      ],
+      "epoch": 1714599276,
+      "timestamp": "2024-05-01T17:34:36-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 14,
+      "page": 1,
+      "author": "Simorgh",
+      "opponent": "Ūruz",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Ūruz"
+      ],
+      "epoch": 1714599276,
+      "timestamp": "2024-05-01T17:34:36-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 15,
+      "page": 1,
+      "author": "ZenMode",
+      "opponent": "timonk",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "day ",
+        "timonk"
+      ],
+      "epoch": 1714601925,
+      "timestamp": "2024-05-01T18:18:45-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 18,
+      "page": 1,
+      "author": "Kn0wbie",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in"
+      ],
+      "epoch": 1714626745,
+      "timestamp": "2024-05-02T01:12:25-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 20,
+      "page": 1,
+      "author": "Goodstreak",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "checkin"
+      ],
+      "epoch": 1714630575,
+      "timestamp": "2024-05-02T02:16:15-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 21,
+      "page": 2,
+      "author": "Ūruz",
+      "opponent": "Simorgh",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Simorgh"
+      ],
+      "epoch": 1714636862,
+      "timestamp": "2024-05-02T04:01:02-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 23,
+      "page": 2,
+      "author": "voltex",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "check in"
+      ],
+      "epoch": 1714679857,
+      "timestamp": "2024-05-02T15:57:37-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 24,
+      "page": 2,
+      "author": "Simorgh",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in"
+      ],
+      "epoch": 1714682265,
+      "timestamp": "2024-05-02T16:37:45-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 25,
+      "page": 2,
+      "author": "Goodstreak",
+      "opponent": "ZenMode",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "checkin",
+        "ZenMode"
+      ],
+      "epoch": 1714711795,
+      "timestamp": "2024-05-03T00:49:55-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 26,
+      "page": 2,
+      "author": "ZenMode",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "check-in"
+      ],
+      "epoch": 1714737182,
+      "timestamp": "2024-05-03T07:53:02-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "start",
+      "postNumber": 27,
+      "page": 2,
+      "author": "ZenMode",
+      "opponent": null,
+      "participants": [
+        "KOmega",
+        "timonk"
+      ],
+      "endType": null,
+      "strength": "strong",
+      "strong": true,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S1",
+      "patternId": "P1",
+      "reason": "commission pair from vs-line: KOmega vs timonk",
+      "evidence": [
+        " vs ",
+        "begins"
+      ],
+      "epoch": 1714737215,
+      "timestamp": "2024-05-03T07:53:35-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 28,
+      "page": 2,
+      "author": "Ūruz",
+      "opponent": "Simorgh",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Simorgh"
+      ],
+      "epoch": 1714746207,
+      "timestamp": "2024-05-03T10:23:27-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 29,
+      "page": 2,
+      "author": "Simorgh",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checkin"
+      ],
+      "epoch": 1714774708,
+      "timestamp": "2024-05-03T18:18:28-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 31,
+      "page": 2,
+      "author": "Goodstreak",
+      "opponent": "ZenMode",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "check-in",
+        "ZenMode"
+      ],
+      "epoch": 1714799129,
+      "timestamp": "2024-05-04T01:05:29-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 32,
+      "page": 2,
+      "author": "Ūruz",
+      "opponent": "Simorgh",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Simorgh"
+      ],
+      "epoch": 1714801909,
+      "timestamp": "2024-05-04T01:51:49-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "proposal",
+      "postNumber": 33,
+      "page": 2,
+      "author": "Lou Bloom",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": true,
+      "ruleId": "S15",
+      "patternId": "P15",
+      "reason": "no @mentioned opponent — an open invitation",
+      "evidence": [
+        "challenge",
+        "i seek a challenger"
+      ],
+      "epoch": 1714802290,
+      "timestamp": "2024-05-04T01:58:10-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 34,
+      "page": 2,
+      "author": "Simorgh",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in"
+      ],
+      "epoch": 1714812315,
+      "timestamp": "2024-05-04T04:45:15-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "start",
+      "postNumber": 40,
+      "page": 2,
+      "author": "ZenMode",
+      "opponent": null,
+      "participants": [
+        "Lou Bloom",
+        "Toni7"
+      ],
+      "endType": null,
+      "strength": "strong",
+      "strong": true,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S1",
+      "patternId": "P1",
+      "reason": "commission pair from @mentions: Lou Bloom vs Toni7",
+      "evidence": [
+        "commissioned",
+        "commission",
+        " vs "
+      ],
+      "epoch": 1714854224,
+      "timestamp": "2024-05-04T16:23:44-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 41,
+      "page": 3,
+      "author": "Ūruz",
+      "opponent": "Simorgh",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Simorgh"
+      ],
+      "epoch": 1714888163,
+      "timestamp": "2024-05-05T01:49:23-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 42,
+      "page": 3,
+      "author": "Lou Bloom",
+      "opponent": "Toni7",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Toni7"
+      ],
+      "epoch": 1714892565,
+      "timestamp": "2024-05-05T03:02:45-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 43,
+      "page": 3,
+      "author": "Toni7",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in"
+      ],
+      "epoch": 1714896023,
+      "timestamp": "2024-05-05T04:00:23-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 44,
+      "page": 3,
+      "author": "Simorgh",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in"
+      ],
+      "epoch": 1714902416,
+      "timestamp": "2024-05-05T05:46:56-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "proposal",
+      "postNumber": 45,
+      "page": 3,
+      "author": "KingPiece",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": true,
+      "ruleId": "S15",
+      "patternId": "P15",
+      "reason": "no @mentioned opponent — an open invitation",
+      "evidence": [
+        "duel",
+        "available for a duel"
+      ],
+      "epoch": 1714974100,
+      "timestamp": "2024-05-06T01:41:40-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "start",
+      "postNumber": 47,
+      "page": 3,
+      "author": "ZenMode",
+      "opponent": null,
+      "participants": [
+        "KingPiece",
+        "Polemistes"
+      ],
+      "endType": null,
+      "strength": "strong",
+      "strong": true,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S1",
+      "patternId": "P1",
+      "reason": "commission pair from @mentions: KingPiece vs Polemistes",
+      "evidence": [
+        "commissioned",
+        "commission",
+        " vs "
+      ],
+      "epoch": 1715012122,
+      "timestamp": "2024-05-06T12:15:22-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 48,
+      "page": 3,
+      "author": "Polemistes",
+      "opponent": "KingPiece",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "check in",
+        "KingPiece"
+      ],
+      "epoch": 1715058011,
+      "timestamp": "2024-05-07T01:00:11-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 49,
+      "page": 3,
+      "author": "Ūruz",
+      "opponent": "Simorgh",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Simorgh"
+      ],
+      "epoch": 1715058241,
+      "timestamp": "2024-05-07T01:04:01-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 50,
+      "page": 3,
+      "author": "Lou Bloom",
+      "opponent": "Toni7",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Toni7"
+      ],
+      "epoch": 1715058542,
+      "timestamp": "2024-05-07T01:09:02-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "confession",
+      "postNumber": 51,
+      "page": 3,
+      "author": "ZenMode",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S10",
+      "patternId": "P10",
+      "reason": "relapse confession (grace handling is decided in the lifecycle)",
+      "evidence": [
+        "relapsed",
+        "relapse",
+        "on my last chance"
+      ],
+      "epoch": 1715067240,
+      "timestamp": "2024-05-07T03:34:00-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 53,
+      "page": 3,
+      "author": "Goodstreak",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "check-in"
+      ],
+      "epoch": 1715071233,
+      "timestamp": "2024-05-07T04:40:33-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 55,
+      "page": 3,
+      "author": "Toni7",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in"
+      ],
+      "epoch": 1715104838,
+      "timestamp": "2024-05-07T14:00:38-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "start",
+      "postNumber": 58,
+      "page": 3,
+      "author": "Simorgh",
+      "opponent": "Ūruz",
+      "participants": [
+        "Simorgh",
+        "Ūruz"
+      ],
+      "endType": null,
+      "strength": "strong",
+      "strong": true,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S4",
+      "patternId": "P14",
+      "reason": "pair: Simorgh vs Ūruz",
+      "evidence": [
+        "Ūruz",
+        "duel",
+        "we can duel",
+        "can duel"
+      ],
+      "epoch": 1715269413,
+      "timestamp": "2024-05-09T11:43:33-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "end",
+      "postNumber": 58,
+      "page": 3,
+      "author": "Simorgh",
+      "opponent": null,
+      "participants": null,
+      "endType": "concede",
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S6",
+      "patternId": "P6",
+      "reason": "concession declared",
+      "evidence": [
+        "wins. i admit",
+        " wins"
+      ],
+      "epoch": 1715269413,
+      "timestamp": "2024-05-09T11:43:33-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "proposal",
+      "postNumber": 59,
+      "page": 3,
+      "author": "Goodstreak",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": true,
+      "ruleId": "S15",
+      "patternId": "P15",
+      "reason": "no @mentioned opponent — an open invitation",
+      "evidence": [
+        "duel",
+        "up for a duel"
+      ],
+      "epoch": 1715276016,
+      "timestamp": "2024-05-09T13:33:36-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "start",
+      "postNumber": 60,
+      "page": 3,
+      "author": "Lou Bloom",
+      "opponent": "Toni7",
+      "participants": [
+        "Lou Bloom",
+        "Toni7"
+      ],
+      "endType": null,
+      "strength": "strong",
+      "strong": true,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S4",
+      "patternId": "P14",
+      "reason": "pair: Lou Bloom vs Toni7",
+      "evidence": [
+        "Toni7",
+        "challenge",
+        "seeking a challenge"
+      ],
+      "epoch": 1715316665,
+      "timestamp": "2024-05-10T00:51:05-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "end",
+      "postNumber": 60,
+      "page": 3,
+      "author": "Lou Bloom",
+      "opponent": null,
+      "participants": null,
+      "endType": "concede",
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S6",
+      "patternId": "P6",
+      "reason": "concession declared",
+      "evidence": [
+        "you won"
+      ],
+      "epoch": 1715316665,
+      "timestamp": "2024-05-10T00:51:05-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "start",
+      "postNumber": 61,
+      "page": 4,
+      "author": "Simorgh",
+      "opponent": "Lou Bloom",
+      "participants": [
+        "Simorgh",
+        "Lou Bloom"
+      ],
+      "endType": null,
+      "strength": "strong",
+      "strong": true,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S3",
+      "patternId": "P3",
+      "reason": "pair: Simorgh vs Lou Bloom",
+      "evidence": [
+        "i'm up for it"
+      ],
+      "epoch": 1715331935,
+      "timestamp": "2024-05-10T05:05:35-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "end",
+      "postNumber": 62,
+      "page": 4,
+      "author": "Toni7",
+      "opponent": null,
+      "participants": null,
+      "endType": "concede",
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S6",
+      "patternId": "P6",
+      "reason": "concession declared",
+      "evidence": [
+        "you won"
+      ],
+      "epoch": 1715344744,
+      "timestamp": "2024-05-10T08:39:04-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "end",
+      "postNumber": 63,
+      "page": 4,
+      "author": "Lou Bloom",
+      "opponent": null,
+      "participants": null,
+      "endType": "draw",
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S7",
+      "patternId": "P7",
+      "reason": "draw / no contest declared",
+      "evidence": [
+        "call it a draw"
+      ],
+      "epoch": 1715350053,
+      "timestamp": "2024-05-10T10:07:33-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 64,
+      "page": 4,
+      "author": "Simorgh",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in"
+      ],
+      "epoch": 1715368125,
+      "timestamp": "2024-05-10T15:08:45-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "end",
+      "postNumber": 66,
+      "page": 4,
+      "author": "ZenMode",
+      "opponent": null,
+      "participants": null,
+      "endType": "concede",
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S6",
+      "patternId": "P6",
+      "reason": "concession declared",
+      "evidence": [
+        "you win"
+      ],
+      "epoch": 1715409573,
+      "timestamp": "2024-05-11T02:39:33-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 66,
+      "page": 4,
+      "author": "ZenMode",
+      "opponent": "Goodstreak",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "day ",
+        "Goodstreak"
+      ],
+      "epoch": 1715409573,
+      "timestamp": "2024-05-11T02:39:33-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 69,
+      "page": 4,
+      "author": "Simorgh",
+      "opponent": "Goodstreak",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Goodstreak"
+      ],
+      "epoch": 1715421905,
+      "timestamp": "2024-05-11T06:05:05-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 70,
+      "page": 4,
+      "author": "timonk",
+      "opponent": "KOmega",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "check in",
+        "KOmega"
+      ],
+      "epoch": 1715421943,
+      "timestamp": "2024-05-11T06:05:43-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 71,
+      "page": 4,
+      "author": "voltex",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "check in",
+        "checking in",
+        "checkin"
+      ],
+      "epoch": 1715461561,
+      "timestamp": "2024-05-11T17:06:01-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 74,
+      "page": 4,
+      "author": "Simorgh",
+      "opponent": "Goodstreak",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Goodstreak"
+      ],
+      "epoch": 1715503068,
+      "timestamp": "2024-05-12T04:37:48-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "proposal",
+      "postNumber": 75,
+      "page": 4,
+      "author": "Toni7",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": true,
+      "ruleId": "S15",
+      "patternId": "P15",
+      "reason": "no @mentioned opponent — an open invitation",
+      "evidence": [
+        "challange",
+        "open for a challange",
+        "i'm open for"
+      ],
+      "epoch": 1715528858,
+      "timestamp": "2024-05-12T11:47:38-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 76,
+      "page": 4,
+      "author": "Goodstreak",
+      "opponent": null,
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in"
+      ],
+      "epoch": 1715533547,
+      "timestamp": "2024-05-12T13:05:47-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 77,
+      "page": 4,
+      "author": "Kn0wbie",
+      "opponent": "voltex",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checkin",
+        "voltex"
+      ],
+      "epoch": 1715548180,
+      "timestamp": "2024-05-12T17:09:40-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "start",
+      "postNumber": 78,
+      "page": 4,
+      "author": "Goodstreak",
+      "opponent": "Simorgh",
+      "participants": [
+        "Goodstreak",
+        "Simorgh"
+      ],
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": true,
+      "offer": null,
+      "ruleId": "S5",
+      "patternId": "P5",
+      "reason": "pair: Goodstreak vs Simorgh",
+      "evidence": [
+        "checking in",
+        "Simorgh"
+      ],
+      "epoch": 1715611379,
+      "timestamp": "2024-05-13T10:42:59-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 78,
+      "page": 4,
+      "author": "Goodstreak",
+      "opponent": "Simorgh",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Simorgh"
+      ],
+      "epoch": 1715611379,
+      "timestamp": "2024-05-13T10:42:59-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "start",
+      "postNumber": 79,
+      "page": 4,
+      "author": "Simorgh",
+      "opponent": "Goodstreak",
+      "participants": [
+        "Simorgh",
+        "Goodstreak"
+      ],
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": true,
+      "offer": null,
+      "ruleId": "S5",
+      "patternId": "P5",
+      "reason": "pair: Simorgh vs Goodstreak",
+      "evidence": [
+        "checking in",
+        "Goodstreak"
+      ],
+      "epoch": 1715623651,
+      "timestamp": "2024-05-13T14:07:31-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 79,
+      "page": 4,
+      "author": "Simorgh",
+      "opponent": "Goodstreak",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "Goodstreak"
+      ],
+      "epoch": 1715623651,
+      "timestamp": "2024-05-13T14:07:31-0400",
+      "windowEdge": false
+    },
+    {
+      "kind": "checkin",
+      "postNumber": 80,
+      "page": 4,
+      "author": "Polemistes",
+      "opponent": "KingPiece",
+      "participants": null,
+      "endType": null,
+      "strength": null,
+      "strong": false,
+      "weakOnly": null,
+      "offer": null,
+      "ruleId": "S16",
+      "patternId": "P16",
+      "reason": "streak check-in",
+      "evidence": [
+        "checking in",
+        "KingPiece"
+      ],
+      "epoch": 1715635793,
+      "timestamp": "2024-05-13T17:29:53-0400",
+      "windowEdge": true
+    }
+  ],
+  "lifecycle": [
+    {
+      "postNumber": 2,
+      "kind": "checkin",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 4,
+      "kind": "start",
+      "action": "create",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "duel formed"
+    },
+    {
+      "postNumber": 4,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 5,
+      "kind": "checkin",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 7,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 8,
+      "kind": "checkin",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 10,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 11,
+      "kind": "start",
+      "action": "create",
+      "duelId": "V02",
+      "participants": [
+        "voltex",
+        "Kn0wbie"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "duel formed"
+    },
+    {
+      "postNumber": 12,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V02",
+      "participants": [
+        "voltex",
+        "Kn0wbie"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 13,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 14,
+      "kind": "start",
+      "action": "reject-weak",
+      "duelId": null,
+      "participants": [
+        "Simorgh",
+        "Ūruz"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "a weak start may not displace an active duel"
+    },
+    {
+      "postNumber": 14,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 15,
+      "kind": "checkin",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 18,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V02",
+      "participants": [
+        "voltex",
+        "Kn0wbie"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 20,
+      "kind": "checkin",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 21,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 23,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V02",
+      "participants": [
+        "voltex",
+        "Kn0wbie"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 24,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 25,
+      "kind": "checkin",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 26,
+      "kind": "checkin",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 27,
+      "kind": "start",
+      "action": "create",
+      "duelId": "V03",
+      "participants": [
+        "KOmega",
+        "timonk"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "duel formed"
+    },
+    {
+      "postNumber": 28,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 29,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 31,
+      "kind": "checkin",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 32,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 34,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 40,
+      "kind": "start",
+      "action": "create",
+      "duelId": "V04",
+      "participants": [
+        "Lou Bloom",
+        "Toni7"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "duel formed"
+    },
+    {
+      "postNumber": 41,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 42,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V04",
+      "participants": [
+        "Lou Bloom",
+        "Toni7"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 43,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V04",
+      "participants": [
+        "Lou Bloom",
+        "Toni7"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 44,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 47,
+      "kind": "start",
+      "action": "create",
+      "duelId": "V05",
+      "participants": [
+        "KingPiece",
+        "Polemistes"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "duel formed"
+    },
+    {
+      "postNumber": 48,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V05",
+      "participants": [
+        "KingPiece",
+        "Polemistes"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 49,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 50,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V04",
+      "participants": [
+        "Lou Bloom",
+        "Toni7"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 51,
+      "kind": "confession",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 53,
+      "kind": "checkin",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 55,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V04",
+      "participants": [
+        "Lou Bloom",
+        "Toni7"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 58,
+      "kind": "start",
+      "action": "reject",
+      "duelId": null,
+      "participants": [
+        "Simorgh",
+        "Ūruz"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "start does not change the board (already paired, or nothing to supersede)"
+    },
+    {
+      "postNumber": 58,
+      "kind": "end",
+      "action": "end",
+      "duelId": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "winner": "Ūruz",
+      "endType": "concede",
+      "reason": "closed by Simorgh"
+    },
+    {
+      "postNumber": 60,
+      "kind": "start",
+      "action": "reject",
+      "duelId": null,
+      "participants": [
+        "Lou Bloom",
+        "Toni7"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "start does not change the board (already paired, or nothing to supersede)"
+    },
+    {
+      "postNumber": 60,
+      "kind": "end",
+      "action": "end",
+      "duelId": "V04",
+      "participants": [
+        "Lou Bloom",
+        "Toni7"
+      ],
+      "winner": "Toni7",
+      "endType": "concede",
+      "reason": "closed by Lou Bloom"
+    },
+    {
+      "postNumber": 61,
+      "kind": "start",
+      "action": "create",
+      "duelId": "V06",
+      "participants": [
+        "Simorgh",
+        "Lou Bloom"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "duel formed"
+    },
+    {
+      "postNumber": 62,
+      "kind": "end",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 63,
+      "kind": "end",
+      "action": "end",
+      "duelId": "V06",
+      "participants": [
+        "Simorgh",
+        "Lou Bloom"
+      ],
+      "winner": null,
+      "endType": "draw",
+      "reason": "draw declared"
+    },
+    {
+      "postNumber": 64,
+      "kind": "checkin",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 66,
+      "kind": "end",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 66,
+      "kind": "checkin",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 69,
+      "kind": "checkin",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 70,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V03",
+      "participants": [
+        "KOmega",
+        "timonk"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 71,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V02",
+      "participants": [
+        "voltex",
+        "Kn0wbie"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 74,
+      "kind": "checkin",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 76,
+      "kind": "checkin",
+      "action": "no-transition",
+      "duelId": null,
+      "participants": null,
+      "winner": null,
+      "endType": null,
+      "reason": "lifecycle produced no action for this signal"
+    },
+    {
+      "postNumber": 77,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V02",
+      "participants": [
+        "voltex",
+        "Kn0wbie"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 78,
+      "kind": "start",
+      "action": "create",
+      "duelId": "V07",
+      "participants": [
+        "Goodstreak",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "duel formed"
+    },
+    {
+      "postNumber": 78,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V07",
+      "participants": [
+        "Goodstreak",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 79,
+      "kind": "start",
+      "action": "reject-weak",
+      "duelId": null,
+      "participants": [
+        "Simorgh",
+        "Goodstreak"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "a weak start may not displace an active duel"
+    },
+    {
+      "postNumber": 79,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V07",
+      "participants": [
+        "Goodstreak",
+        "Simorgh"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 80,
+      "kind": "checkin",
+      "action": "checkin-update",
+      "duelId": "V05",
+      "participants": [
+        "KingPiece",
+        "Polemistes"
+      ],
+      "winner": null,
+      "endType": null,
+      "reason": "last check-in updated"
+    },
+    {
+      "postNumber": 80,
+      "kind": "silence",
+      "action": "silence-one-sided-silence",
+      "duelId": "V03",
+      "participants": [
+        "KOmega",
+        "timonk"
+      ],
+      "winner": "timonk",
+      "endType": "one-sided-silence",
+      "reason": "one fighter went silent; the other wins by silence",
+      "windowEdge": true
+    }
+  ],
+  "duels": [
+    {
+      "id": "V01",
+      "participants": [
+        "Ūruz",
+        "Simorgh"
+      ],
+      "status": "closed",
+      "startPost": 4,
+      "startedEpoch": 1714367486,
+      "endPost": 58,
+      "endType": "concede",
+      "winner": "Ūruz",
+      "restarts": 0,
+      "lastCheckin": {
+        "Ūruz": 1715058241,
+        "Simorgh": 1714902416
+      }
+    },
+    {
+      "id": "V02",
+      "participants": [
+        "voltex",
+        "Kn0wbie"
+      ],
+      "status": "active",
+      "startPost": 11,
+      "startedEpoch": 1714518814,
+      "endPost": null,
+      "endType": null,
+      "winner": null,
+      "restarts": 0,
+      "lastCheckin": {
+        "Kn0wbie": 1715548180,
+        "voltex": 1715461561
+      }
+    },
+    {
+      "id": "V03",
+      "participants": [
+        "KOmega",
+        "timonk"
+      ],
+      "status": "closed",
+      "startPost": 27,
+      "startedEpoch": 1714737215,
+      "endPost": 80,
+      "endType": "one-sided-silence",
+      "winner": "timonk",
+      "restarts": 0,
+      "lastCheckin": {
+        "timonk": 1715421943
+      }
+    },
+    {
+      "id": "V04",
+      "participants": [
+        "Lou Bloom",
+        "Toni7"
+      ],
+      "status": "closed",
+      "startPost": 40,
+      "startedEpoch": 1714854224,
+      "endPost": 60,
+      "endType": "concede",
+      "winner": "Toni7",
+      "restarts": 0,
+      "lastCheckin": {
+        "Lou Bloom": 1715058542,
+        "Toni7": 1715104838
+      }
+    },
+    {
+      "id": "V05",
+      "participants": [
+        "KingPiece",
+        "Polemistes"
+      ],
+      "status": "active",
+      "startPost": 47,
+      "startedEpoch": 1715012122,
+      "endPost": null,
+      "endType": null,
+      "winner": null,
+      "restarts": 0,
+      "lastCheckin": {
+        "Polemistes": 1715635793
+      }
+    },
+    {
+      "id": "V06",
+      "participants": [
+        "Simorgh",
+        "Lou Bloom"
+      ],
+      "status": "closed",
+      "startPost": 61,
+      "startedEpoch": 1715331935,
+      "endPost": 63,
+      "endType": "draw",
+      "winner": null,
+      "restarts": 0,
+      "lastCheckin": {}
+    },
+    {
+      "id": "V07",
+      "participants": [
+        "Goodstreak",
+        "Simorgh"
+      ],
+      "status": "active",
+      "startPost": 78,
+      "startedEpoch": 1715611379,
+      "endPost": null,
+      "endType": null,
+      "winner": null,
+      "restarts": 0,
+      "lastCheckin": {
+        "Goodstreak": 1715611379,
+        "Simorgh": 1715623651
+      }
+    }
+  ]
+}
