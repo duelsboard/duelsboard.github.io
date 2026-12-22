@@ -59,3 +59,23 @@ Same-duel events inside a day slot are ordered by time: older first, newer last.
 
 ### Reversed slot order
 Newest-first sorting reverses day slots and duel box extents. Active duels extend toward the newest edge of the view.
+
+## Detector overlay
+
+### Opt-in overlay over the curated timeline
+The detector-vs-ground-truth diff is an opt-in overlay, off by default. One toggle decorates the existing curated events and surfaces detector-only findings without altering the curated timeline beneath them.
+
+### Every diff class is visible on the map
+Each curated event carries one detector-diff badge, so match, missing, status, kind, duel and conflict outcomes are legible at a glance. Unmapped-duel gaps stay visible on the map: a duel the detector never formed is a major recall result, and burying it in a list would hide it.
+
+### Detector-only finds read as ghosts
+A detector event with no curated counterpart appears as a ghost marker at its day slot and duel lane. Each ghost is a clickable button offset deterministically off the dot centre (and fanned apart when several share one day+lane), so it stays visually subordinate and never covers a curated dot or its badge. It carries its own explanation and, where present, the source excerpt from detector.json, so a phantom candidate is never mistaken for curated ground truth.
+
+### Overlay never reshapes the timeline
+Badges and ghosts sit beside the existing day slots, lanes, page boundaries, chronology and orientation. Switching the overlay off returns the viewer exactly to the curated baseline.
+
+### Window-edge artifacts are told apart
+A detector-only event decided at the analyzed window edge is labelled as such in its badge and popover, separating corpus-truncation drift from a genuine detection find.
+
+### The overlay needs two build-time artifacts
+`build.py` embeds `ground-truth/detector.json` and `ground-truth/gt-diff.json` into `viewer.html` beside the curated block, so the overlay is part of the self-contained page and needs no runtime fetch. Both files are optional: with either absent, `build.py` still emits a self-contained page whose overlay blocks are the JSON literal `null`, the overlay button reads "no data" and stays disabled, and the curated chart is byte-for-byte what it would be with no overlay at all. Regenerate the artifacts with `node scripts/gt-harness.js` (see the root AGENTS.md "Measures" note). Ghost badge classes derive from each record's `class` via the viewer's single `CLASS_BADGE` table (shared verbatim with `test/gt-viewer.test.js`), never from whether a lane host happens to exist.

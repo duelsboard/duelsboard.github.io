@@ -1,0 +1,98 @@
+{
+  "_about": "Human-approved regression gate for scripts/gt-harness.js over the committed data/ + ground-truth/. Regenerate deliberately (node scripts/gt-harness.js), review the diff, then re-copy. If a detector change moves any number here, that movement is the review surface.",
+  "generatedFrom": "node scripts/gt-harness.js (deterministic, no clock)",
+  "summary": {
+    "match": 14,
+    "matchCheckin": 10,
+    "missing": 7,
+    "missingCheckin": 0,
+    "extra": 2,
+    "extraCheckin": 3,
+    "conflictKind": 0,
+    "conflictDuel": 0,
+    "conflictStatus": 2,
+    "unmappedGtDuels": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "unmappedDetDuels": [],
+    "gtEvents": 40,
+    "detRecords": 21,
+    "detLifecycleRecords": 8,
+    "detCheckinRecords": 13,
+    "recall": 0.3077,
+    "precision": 0.75,
+    "recallBasis": "lifecycle match records / lifecycle GT records whose duel is mapped",
+    "precisionBasis": "lifecycle detector records paired to a GT record / all lifecycle detector records",
+    "precisionEdgeExcluded": 1,
+    "precisionEdgeExcludedBasis": "precision, but detector records tagged windowEdge/silenceSweepEnd are dropped from both numerator and denominator (Phase-3 sweep ends are corpus-edge artifacts, not detection finds)",
+    "statusTagged": 2,
+    "dateTagged": 0,
+    "windowEdge": 3,
+    "outsideWindow": 0,
+    "unresolvedGtEvents": 0,
+    "gtDateMismatches": [
+      {
+        "gtId": "E06",
+        "post": "3784412",
+        "postNumber": 19,
+        "gtDate": "2024-05-01",
+        "postDate": "2024-05-02"
+      }
+    ],
+    "unresolvedGtPosts": [],
+    "conflictStatusNote": "conflict:status fires when post, actor, pair and kind all agree and opens/closes alone differ; on this corpus it fires 2 times (E15, E30) and conflict:kind is 0 (a status disagreement that also disagrees on kind rides conflict:kind, a matched one rides match+status)."
+  },
+  "duelMap": {
+    "D04": "KOmega|timonk#27",
+    "D05": "Lou Bloom|Toni7#39",
+    "D06": "KingPiece|Polemistes#47",
+    "D07": "Goodstreak|Simorgh#61"
+  },
+  "classCounts": {
+    "unmapped:duel-gt": 17,
+    "missing": 7,
+    "match": 14,
+    "conflict:status": 2,
+    "extra": 2,
+    "extra:checkin": 3
+  },
+  "expected": {
+    "unmappedGtDuels": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "conflictStatusGtIds": [
+      "E15",
+      "E30"
+    ],
+    "matchAnchorGtIds": [
+      "E14",
+      "E15"
+    ],
+    "extraDetectorIds": [
+      "det:p70:end",
+      "det:p80:end"
+    ],
+    "extraCheckinIds": [
+      "det:p48:checkin:Polemistes",
+      "det:p64:checkin:Simorgh",
+      "det:p74:checkin:Simorgh"
+    ],
+    "inWindowBaselinePairs": [
+      "Goodstreak|Simorgh#61",
+      "KOmega|timonk#27",
+      "KingPiece|Polemistes#47",
+      "Lou Bloom|Toni7#39"
+    ],
+    "dateMismatchGtIds": [
+      "E06"
+    ],
+    "windowEdgeDetectorIds": [
+      "det:p70:end",
+      "det:p80:end"
+    ]
+  }
+}

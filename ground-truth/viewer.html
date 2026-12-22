@@ -14,6 +14,8 @@ body{margin:0;background:var(--gt-bg);color:var(--gt-ink);font-family:var(--font
 .gtbtn{font:inherit;font-size:.82rem;padding:6px 11px;border-radius:8px;border:1px solid var(--gt-border);background:var(--gt-card);color:var(--gt-ink);cursor:pointer}
 .gtbtn:hover{border-color:var(--d1)}
 .gtbtn[aria-pressed="true"]{border-color:var(--d1)}
+.gtbtn:disabled{opacity:.45;cursor:not-allowed}
+.gtbtn:disabled:hover{border-color:var(--gt-border)}
 .gtnote{color:var(--gt-muted);font-size:.82rem;margin:0 0 10px;line-height:1.4}
 .chartwrap{overflow-x:auto;border:1px solid var(--gt-border);border-radius:12px;background:var(--gt-card)}
 .chart{position:relative;min-width:100%}
@@ -90,6 +92,24 @@ body{margin:0;background:var(--gt-bg);color:var(--gt-ink);font-family:var(--font
 .legend span{display:flex;align-items:center;gap:6px}
 .ringicon{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #f59e0b;box-shadow:0 0 6px #fbbf24}
 .gterr{color:var(--d4);font-size:.85rem;padding:10px}
+/* Detector overlay badges (additive). These never restyle .dot/.ring/.m.*; they sit as
+   sibling spans at the same event position + a small offset, like .ring does. */
+.dbadge{position:absolute;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:4;box-sizing:border-box}
+.dbadge.dmatch{width:15px;height:15px;border:2px solid #16a34a;background:transparent;box-shadow:0 0 0 1.5px var(--gt-card)}
+.dbadge.dmissing{width:12px;height:12px;border:2px dashed var(--gt-muted);background:transparent;border-radius:50%}
+.dbadge.dstatus{width:13px;height:13px;border:2px solid #0ea5e9;border-radius:2px;background:transparent;box-shadow:0 0 0 1.5px var(--gt-card)}
+.dbadge.dconflict{width:14px;height:14px;border:2px dashed #d946ef;background:transparent;border-radius:3px}
+.dbadge.dunmapped{width:13px;height:13px;background:transparent;border:2px solid #f59e0b;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 1.5px var(--gt-card)}
+.dbadge.dextra{width:13px;height:13px;border:2px dashed #a855f7;border-radius:3px;background:color-mix(in srgb,#a855f7 14%,var(--gt-card));opacity:.92;pointer-events:auto;cursor:pointer}
+.dbadge.dghost{opacity:.82}
+/* Ghosts are real <button>s (keyboard-reachable like .dot); normalise the UA button chrome so the
+   dbadge shape is unchanged, and give them a visible focus ring. */
+button.dbadge.dghost{-webkit-appearance:none;appearance:none;padding:0;line-height:0;font:inherit}
+button.dbadge.dghost:focus-visible{outline:2px solid var(--d1);outline-offset:2px}
+.diffnote{margin-top:7px;font-size:.76rem;color:var(--gt-ink);background:color-mix(in srgb,#0ea5e9 15%,var(--gt-card));border-left:2px solid #0ea5e9;padding:6px 8px;border-radius:6px;line-height:1.32}
+.legend .dbadge{position:static;display:inline-block;transform:none;box-shadow:none;width:13px;height:13px}
+.legend .dbadge.dunmapped{transform:rotate(45deg)}
+.legend .dbadge.dextra{pointer-events:none}
 </style></head>
 <body>
 <script id="gt-data" type="application/json">{
@@ -762,8 +782,1989 @@ body{margin:0;background:var(--gt-bg);color:var(--gt-ink);font-family:var(--font
   }
  ]
 }</script>
+<script id="det-data" type="application/json">{
+ "meta": {
+  "schemaVersion": 1,
+  "keyFormula": "participants.sort().join('|')+'#'+startPostNumber",
+  "pages": 4,
+  "pageMapMode": "derived-formula",
+  "corpusPosts": 80,
+  "windowPosts": 80,
+  "corpusPostsUsed": 80,
+  "windowEndPost": {
+   "id": 3790048,
+   "number": 80,
+   "epoch": 1715635793,
+   "timestamp": "2024-05-13T17:29:53-0400"
+  },
+  "preWindowDuels": [],
+  "detectorDuels": 4,
+  "detectorEvents": 8,
+  "detectorCheckins": 13,
+  "outsideWindowEvents": 0,
+  "gtEventCount": 40,
+  "unresolvedGtPosts": [],
+  "gtDateMismatches": [
+   {
+    "gtId": "E06",
+    "post": "3784412",
+    "postNumber": 19,
+    "gtDate": "2024-05-01",
+    "postDate": "2024-05-02"
+   }
+  ],
+  "pageMapMismatch": [],
+  "pageBoundaries": [
+   {
+    "fromPage": 1,
+    "toPage": 2,
+    "startNumber": 22,
+    "startPost": "3784462",
+    "afterPost": "3784423",
+    "afterNumber": 20,
+    "sameForumDay": true
+   },
+   {
+    "fromPage": 2,
+    "toPage": 3,
+    "startNumber": 42,
+    "startPost": "3785798",
+    "afterPost": "3785577",
+    "afterNumber": 40,
+    "sameForumDay": false
+   },
+   {
+    "fromPage": 3,
+    "toPage": 4,
+    "startNumber": 61,
+    "startPost": "3788432",
+    "afterPost": "3788335",
+    "afterNumber": 60,
+    "sameForumDay": true
+   }
+  ],
+  "numberingMismatches": [],
+  "collisions": [],
+  "checkinNote": "checkins are harness-synthesized from classifyCheckIn + findDuelForPost routing; the detector emits no check-in events. GT's two curated check-in kinds (checkin, hard-checkin) collapse to one here: the detector has one check-in classifier, so no detector record can ever distinguish them."
+ },
+ "duels": [
+  {
+   "key": "KOmega|timonk#27",
+   "participants": [
+    "KOmega",
+    "timonk"
+   ],
+   "status": "ended",
+   "outcome": "win",
+   "winner": "timonk",
+   "startPostNumber": 27,
+   "endPostNumber": 70,
+   "detectionMethod": "one-sided-silence",
+   "startEpoch": 1714737215,
+   "endEpoch": 1715635793,
+   "proposalPostNumber": null,
+   "events": [
+    {
+     "id": "det:p27:start",
+     "kind": "start",
+     "actor": "ZenMode",
+     "post": "3784885",
+     "postNumber": 27,
+     "date": "2024-05-03",
+     "epoch": 1714737215,
+     "page": 2,
+     "patternId": "P1",
+     "reason": "Commissioned by @ZenMode",
+     "trace": [
+      {
+       "postNumber": 27,
+       "author": "ZenMode",
+       "matched": "vs Timonk begins",
+       "detail": "organizer commission (excludes #1, #1683)"
+      }
+     ],
+     "opens": true,
+     "closes": false,
+     "excerpt": "yes sounds good. KOmega vs Timonk begins",
+     "duelKey": "KOmega|timonk#27",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "silenceSweepEnd": false
+    },
+    {
+     "id": "det:p70:end",
+     "kind": "end",
+     "actor": "timonk",
+     "post": "3788915",
+     "postNumber": 70,
+     "date": "2024-05-11",
+     "epoch": 1715421943,
+     "page": 4,
+     "patternId": "P9",
+     "reason": "@KOmega silent for 7+ days — win by silence for @timonk",
+     "trace": [
+      {
+       "postNumber": 27,
+       "author": "KOmega",
+       "matched": "(no check-in)",
+       "detail": "@KOmega silent 10.4d > 7, @timonk active 2.5d ≤ 7"
+      }
+     ],
+     "opens": false,
+     "closes": true,
+     "excerpt": "@KOmega Check in. I'm still sick and did some dangerous actions, but turned away from them after seconds.",
+     "duelKey": "KOmega|timonk#27",
+     "outsideWindow": false,
+     "windowEdge": true,
+     "silenceSweepEnd": true
+    }
+   ],
+   "checkins": [
+    {
+     "id": "det:p70:checkin:timonk",
+     "kind": "checkin",
+     "actor": "timonk",
+     "post": "3788915",
+     "postNumber": 70,
+     "date": "2024-05-11",
+     "epoch": 1715421943,
+     "page": 4,
+     "opens": false,
+     "closes": false,
+     "excerpt": "@KOmega Check in. I'm still sick and did some dangerous actions, but turned away from them after seconds.",
+     "duelKey": "KOmega|timonk#27",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "synthesized": true
+    }
+   ]
+  },
+  {
+   "key": "Lou Bloom|Toni7#39",
+   "participants": [
+    "Toni7",
+    "Lou Bloom"
+   ],
+   "status": "ended",
+   "outcome": "win",
+   "winner": "Toni7",
+   "startPostNumber": 39,
+   "endPostNumber": 60,
+   "detectionMethod": "start-detected",
+   "startEpoch": 1714838467,
+   "endEpoch": 1715316665,
+   "proposalPostNumber": 36,
+   "events": [
+    {
+     "id": "det:p39:start",
+     "kind": "start",
+     "actor": "Toni7",
+     "post": "3785482",
+     "postNumber": 39,
+     "date": "2024-05-04",
+     "epoch": 1714838467,
+     "page": 2,
+     "patternId": "P4",
+     "reason": "Duel started",
+     "trace": [
+      {
+       "postNumber": 39,
+       "author": "Toni7",
+       "matched": "Let's do this",
+       "detail": "length 24 < 150"
+      },
+      {
+       "postNumber": 38,
+       "author": "Lou Bloom",
+       "matched": "fight",
+       "detail": "1 posts before, different author"
+      }
+     ],
+     "opens": true,
+     "closes": false,
+     "excerpt": "Allright. Let's do this.",
+     "duelKey": "Lou Bloom|Toni7#39",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "silenceSweepEnd": false
+    },
+    {
+     "id": "det:p36:proposal",
+     "kind": "proposal",
+     "actor": "Lou Bloom",
+     "post": "3785464",
+     "postNumber": 36,
+     "date": "2024-05-04",
+     "epoch": 1714837304,
+     "page": 2,
+     "patternId": "P15",
+     "reason": "Offered by @Lou Bloom (accepted at post #39)",
+     "trace": [
+      {
+       "postNumber": 36,
+       "author": "Lou Bloom",
+       "matched": "@Lou Bloom",
+       "detail": "offered the duel; opponent accepted separately"
+      }
+     ],
+     "opens": false,
+     "closes": false,
+     "excerpt": "Thank you, mate. I look forward to it.",
+     "duelKey": "Lou Bloom|Toni7#39",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "silenceSweepEnd": false
+    },
+    {
+     "id": "det:p60:end",
+     "kind": "end",
+     "actor": "Lou Bloom",
+     "post": "3788335",
+     "postNumber": 60,
+     "date": "2024-05-10",
+     "epoch": 1715316665,
+     "page": 3,
+     "patternId": "P6",
+     "reason": "Concession by @Lou Bloom",
+     "trace": [
+      {
+       "postNumber": 60,
+       "author": "Lou Bloom",
+       "matched": "you won",
+       "detail": "end phrase in post"
+      },
+      {
+       "postNumber": 60,
+       "author": "Lou Bloom",
+       "matched": "Toni7 vs Lou Bloom",
+       "detail": "author is a participant; opponent @Toni7"
+      }
+     ],
+     "opens": false,
+     "closes": true,
+     "excerpt": "@Toni7 you won, mate. I relapsed. Gonna take some time to recover. Will join the challenge again next week seeking a challenge. Stay strong,…",
+     "duelKey": "Lou Bloom|Toni7#39",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "silenceSweepEnd": false
+    }
+   ],
+   "checkins": [
+    {
+     "id": "det:p42:checkin:Lou Bloom",
+     "kind": "checkin",
+     "actor": "Lou Bloom",
+     "post": "3785798",
+     "postNumber": 42,
+     "date": "2024-05-05",
+     "epoch": 1714892565,
+     "page": 3,
+     "opens": false,
+     "closes": false,
+     "excerpt": "Checking in, mate. @Toni7",
+     "duelKey": "Lou Bloom|Toni7#39",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "synthesized": true
+    },
+    {
+     "id": "det:p43:checkin:Toni7",
+     "kind": "checkin",
+     "actor": "Toni7",
+     "post": "3785827",
+     "postNumber": 43,
+     "date": "2024-05-05",
+     "epoch": 1714896023,
+     "page": 3,
+     "opens": false,
+     "closes": false,
+     "excerpt": "Checking in.",
+     "duelKey": "Lou Bloom|Toni7#39",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "synthesized": true
+    },
+    {
+     "id": "det:p50:checkin:Lou Bloom",
+     "kind": "checkin",
+     "actor": "Lou Bloom",
+     "post": "3786806",
+     "postNumber": 50,
+     "date": "2024-05-07",
+     "epoch": 1715058542,
+     "page": 3,
+     "opens": false,
+     "closes": false,
+     "excerpt": "Checking in @Toni7",
+     "duelKey": "Lou Bloom|Toni7#39",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "synthesized": true
+    },
+    {
+     "id": "det:p55:checkin:Toni7",
+     "kind": "checkin",
+     "actor": "Toni7",
+     "post": "3787069",
+     "postNumber": 55,
+     "date": "2024-05-07",
+     "epoch": 1715104838,
+     "page": 3,
+     "opens": false,
+     "closes": false,
+     "excerpt": "Checking in!",
+     "duelKey": "Lou Bloom|Toni7#39",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "synthesized": true
+    }
+   ]
+  },
+  {
+   "key": "KingPiece|Polemistes#47",
+   "participants": [
+    "KingPiece",
+    "Polemistes"
+   ],
+   "status": "ended",
+   "outcome": "win",
+   "winner": "Polemistes",
+   "startPostNumber": 47,
+   "endPostNumber": 80,
+   "detectionMethod": "one-sided-silence",
+   "startEpoch": 1715012122,
+   "endEpoch": 1715635793,
+   "proposalPostNumber": null,
+   "events": [
+    {
+     "id": "det:p47:start",
+     "kind": "start",
+     "actor": "ZenMode",
+     "post": "3786467",
+     "postNumber": 47,
+     "date": "2024-05-06",
+     "epoch": 1715012122,
+     "page": 3,
+     "patternId": "P1",
+     "reason": "Commissioned by @ZenMode",
+     "trace": [
+      {
+       "postNumber": 47,
+       "author": "ZenMode",
+       "matched": "commissioned",
+       "detail": "organizer commission (excludes #1, #1683)"
+      }
+     ],
+     "opens": true,
+     "closes": false,
+     "excerpt": "Thank you both for your participation. @KingPiece Vs @Asklepios is commissioned! Good luck both fighters.",
+     "duelKey": "KingPiece|Polemistes#47",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "silenceSweepEnd": false
+    },
+    {
+     "id": "det:p80:end",
+     "kind": "end",
+     "actor": "Polemistes",
+     "post": "3790048",
+     "postNumber": 80,
+     "date": "2024-05-13",
+     "epoch": 1715635793,
+     "page": 4,
+     "patternId": "P9",
+     "reason": "@KingPiece silent for 7+ days — win by silence for @Polemistes",
+     "trace": [
+      {
+       "postNumber": 47,
+       "author": "KingPiece",
+       "matched": "(no check-in)",
+       "detail": "@KingPiece silent 7.2d > 7, @Polemistes active 0.0d ≤ 7"
+      }
+     ],
+     "opens": false,
+     "closes": true,
+     "excerpt": "Checking in @KingPiece !",
+     "duelKey": "KingPiece|Polemistes#47",
+     "outsideWindow": false,
+     "windowEdge": true,
+     "silenceSweepEnd": true
+    }
+   ],
+   "checkins": [
+    {
+     "id": "det:p48:checkin:Polemistes",
+     "kind": "checkin",
+     "actor": "Polemistes",
+     "post": "3786803",
+     "postNumber": 48,
+     "date": "2024-05-07",
+     "epoch": 1715058011,
+     "page": 3,
+     "opens": false,
+     "closes": false,
+     "excerpt": "Perfect. How often would you like to check in @KingPiece ?",
+     "duelKey": "KingPiece|Polemistes#47",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "synthesized": true
+    },
+    {
+     "id": "det:p80:checkin:Polemistes",
+     "kind": "checkin",
+     "actor": "Polemistes",
+     "post": "3790048",
+     "postNumber": 80,
+     "date": "2024-05-13",
+     "epoch": 1715635793,
+     "page": 4,
+     "opens": false,
+     "closes": false,
+     "excerpt": "Checking in @KingPiece !",
+     "duelKey": "KingPiece|Polemistes#47",
+     "outsideWindow": false,
+     "windowEdge": true,
+     "synthesized": true
+    }
+   ]
+  },
+  {
+   "key": "Goodstreak|Simorgh#61",
+   "participants": [
+    "Simorgh",
+    "Goodstreak"
+   ],
+   "status": "active",
+   "outcome": null,
+   "winner": null,
+   "startPostNumber": 61,
+   "endPostNumber": null,
+   "detectionMethod": "start-detected",
+   "startEpoch": 1715331935,
+   "endEpoch": null,
+   "proposalPostNumber": null,
+   "events": [
+    {
+     "id": "det:p61:start",
+     "kind": "start",
+     "actor": "Simorgh",
+     "post": "3788432",
+     "postNumber": 61,
+     "date": "2024-05-10",
+     "epoch": 1715331935,
+     "page": 4,
+     "patternId": "P3",
+     "reason": "Duel started",
+     "trace": [
+      {
+       "postNumber": 61,
+       "author": "Simorgh",
+       "matched": "I'm up for it",
+       "detail": "length 112 < 150"
+      },
+      {
+       "postNumber": 60,
+       "author": "Lou Bloom",
+       "matched": "challenge",
+       "detail": "1 posts before, different author"
+      }
+     ],
+     "opens": true,
+     "closes": false,
+     "excerpt": "Sounds lovely - I'm up for it! Especially in the name of Snåsamannen lol ! :emoji_sweat_smile: No, I'm waitin'!",
+     "duelKey": "Goodstreak|Simorgh#61",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "silenceSweepEnd": false
+    }
+   ],
+   "checkins": [
+    {
+     "id": "det:p64:checkin:Simorgh",
+     "kind": "checkin",
+     "actor": "Simorgh",
+     "post": "3788629",
+     "postNumber": 64,
+     "date": "2024-05-10",
+     "epoch": 1715368125,
+     "page": 4,
+     "opens": false,
+     "closes": false,
+     "excerpt": "Checking in day 1 light mode. @nopartner Imagining that @nopartner is actually a really hard partner.",
+     "duelKey": "Goodstreak|Simorgh#61",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "synthesized": true
+    },
+    {
+     "id": "det:p69:checkin:Simorgh",
+     "kind": "checkin",
+     "actor": "Simorgh",
+     "post": "3788914",
+     "postNumber": 69,
+     "date": "2024-05-11",
+     "epoch": 1715421905,
+     "page": 4,
+     "opens": false,
+     "closes": false,
+     "excerpt": "Checking in there, fellow Reboot Cowboy! :D In the name of Berthas Kokosboller and Snåsamannen! Checking in day 1 with @Goodstreak Checking …",
+     "duelKey": "Goodstreak|Simorgh#61",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "synthesized": true
+    },
+    {
+     "id": "det:p74:checkin:Simorgh",
+     "kind": "checkin",
+     "actor": "Simorgh",
+     "post": "3789258",
+     "postNumber": 74,
+     "date": "2024-05-12",
+     "epoch": 1715503068,
+     "page": 4,
+     "opens": false,
+     "closes": false,
+     "excerpt": "Checking in day 1 @Goodstreak Technically yesterday was day 0 :D",
+     "duelKey": "Goodstreak|Simorgh#61",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "synthesized": true
+    },
+    {
+     "id": "det:p76:checkin:Goodstreak",
+     "kind": "checkin",
+     "actor": "Goodstreak",
+     "post": "3789454",
+     "postNumber": 76,
+     "date": "2024-05-12",
+     "epoch": 1715533547,
+     "page": 4,
+     "opens": false,
+     "closes": false,
+     "excerpt": "Checking in, day 1!",
+     "duelKey": "Goodstreak|Simorgh#61",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "synthesized": true
+    },
+    {
+     "id": "det:p78:checkin:Goodstreak",
+     "kind": "checkin",
+     "actor": "Goodstreak",
+     "post": "3789906",
+     "postNumber": 78,
+     "date": "2024-05-13",
+     "epoch": 1715611379,
+     "page": 4,
+     "opens": false,
+     "closes": false,
+     "excerpt": "Checking in @Simorgh, day 2:emoji_muscle:",
+     "duelKey": "Goodstreak|Simorgh#61",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "synthesized": true
+    },
+    {
+     "id": "det:p79:checkin:Simorgh",
+     "kind": "checkin",
+     "actor": "Simorgh",
+     "post": "3789973",
+     "postNumber": 79,
+     "date": "2024-05-13",
+     "epoch": 1715623651,
+     "page": 4,
+     "opens": false,
+     "closes": false,
+     "excerpt": "Checking in day 2 @Goodstreak !",
+     "duelKey": "Goodstreak|Simorgh#61",
+     "outsideWindow": false,
+     "windowEdge": false,
+     "synthesized": true
+    }
+   ]
+  }
+ ]
+}</script>
+<script id="diff-data" type="application/json">{
+ "meta": {
+  "schemaVersion": 1,
+  "gtEvents": 40,
+  "detRecords": 21,
+  "detLifecycleRecords": 8,
+  "detCheckinRecords": 13,
+  "pages": 4,
+  "pageMapMode": "derived-formula",
+  "windowEndPost": {
+   "id": 3790048,
+   "number": 80,
+   "epoch": 1715635793,
+   "timestamp": "2024-05-13T17:29:53-0400"
+  },
+  "keyFormula": "participants.sort().join('|')+'#'+startPostNumber",
+  "kindCrosswalk": {
+   "checkin": [
+    "checkin"
+   ],
+   "hard-checkin": [
+    "checkin"
+   ],
+   "proposal": [
+    "proposal"
+   ],
+   "accept": [
+    "start"
+   ],
+   "commission": [
+    "start"
+   ],
+   "concede": [
+    "end"
+   ],
+   "forfeit": [
+    "end"
+   ],
+   "draw": [
+    "end"
+   ],
+   "end": [
+    "end"
+   ],
+   "restart": [
+    "restart"
+   ]
+  },
+  "classes": [
+   "match",
+   "missing",
+   "missing:checkin",
+   "extra",
+   "extra:checkin",
+   "conflict:kind",
+   "conflict:duel",
+   "conflict:status",
+   "unmapped:duel-gt",
+   "unmapped:duel-det"
+  ],
+  "subTags": [
+   "match+date",
+   "match+status",
+   "match+anchor",
+   "checkin",
+   "windowEdge",
+   "outsideWindow"
+  ],
+  "identitySource": "data/identities.json via scripts/identities.js canonicalName (never ground-truth/identities.json, a stale copy)",
+  "checkinNote": "checkins are harness-synthesized from classifyCheckIn + findDuelForPost routing; the detector emits no check-in events. GT's two curated check-in kinds (checkin, hard-checkin) collapse to one here: the detector has one check-in classifier, so no detector record can ever distinguish them.",
+  "windowNote": "An extra whose post ref is outside the analyzed window is tagged outsideWindow; one decided by the Phase-3 silence sweep at the corpus edge is tagged windowEdge. They stay class=extra (GT genuinely has no counterpart) so window-edge state-machine drift can be separated from a real detection find without widening the classification enum.",
+  "numberingMismatches": []
+ },
+ "summary": {
+  "match": 14,
+  "matchCheckin": 10,
+  "missing": 7,
+  "missingCheckin": 0,
+  "extra": 2,
+  "extraCheckin": 3,
+  "conflictKind": 0,
+  "conflictDuel": 0,
+  "conflictStatus": 2,
+  "unmappedGtDuels": [
+   "D01",
+   "D02",
+   "D03"
+  ],
+  "unmappedDetDuels": [],
+  "gtEvents": 40,
+  "detRecords": 21,
+  "detLifecycleRecords": 8,
+  "detCheckinRecords": 13,
+  "recall": 0.3077,
+  "precision": 0.75,
+  "recallBasis": "lifecycle match records / lifecycle GT records whose duel is mapped",
+  "precisionBasis": "lifecycle detector records paired to a GT record / all lifecycle detector records",
+  "precisionEdgeExcluded": 1,
+  "precisionEdgeExcludedBasis": "precision, but detector records tagged windowEdge/silenceSweepEnd are dropped from both numerator and denominator (Phase-3 sweep ends are corpus-edge artifacts, not detection finds)",
+  "statusTagged": 2,
+  "dateTagged": 0,
+  "windowEdge": 3,
+  "outsideWindow": 0,
+  "unresolvedGtEvents": 0,
+  "gtDateMismatches": [
+   {
+    "gtId": "E06",
+    "post": "3784412",
+    "postNumber": 19,
+    "gtDate": "2024-05-01",
+    "postDate": "2024-05-02"
+   }
+  ],
+  "unresolvedGtPosts": [],
+  "conflictStatusNote": "conflict:status fires when post, actor, pair and kind all agree and opens/closes alone differ; on this corpus it fires 2 times (E15, E30) and conflict:kind is 0 (a status disagreement that also disagrees on kind rides conflict:kind, a matched one rides match+status)."
+ },
+ "duelMap": {
+  "D04": "KOmega|timonk#27",
+  "D05": "Lou Bloom|Toni7#39",
+  "D06": "KingPiece|Polemistes#47",
+  "D07": "Goodstreak|Simorgh#61"
+ },
+ "unmappedGtDuels": [
+  {
+   "gtDuel": "D01",
+   "pair": "Simorgh|Ūruz",
+   "participants": [
+    "Simorgh",
+    "Ūruz"
+   ]
+  },
+  {
+   "gtDuel": "D02",
+   "pair": "Kn0wbie|voltex",
+   "participants": [
+    "voltex",
+    "Kn0wbie"
+   ]
+  },
+  {
+   "gtDuel": "D03",
+   "pair": "Goodstreak|ZenMode",
+   "participants": [
+    "ZenMode",
+    "Goodstreak"
+   ]
+  }
+ ],
+ "unmappedDetDuels": [],
+ "records": [
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E01",
+   "gtKind": "hard-checkin",
+   "gtDate": "2024-04-28",
+   "gtDuel": "D01",
+   "actor": "Simorgh",
+   "post": "3782982",
+   "postNumber": 2,
+   "page": 1,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-04-28",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Simorgh|Ūruz"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E02",
+   "gtKind": "hard-checkin",
+   "gtDate": "2024-04-29",
+   "gtDuel": "D01",
+   "actor": "Ūruz",
+   "post": "3783106",
+   "postNumber": 4,
+   "page": 1,
+   "gtOpens": true,
+   "gtCloses": false,
+   "corpusDate": "2024-04-29",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Simorgh|Ūruz"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E03",
+   "gtKind": "proposal",
+   "gtDate": "2024-04-30",
+   "gtDuel": "D02",
+   "actor": "voltex",
+   "post": "3783909",
+   "postNumber": 11,
+   "page": 1,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-04-30",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Kn0wbie|voltex"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E04",
+   "gtKind": "accept",
+   "gtDate": "2024-05-01",
+   "gtDuel": "D02",
+   "actor": "Kn0wbie",
+   "post": "3783982",
+   "postNumber": 12,
+   "page": 1,
+   "gtOpens": true,
+   "gtCloses": false,
+   "corpusDate": "2024-05-01",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Kn0wbie|voltex"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E05",
+   "gtKind": "proposal",
+   "gtDate": "2024-05-01",
+   "gtDuel": "D03",
+   "actor": "ZenMode",
+   "post": "3784282",
+   "postNumber": 15,
+   "page": 1,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-01",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|ZenMode"
+  },
+  {
+   "class": "missing",
+   "tags": [],
+   "gtId": "E06",
+   "gtKind": "proposal",
+   "gtDate": "2024-05-01",
+   "gtDuel": "D04",
+   "actor": "KOmega",
+   "post": "3784412",
+   "postNumber": 19,
+   "page": 1,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-02",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": "KOmega|timonk#27",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "KOmega|timonk"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E07",
+   "gtKind": "accept",
+   "gtDate": "2024-05-02",
+   "gtDuel": "D03",
+   "actor": "Goodstreak",
+   "post": "3784423",
+   "postNumber": 20,
+   "page": 1,
+   "gtOpens": true,
+   "gtCloses": false,
+   "corpusDate": "2024-05-02",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|ZenMode"
+  },
+  {
+   "class": "missing",
+   "tags": [],
+   "gtId": "E08",
+   "gtKind": "accept",
+   "gtDate": "2024-05-02",
+   "gtDuel": "D04",
+   "actor": "timonk",
+   "post": "3784462",
+   "postNumber": 22,
+   "page": 2,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-02",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": "KOmega|timonk#27",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "KOmega|timonk"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E09",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-02",
+   "gtDuel": "D02",
+   "actor": "voltex",
+   "post": "3784648",
+   "postNumber": 23,
+   "page": 2,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-02",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Kn0wbie|voltex"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E10",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-03",
+   "gtDuel": "D03",
+   "actor": "Goodstreak",
+   "post": "3784780",
+   "postNumber": 25,
+   "page": 2,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-03",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|ZenMode"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E11",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-03",
+   "gtDuel": "D03",
+   "actor": "ZenMode",
+   "post": "3784884",
+   "postNumber": 26,
+   "page": 2,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-03",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|ZenMode"
+  },
+  {
+   "class": "match",
+   "tags": [],
+   "gtId": "E12",
+   "gtKind": "commission",
+   "gtDate": "2024-05-03",
+   "gtDuel": "D04",
+   "actor": "ZenMode",
+   "post": "3784885",
+   "postNumber": 27,
+   "page": 2,
+   "gtOpens": true,
+   "gtCloses": false,
+   "corpusDate": "2024-05-03",
+   "detId": "det:p27:start",
+   "detKind": "start",
+   "detPattern": "P1",
+   "detDate": "2024-05-03",
+   "detDuelKey": "KOmega|timonk#27",
+   "detOpens": true,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "KOmega|timonk",
+   "detPairKey": "KOmega|timonk"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E13",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-03",
+   "gtDuel": "D02",
+   "actor": "Kn0wbie",
+   "post": "3785199",
+   "postNumber": 30,
+   "page": 2,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-03",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Kn0wbie|voltex"
+  },
+  {
+   "class": "match",
+   "tags": [
+    "match+anchor"
+   ],
+   "gtId": "E14",
+   "gtKind": "proposal",
+   "gtDate": "2024-05-04",
+   "gtDuel": "D05",
+   "actor": "Lou Bloom",
+   "post": "3785296",
+   "postNumber": 33,
+   "page": 2,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-04",
+   "detId": "det:p36:proposal",
+   "detKind": "proposal",
+   "detPattern": "P15",
+   "detDate": "2024-05-04",
+   "detDuelKey": "Lou Bloom|Toni7#39",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Lou Bloom|Toni7",
+   "detPairKey": "Lou Bloom|Toni7",
+   "anchorGtPostNumber": 33,
+   "anchorDetPostNumber": 36
+  },
+  {
+   "class": "conflict:status",
+   "tags": [
+    "match+anchor",
+    "match+status"
+   ],
+   "gtId": "E15",
+   "gtKind": "accept",
+   "gtDate": "2024-05-04",
+   "gtDuel": "D05",
+   "actor": "Toni7",
+   "post": "3785473",
+   "postNumber": 37,
+   "page": 2,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-04",
+   "detId": "det:p39:start",
+   "detKind": "start",
+   "detPattern": "P4",
+   "detDate": "2024-05-04",
+   "detDuelKey": "Lou Bloom|Toni7#39",
+   "detOpens": true,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Lou Bloom|Toni7",
+   "detPairKey": "Lou Bloom|Toni7",
+   "anchorGtPostNumber": 37,
+   "anchorDetPostNumber": 39
+  },
+  {
+   "class": "missing",
+   "tags": [],
+   "gtId": "E16",
+   "gtKind": "commission",
+   "gtDate": "2024-05-04",
+   "gtDuel": "D05",
+   "actor": "ZenMode",
+   "post": "3785577",
+   "postNumber": 40,
+   "page": 2,
+   "gtOpens": true,
+   "gtCloses": false,
+   "corpusDate": "2024-05-04",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": "Lou Bloom|Toni7#39",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Lou Bloom|Toni7"
+  },
+  {
+   "class": "match",
+   "tags": [
+    "checkin"
+   ],
+   "gtId": "E17",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-05",
+   "gtDuel": "D05",
+   "actor": "Lou Bloom",
+   "post": "3785798",
+   "postNumber": 42,
+   "page": 3,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-05",
+   "detId": "det:p42:checkin:Lou Bloom",
+   "detKind": "checkin",
+   "detPattern": null,
+   "detDate": "2024-05-05",
+   "detDuelKey": "Lou Bloom|Toni7#39",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Lou Bloom|Toni7",
+   "detPairKey": "Lou Bloom|Toni7"
+  },
+  {
+   "class": "match",
+   "tags": [
+    "checkin"
+   ],
+   "gtId": "E18",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-05",
+   "gtDuel": "D05",
+   "actor": "Toni7",
+   "post": "3785827",
+   "postNumber": 43,
+   "page": 3,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-05",
+   "detId": "det:p43:checkin:Toni7",
+   "detKind": "checkin",
+   "detPattern": null,
+   "detDate": "2024-05-05",
+   "detDuelKey": "Lou Bloom|Toni7#39",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Lou Bloom|Toni7",
+   "detPairKey": "Lou Bloom|Toni7"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E19",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-05",
+   "gtDuel": "D01",
+   "actor": "Simorgh",
+   "post": "3785860",
+   "postNumber": 44,
+   "page": 3,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-05",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Simorgh|Ūruz"
+  },
+  {
+   "class": "missing",
+   "tags": [],
+   "gtId": "E20",
+   "gtKind": "proposal",
+   "gtDate": "2024-05-06",
+   "gtDuel": "D06",
+   "actor": "KingPiece",
+   "post": "3786245",
+   "postNumber": 45,
+   "page": 3,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-06",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": "KingPiece|Polemistes#47",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "KingPiece|Polemistes"
+  },
+  {
+   "class": "missing",
+   "tags": [],
+   "gtId": "E21",
+   "gtKind": "proposal",
+   "gtDate": "2024-05-06",
+   "gtDuel": "D06",
+   "actor": "Polemistes",
+   "post": "3786422",
+   "postNumber": 46,
+   "page": 3,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-06",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": "KingPiece|Polemistes#47",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "KingPiece|Polemistes"
+  },
+  {
+   "class": "match",
+   "tags": [],
+   "gtId": "E22",
+   "gtKind": "commission",
+   "gtDate": "2024-05-06",
+   "gtDuel": "D06",
+   "actor": "ZenMode",
+   "post": "3786467",
+   "postNumber": 47,
+   "page": 3,
+   "gtOpens": true,
+   "gtCloses": false,
+   "corpusDate": "2024-05-06",
+   "detId": "det:p47:start",
+   "detKind": "start",
+   "detPattern": "P1",
+   "detDate": "2024-05-06",
+   "detDuelKey": "KingPiece|Polemistes#47",
+   "detOpens": true,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "KingPiece|Polemistes",
+   "detPairKey": "KingPiece|Polemistes"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E23",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-07",
+   "gtDuel": "D01",
+   "actor": "Ūruz",
+   "post": "3786804",
+   "postNumber": 49,
+   "page": 3,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-07",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Simorgh|Ūruz"
+  },
+  {
+   "class": "match",
+   "tags": [
+    "checkin"
+   ],
+   "gtId": "E24",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-07",
+   "gtDuel": "D05",
+   "actor": "Lou Bloom",
+   "post": "3786806",
+   "postNumber": 50,
+   "page": 3,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-07",
+   "detId": "det:p50:checkin:Lou Bloom",
+   "detKind": "checkin",
+   "detPattern": null,
+   "detDate": "2024-05-07",
+   "detDuelKey": "Lou Bloom|Toni7#39",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Lou Bloom|Toni7",
+   "detPairKey": "Lou Bloom|Toni7"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E25",
+   "gtKind": "restart",
+   "gtDate": "2024-05-07",
+   "gtDuel": "D03",
+   "actor": "ZenMode",
+   "post": "3786847",
+   "postNumber": 51,
+   "page": 3,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-07",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|ZenMode"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E26",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-07",
+   "gtDuel": "D03",
+   "actor": "Goodstreak",
+   "post": "3786864",
+   "postNumber": 53,
+   "page": 3,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-07",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|ZenMode"
+  },
+  {
+   "class": "match",
+   "tags": [
+    "checkin"
+   ],
+   "gtId": "E27",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-07",
+   "gtDuel": "D05",
+   "actor": "Toni7",
+   "post": "3787069",
+   "postNumber": 55,
+   "page": 3,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-07",
+   "detId": "det:p55:checkin:Toni7",
+   "detKind": "checkin",
+   "detPattern": null,
+   "detDate": "2024-05-07",
+   "detDuelKey": "Lou Bloom|Toni7#39",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Lou Bloom|Toni7",
+   "detPairKey": "Lou Bloom|Toni7"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E28",
+   "gtKind": "concede",
+   "gtDate": "2024-05-09",
+   "gtDuel": "D01",
+   "actor": "Simorgh",
+   "post": "3788054",
+   "postNumber": 58,
+   "page": 3,
+   "gtOpens": false,
+   "gtCloses": true,
+   "corpusDate": "2024-05-09",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Simorgh|Ūruz"
+  },
+  {
+   "class": "missing",
+   "tags": [],
+   "gtId": "E29",
+   "gtKind": "proposal",
+   "gtDate": "2024-05-09",
+   "gtDuel": "D07",
+   "actor": "Goodstreak",
+   "post": "3788110",
+   "postNumber": 59,
+   "page": 3,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-09",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": "Goodstreak|Simorgh#61",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|Simorgh"
+  },
+  {
+   "class": "conflict:status",
+   "tags": [
+    "match+status"
+   ],
+   "gtId": "E30",
+   "gtKind": "concede",
+   "gtDate": "2024-05-10",
+   "gtDuel": "D05",
+   "actor": "Lou Bloom",
+   "post": "3788335",
+   "postNumber": 60,
+   "page": 3,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-10",
+   "detId": "det:p60:end",
+   "detKind": "end",
+   "detPattern": "P6",
+   "detDate": "2024-05-10",
+   "detDuelKey": "Lou Bloom|Toni7#39",
+   "detOpens": false,
+   "detCloses": true,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Lou Bloom|Toni7",
+   "detPairKey": "Lou Bloom|Toni7"
+  },
+  {
+   "class": "match",
+   "tags": [],
+   "gtId": "E31",
+   "gtKind": "accept",
+   "gtDate": "2024-05-10",
+   "gtDuel": "D07",
+   "actor": "Simorgh",
+   "post": "3788432",
+   "postNumber": 61,
+   "page": 4,
+   "gtOpens": true,
+   "gtCloses": false,
+   "corpusDate": "2024-05-10",
+   "detId": "det:p61:start",
+   "detKind": "start",
+   "detPattern": "P3",
+   "detDate": "2024-05-10",
+   "detDuelKey": "Goodstreak|Simorgh#61",
+   "detOpens": true,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|Simorgh",
+   "detPairKey": "Goodstreak|Simorgh"
+  },
+  {
+   "class": "missing",
+   "tags": [],
+   "gtId": "E32",
+   "gtKind": "concede",
+   "gtDate": "2024-05-10",
+   "gtDuel": "D05",
+   "actor": "Toni7",
+   "post": "3788496",
+   "postNumber": 62,
+   "page": 4,
+   "gtOpens": false,
+   "gtCloses": true,
+   "corpusDate": "2024-05-10",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": "Lou Bloom|Toni7#39",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Lou Bloom|Toni7"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E33",
+   "gtKind": "concede",
+   "gtDate": "2024-05-11",
+   "gtDuel": "D03",
+   "actor": "ZenMode",
+   "post": "3788847",
+   "postNumber": 66,
+   "page": 4,
+   "gtOpens": false,
+   "gtCloses": true,
+   "corpusDate": "2024-05-11",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|ZenMode"
+  },
+  {
+   "class": "match",
+   "tags": [
+    "checkin"
+   ],
+   "gtId": "E34",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-11",
+   "gtDuel": "D07",
+   "actor": "Simorgh",
+   "post": "3788914",
+   "postNumber": 69,
+   "page": 4,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-11",
+   "detId": "det:p69:checkin:Simorgh",
+   "detKind": "checkin",
+   "detPattern": null,
+   "detDate": "2024-05-11",
+   "detDuelKey": "Goodstreak|Simorgh#61",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|Simorgh",
+   "detPairKey": "Goodstreak|Simorgh"
+  },
+  {
+   "class": "match",
+   "tags": [
+    "checkin"
+   ],
+   "gtId": "E35",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-11",
+   "gtDuel": "D04",
+   "actor": "timonk",
+   "post": "3788915",
+   "postNumber": 70,
+   "page": 4,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-11",
+   "detId": "det:p70:checkin:timonk",
+   "detKind": "checkin",
+   "detPattern": null,
+   "detDate": "2024-05-11",
+   "detDuelKey": "KOmega|timonk#27",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "KOmega|timonk",
+   "detPairKey": "KOmega|timonk"
+  },
+  {
+   "class": "match",
+   "tags": [
+    "checkin"
+   ],
+   "gtId": "E36",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-12",
+   "gtDuel": "D07",
+   "actor": "Goodstreak",
+   "post": "3789454",
+   "postNumber": 76,
+   "page": 4,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-12",
+   "detId": "det:p76:checkin:Goodstreak",
+   "detKind": "checkin",
+   "detPattern": null,
+   "detDate": "2024-05-12",
+   "detDuelKey": "Goodstreak|Simorgh#61",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|Simorgh",
+   "detPairKey": "Goodstreak|Simorgh"
+  },
+  {
+   "class": "unmapped:duel-gt",
+   "tags": [],
+   "gtId": "E37",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-12",
+   "gtDuel": "D02",
+   "actor": "Kn0wbie",
+   "post": "3789545",
+   "postNumber": 77,
+   "page": 4,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-12",
+   "detId": null,
+   "detKind": null,
+   "detPattern": null,
+   "detDate": null,
+   "detDuelKey": null,
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Kn0wbie|voltex"
+  },
+  {
+   "class": "match",
+   "tags": [
+    "checkin"
+   ],
+   "gtId": "E38",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-13",
+   "gtDuel": "D07",
+   "actor": "Goodstreak",
+   "post": "3789906",
+   "postNumber": 78,
+   "page": 4,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-13",
+   "detId": "det:p78:checkin:Goodstreak",
+   "detKind": "checkin",
+   "detPattern": null,
+   "detDate": "2024-05-13",
+   "detDuelKey": "Goodstreak|Simorgh#61",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|Simorgh",
+   "detPairKey": "Goodstreak|Simorgh"
+  },
+  {
+   "class": "match",
+   "tags": [
+    "checkin"
+   ],
+   "gtId": "E39",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-13",
+   "gtDuel": "D07",
+   "actor": "Simorgh",
+   "post": "3789973",
+   "postNumber": 79,
+   "page": 4,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-13",
+   "detId": "det:p79:checkin:Simorgh",
+   "detKind": "checkin",
+   "detPattern": null,
+   "detDate": "2024-05-13",
+   "detDuelKey": "Goodstreak|Simorgh#61",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|Simorgh",
+   "detPairKey": "Goodstreak|Simorgh"
+  },
+  {
+   "class": "match",
+   "tags": [
+    "checkin"
+   ],
+   "gtId": "E40",
+   "gtKind": "checkin",
+   "gtDate": "2024-05-13",
+   "gtDuel": "D06",
+   "actor": "Polemistes",
+   "post": "3790048",
+   "postNumber": 80,
+   "page": 4,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": "2024-05-13",
+   "detId": "det:p80:checkin:Polemistes",
+   "detKind": "checkin",
+   "detPattern": null,
+   "detDate": "2024-05-13",
+   "detDuelKey": "KingPiece|Polemistes#47",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": true,
+   "silenceSweepEnd": false,
+   "gtPairKey": "KingPiece|Polemistes",
+   "detPairKey": "KingPiece|Polemistes"
+  },
+  {
+   "class": "extra",
+   "tags": [
+    "windowEdge"
+   ],
+   "gtId": null,
+   "gtKind": null,
+   "gtDate": null,
+   "gtDuel": "D04",
+   "actor": "timonk",
+   "post": "3788915",
+   "postNumber": 70,
+   "page": 4,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": null,
+   "detId": "det:p70:end",
+   "detKind": "end",
+   "detPattern": "P9",
+   "detDate": "2024-05-11",
+   "detDuelKey": "KOmega|timonk#27",
+   "detOpens": false,
+   "detCloses": true,
+   "outsideWindow": false,
+   "windowEdge": true,
+   "silenceSweepEnd": true,
+   "gtPairKey": "KOmega|timonk",
+   "detPairKey": "KOmega|timonk"
+  },
+  {
+   "class": "extra",
+   "tags": [
+    "windowEdge"
+   ],
+   "gtId": null,
+   "gtKind": null,
+   "gtDate": null,
+   "gtDuel": "D06",
+   "actor": "Polemistes",
+   "post": "3790048",
+   "postNumber": 80,
+   "page": 4,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": null,
+   "detId": "det:p80:end",
+   "detKind": "end",
+   "detPattern": "P9",
+   "detDate": "2024-05-13",
+   "detDuelKey": "KingPiece|Polemistes#47",
+   "detOpens": false,
+   "detCloses": true,
+   "outsideWindow": false,
+   "windowEdge": true,
+   "silenceSweepEnd": true,
+   "gtPairKey": "KingPiece|Polemistes",
+   "detPairKey": "KingPiece|Polemistes"
+  },
+  {
+   "class": "extra:checkin",
+   "tags": [],
+   "gtId": null,
+   "gtKind": null,
+   "gtDate": null,
+   "gtDuel": "D06",
+   "actor": "Polemistes",
+   "post": "3786803",
+   "postNumber": 48,
+   "page": 3,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": null,
+   "detId": "det:p48:checkin:Polemistes",
+   "detKind": "checkin",
+   "detPattern": null,
+   "detDate": "2024-05-07",
+   "detDuelKey": "KingPiece|Polemistes#47",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "KingPiece|Polemistes",
+   "detPairKey": "KingPiece|Polemistes"
+  },
+  {
+   "class": "extra:checkin",
+   "tags": [],
+   "gtId": null,
+   "gtKind": null,
+   "gtDate": null,
+   "gtDuel": "D07",
+   "actor": "Simorgh",
+   "post": "3788629",
+   "postNumber": 64,
+   "page": 4,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": null,
+   "detId": "det:p64:checkin:Simorgh",
+   "detKind": "checkin",
+   "detPattern": null,
+   "detDate": "2024-05-10",
+   "detDuelKey": "Goodstreak|Simorgh#61",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|Simorgh",
+   "detPairKey": "Goodstreak|Simorgh"
+  },
+  {
+   "class": "extra:checkin",
+   "tags": [],
+   "gtId": null,
+   "gtKind": null,
+   "gtDate": null,
+   "gtDuel": "D07",
+   "actor": "Simorgh",
+   "post": "3789258",
+   "postNumber": 74,
+   "page": 4,
+   "gtOpens": false,
+   "gtCloses": false,
+   "corpusDate": null,
+   "detId": "det:p74:checkin:Simorgh",
+   "detKind": "checkin",
+   "detPattern": null,
+   "detDate": "2024-05-12",
+   "detDuelKey": "Goodstreak|Simorgh#61",
+   "detOpens": false,
+   "detCloses": false,
+   "outsideWindow": false,
+   "windowEdge": false,
+   "silenceSweepEnd": false,
+   "gtPairKey": "Goodstreak|Simorgh",
+   "detPairKey": "Goodstreak|Simorgh"
+  }
+ ]
+}</script>
 <div class="gthead"><span class="gttitle" id="ttl">Ground truth</span><span class="gtsub" id="src">loading…</span>
-<span class="gtactions"><button class="gtbtn" id="revBtn" aria-pressed="false">Newest on top</button><button class="gtbtn" id="modeBtn" aria-pressed="false">Horizontal day columns</button><button class="gtbtn" id="themeBtn">Toggle theme</button></span></div>
+<span class="gtactions"><button class="gtbtn" id="revBtn" aria-pressed="false">Newest on top</button><button class="gtbtn" id="modeBtn" aria-pressed="false">Horizontal day columns</button><button class="gtbtn" id="detBtn" aria-pressed="false" title="Detector-vs-ground-truth overlay">Detector overlay</button><button class="gtbtn" id="themeBtn">Toggle theme</button></span></div>
 <p class="gtnote" id="note">Both orientations use calendar-day slots: vertical mode gives each date a row, horizontal mode gives each date a column. Duel boxes span their calendar open/close range. Same-duel events on the same day fan across the lane; vertically this is left-to-right oldest first, horizontally it is top-to-bottom oldest first. Duel labels use an adjacent empty day slot when possible and then stick to the screen edge while their box remains visible. Page breaks keep their own gap, and a page break inside one date is rounded to the previous day. Click a dot for its event ID, details, excerpt, linked events and chronological prev/next navigation (← older, → newer). The popover is anchored to the bottom, grows upward, and scrolls within half the screen.</p>
 <div class="chartwrap"><div class="chart" id="chart"><div class="ruler" id="ruler"></div><div class="cols" id="cols"></div></div></div>
 <div class="pop" id="pop" hidden></div>
@@ -780,6 +2781,12 @@ body{margin:0;background:var(--gt-bg);color:var(--gt-ink);font-family:var(--font
   <span class="ringicon"></span>
   <span style="color:var(--gt-ink)">flagged / surprising</span>
   <span style="color:var(--gt-ink)">box ends = open/close; dashed edge = still active</span>
+  <span><i class="dbadge dmatch"></i>detector match</span>
+  <span><i class="dbadge dmissing"></i>missing</span>
+  <span><i class="dbadge dextra"></i>extra</span>
+  <span><i class="dbadge dconflict"></i>conflict</span>
+  <span><i class="dbadge dstatus"></i>status conflict</span>
+  <span><i class="dbadge dunmapped"></i>unmapped duel</span>
 </div>
 <script>
 const P_DEFAULT='https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-';
@@ -808,6 +2815,92 @@ function loadData(){
 }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function duelColor(id){ return ((parseInt(String(id).slice(1),10)||1)-1)%8+1; }
+// --- Detector overlay helpers (report section 5): optional, additive, default OFF ---
+function tagJson(id){
+  var el=document.getElementById(id);
+  if(!el) return null;
+  var t=(el.textContent||'').trim();
+  if(!t || t==='null') return null;
+  try{ return JSON.parse(t); }catch(e){ return null; }
+}
+// Diff record class -> a single badge style token (design section 5). Extra/extra:checkin and
+// unmapped:duel-det are the detector-only records drawn as ghost markers (they have no GT dot);
+// the rest decorate an existing GT dot. Ghost badges derive from the SAME table so the viewer and
+// the test never diverge: an `unmapped:duel-det` is `dunmapped` even when a GT duel shares its pair
+// (r.gtDuel non-null), and every `extra`/`extra:checkin` is `dextra`.
+var CLASS_BADGE={'match':'dmatch','missing':'dmissing','missing:checkin':'dmissing','conflict:kind':'dconflict','conflict:duel':'dconflict','conflict:status':'dstatus','unmapped:duel-gt':'dunmapped','unmapped:duel-det':'dunmapped','extra':'dextra','extra:checkin':'dextra'};
+var BADGE_LABEL={'match':'match','missing':'missing','missing:checkin':'missing check-in','conflict:kind':'kind conflict','conflict:duel':'duel conflict','conflict:status':'status conflict','unmapped:duel-gt':'unmapped duel (GT)','unmapped:duel-det':'unmapped duel (detector)','extra':'extra','extra:checkin':'extra check-in'};
+var DBADGE_DX=10, DBADGE_DY=-10;
+// Ghost offset geometry. A ghost is a CLICKABLE marker, so unlike the pointer-events:none GT badges
+// it must clear both its dot (bounding-box half ~7-8px each => need >14px separation on the free
+// axis) and that dot's diff badge. Vertical: a dot fans along X and its badge sits up-right, so the
+// free axis is straight DOWN into the empty lower band (GHOST_V_DY) and multiple ghosts in one
+// day+column fan along X (GHOST_FAN_V). Horizontal is the transpose: a dot fans along Y and its
+// badge sits up-right, so the ghost is pushed LEFT along X (GHOST_H_DX, away from the up-right
+// badge and the day's future neighbours) and fans along Y (GHOST_FAN_H). Chosen to fit inside a
+// day band (56px) / lane (56px) and the chart box.
+var GHOST_V_DY=18, GHOST_FAN_V=18, GHOST_H_DX=-18, GHOST_FAN_H=16, GHOST_GUT_W=40;
+// dayForDate snaps a detDate with no GT day slot to the nearest attested day; cap that so a ghost
+// can never silently read as being on a day far from where the detector actually placed it.
+var GHOST_SNAP_MAX_DAYS=2, DAY_MS=86400000;
+function badgeClassForRecord(r){ return r ? (CLASS_BADGE[r.class]||null) : null; }
+function overlayBadgeTitle(r){
+  var s='detector diff: '+(BADGE_LABEL[r.class]||r.class);
+  if(r.detId) s+=' \u00b7 '+r.detId;
+  else if(r.class==='missing'||r.class==='missing:checkin') s+=' \u00b7 no detector event for this curated event';
+  else if(r.class==='unmapped:duel-gt') s+=' \u00b7 duel '+r.gtDuel+' never formed by the detector';
+  if(r.detPattern) s+=' \u00b7 '+r.detPattern;
+  if(r.tags && r.tags.length) s+=' \u00b7 '+r.tags.join(', ');
+  return s;
+}
+function diffNoteHtml(r){
+  var parts=['detector: '+esc(BADGE_LABEL[r.class]||r.class)];
+  if(r.detId) parts.push('matched <b>'+esc(r.detId)+'</b>');
+  if(r.detPattern) parts.push(esc(r.detPattern));
+  // Reuse the artifact's own class/tags to report differences instead of re-deriving them here. gt-diff
+  // already decided opens/closes (incl. the Phase-3 silence-sweep exemption) and date drift, so a raw
+  // re-derivation here could claim a status conflict the artifact deliberately did NOT score.
+  if(r.class==='conflict:kind' && r.detKind && r.gtKind && r.detKind!==r.gtKind) parts.push('kind '+esc(r.gtKind)+'->'+esc(r.detKind));
+  if(r.class==='conflict:status') parts.push('lifecycle flags differ (opens/closes)');
+  else if(r.tags && r.tags.indexOf('match+status')>=0) parts.push('lifecycle caveat: opens/closes differ');
+  if(r.tags && r.tags.indexOf('match+date')>=0 && r.gtDate && r.detDate && r.gtDate!==r.detDate) parts.push('date '+esc(r.gtDate)+'->'+esc(r.detDate));
+  var s=parts.join(' \u00b7 ');
+  if(r.tags && r.tags.length) s+=' <span class="mut">['+esc(r.tags.join(', '))+']</span>';
+  var extra='';
+  if(r.class==='missing'||r.class==='missing:checkin') extra='<div>The detector recorded nothing for this curated event.</div>';
+  else if(r.class==='unmapped:duel-gt') extra='<div>Its duel '+esc(r.gtDuel||'')+' never formed a detector duel \u2014 a recall gap, not a per-event miss.</div>';
+  return '<div class="warn diffnote"><b>detector overlay:</b> '+s+extra+'</div>';
+}
+function detBadgeTitle(rec, slot){
+  var s=(rec.detId||'detector event')+' \u00b7 '+(rec.class||'')+' \u00b7 detector-only ghost \u00b7 click for detail';
+  if(slot && !slot.exact && rec.detDate) s+=' - detector date '+rec.detDate;
+  return s;
+}
+function detGhostExplain(rec){
+  var s=rec.class==='extra:checkin'
+    ? 'Detector-only check-in: a check-in the detector attributed to a duel that has no curated check-in here.'
+    : 'Detector-only lifecycle event: the detector recorded this where the ground truth has no event.';
+  if(rec.silenceSweepEnd) s+=' It was decided by the Phase-3 silence sweep at the window edge (a corpus-truncation artifact), not by a post.';
+  else if(rec.windowEdge) s+=' It sits at the analyzed window edge.';
+  if(rec.outsideWindow) s+=' Its referenced post is outside the analyzed window.';
+  return s;
+}
+function dayForDate(days, centerByDate, date){
+  if(date==null) return null;
+  if(centerByDate[date]!=null) return {date:date, center:centerByDate[date], exact:true};
+  var best=null, bestD=Infinity;
+  for(var i=0;i<days.length;i++){
+    var a=Date.parse(days[i].date+'T00:00:00Z'), b=Date.parse(date+'T00:00:00Z');
+    if(isNaN(a)||isNaN(b)) continue;
+    var dd=Math.abs(a-b);
+    if(dd<bestD){ bestD=dd; best=days[i]; }
+  }
+  // Cap the fallback: a detDate with no GT slot only snaps to the nearest GT day within
+  // GHOST_SNAP_MAX_DAYS; beyond that the ghost is omitted rather than silently reading as a far-off
+  // curated day. detBadgeTitle adds the true date to the title whenever slot.exact is false.
+  if(!best || bestD > GHOST_SNAP_MAX_DAYS*DAY_MS) return null;
+  return {date:best.date, center:best.center, exact:false};
+}
 
 loadData().then(boot).catch(function(err){
   document.getElementById('src').textContent='load failed';
@@ -830,7 +2923,7 @@ function boot(res){
   var ruler=null, datesRow=null, cols=null;
   var Dcur=[], duelIndex={}, idxById={}, dotsByEvent=[], labelRecs=[];
   var currentIdx=null, cancelScrollPulse=null;
-  var revBtn=document.getElementById('revBtn'), modeBtn=document.getElementById('modeBtn');
+  var revBtn=document.getElementById('revBtn'), modeBtn=document.getElementById('modeBtn'), detBtn=document.getElementById('detBtn');
 
   function keyFor(e){ return e.id || ('post:'+e.post+':'+e.duel+':'+e.kind); }
   function chronoIdx(e){ return chronologyIndex[keyFor(e)] || 0; }
@@ -849,11 +2942,50 @@ function boot(res){
   var chronologyIndex={};
   E.forEach(function(e,ci){ chronologyIndex[keyFor(e)] = ci; });
 
+  // Detector overlay state (all optional, default OFF). Extras are indexed once here and are
+  // NEVER appended to E/Dcur \u2014 day-slot/lane geometry, page boundaries, chronology, reversal
+  // and orientation are untouched by the overlay.
+  var detData=tagJson('det-data'), diffData=tagJson('diff-data');
+  var overlay=false;
+  var overlayAvailable=!!(diffData && Array.isArray(diffData.records));
+  // Detector events are indexed by id once so the ghost popover can quote the SOURCE excerpt/reason
+  // (design 5.6: a ghost is a detector-only finding and needs its own evidence, which only detector.json
+  // carries). diffData has no excerpt, so detData is what makes that block worth embedding.
+  var detById={};
+  if(detData && Array.isArray(detData.duels)){
+    detData.duels.forEach(function(d){
+      (d.events||[]).concat(d.checkins||[]).forEach(function(ev){ if(ev && ev.id) detById[ev.id]=ev; });
+    });
+  }
+  // A GT record is keyed by the SAME keyFor() the dots use (id, else the post:duel:kind fallback), so a
+  // curated event that ever lacks an id still gets its badge + diff note. gt-diff stores gtId/gtKind/
+  // gtDuel/post; a record is GT-side when it carries a curated kind or id, detector-only otherwise.
+  var recordByGtKey={}, extraRecords=[];
+  function gtRecordKey(r){ return r.gtId || ('post:'+r.post+':'+r.gtDuel+':'+r.gtKind); }
+  if(overlayAvailable){
+    diffData.records.forEach(function(r){
+      if(r.gtId || r.gtKind) recordByGtKey[gtRecordKey(r)]=r; else extraRecords.push(r);
+    });
+  }
+
   function updateButtons(){
     revBtn.textContent=(reversed?'Oldest':'Newest')+(hmode?' left':' on top');
     revBtn.setAttribute('aria-pressed', reversed?'true':'false');
     modeBtn.textContent=hmode?'Vertical day rows':'Horizontal day columns';
     modeBtn.setAttribute('aria-pressed', hmode?'true':'false');
+    if(detBtn){
+      detBtn.setAttribute('aria-pressed', overlay?'true':'false');
+      detBtn.disabled=!overlayAvailable;
+      // A disabled button hides its title in some browsers, so the "no data" reason is also put in the
+      // visible label (and aria-label) — the button never looks merely clickable-but-dead.
+      detBtn.textContent=overlayAvailable ? 'Detector overlay' : 'Detector overlay (no data)';
+      detBtn.setAttribute('aria-label', overlayAvailable
+        ? 'Toggle the detector-vs-ground-truth overlay'
+        : 'Detector overlay unavailable: no detector or gt-diff data embedded');
+      detBtn.title=overlayAvailable
+        ? 'Detector-vs-ground-truth overlay \u00b7 on'
+        : 'No detector overlay data embedded \u2014 rebuild with detector.json + gt-diff.json';
+    }
   }
   function positionPop(){
     var pw=pop.offsetWidth||300;
@@ -891,6 +3023,37 @@ function boot(res){
     var d=dotsByEvent[tidx];
     if(d) pulseAfterScroll(d);
   }
+  function showDetAt(rec){
+    currentIdx=null;
+    pop.hidden=false;
+    var c=rec.gtDuel?duelColor(rec.gtDuel):8;
+    pop.style.setProperty('--c','var(--d'+c+')');
+    var inner='<div class="ph">';
+    if(rec.gtDuel) inner+='<span class="chip" style="--c:var(--d'+c+')">'+esc(rec.gtDuel)+'</span>';
+    inner+='<span class="pk">'+esc(rec.class||'')+'</span>';
+    if(rec.detDuelKey) inner+='<span class="mut" style="font-size:.72rem">'+esc(rec.detDuelKey)+'</span>';
+    inner+='</div>';
+    var dateStr=rec.detDate||'\u2014';
+    var postLink='<a href="'+(base+rec.post)+'" target="_blank">post-'+esc(rec.post)+'</a>';
+    inner+='<div class="mut" style="margin-bottom:4px">'+esc(dateStr)+' \u00b7 '+postLink+(rec.actor?' \u00b7 <b>'+esc(rec.actor)+'</b>':'')+'</div>';
+    var bits=[];
+    if(rec.detId) bits.push('detector <b>'+esc(rec.detId)+'</b>');
+    if(rec.detPattern) bits.push('pattern '+esc(rec.detPattern));
+    if(rec.detKind) bits.push('kind '+esc(rec.detKind));
+    inner+='<div>'+bits.join(' \u00b7 ')+'</div>';
+    if(rec.detOpens||rec.detCloses){
+      inner+='<div class="mut" style="font-size:.74rem">detector lifecycle: '+
+        (rec.detOpens?'opens':'')+(rec.detOpens&&rec.detCloses?', ':'')+(rec.detCloses?'closes':'')+'</div>';
+    }
+    var dev=detById[rec.detId];
+    if(dev && dev.reason) inner+='<div class="mut" style="font-size:.74rem">'+esc(dev.reason)+'</div>';
+    if(dev && dev.excerpt) inner+='<div class="pex">'+esc(dev.excerpt)+'</div>';
+    inner+='<div class="warn">'+esc(detGhostExplain(rec))+'</div>';
+    pop.innerHTML='<div class="pcontent">'+inner+'</div>';
+    positionPop();
+    var pc=pop.querySelector('.pcontent'); if(pc) pc.scrollTop=0;
+  }
+
   function showAt(idx){
     currentIdx=idx;
     var e=Dcur[idx], c=duelColor(e.duel), id=e.duel, idxs=duelIndex[id], pos=idxs.indexOf(idx);
@@ -904,6 +3067,7 @@ function boot(res){
     inner+='<div class="mut" style="margin-bottom:4px">'+e.date+' \u00b7 <a href="'+(base+e.post)+'" target="_blank">post-'+e.post+'</a> \u00b7 event '+(pos+1)+'/'+idxs.length+'</div>';
     inner+='<div><b>'+esc(e.actor)+'</b>'+(e.counterpart?' \u2192 '+esc(e.counterpart):'')+(e.label?' <span class="mut">('+esc(e.label)+')</span>':'')+'</div>';
     if(e.flag) inner+='<div class="warn"><b>flagged:</b> '+esc(e.flag)+'</div>';
+    if(overlay && recordByGtKey[keyFor(e)]) inner+=diffNoteHtml(recordByGtKey[keyFor(e)]);
     if(e.refs && e.refs.length){
       inner+='<div class="refs"><span class="rl">linked events</span>';
       e.refs.forEach(function(r){
@@ -1122,7 +3286,17 @@ function boot(res){
       it.col=col;
     });
     var numCols=Math.max(1, Math.max.apply(null, intervals.map(function(it){ return it.col; })) + 1);
-    chart.style.width=(rulerW + numCols*colW)+'px';
+    // Reserve a right gutter for host-less ghosts (no GT day+column to sit in) so they stay INSIDE the
+    // chart box instead of hanging past its width (mirrors horizontal's reserved bottom lane). Added only
+    // when the overlay is ON and at least one ghost lands on a GT-attested day with no duel column.
+    var centerByDateG={}, duelIdSet={};
+    days.forEach(function(day){ centerByDateG[day.date]=day.center; });
+    intervals.forEach(function(it2){ duelIdSet[it2.id]=true; });
+    var ghostGutter=(overlay && extraRecords.some(function(r){
+      var el=dayForDate(days, centerByDateG, r.detDate); if(!el) return false;
+      return !(r.gtDuel && duelIdSet[r.gtDuel]);
+    })) ? GHOST_GUT_W : 0;
+    chart.style.width=(rulerW + numCols*colW + ghostGutter)+'px';
     document.getElementById('src').textContent='loaded via '+res.via+' \u00b7 '+E.length+' events \u00b7 '+days.length+' calendar day rows \u00b7 '+Object.keys(DUEL).length+' duels'+(reversed?' \u00b7 newest on top':' \u00b7 oldest on top')+' \u00b7 vertical';
 
     var colEls={};
@@ -1155,8 +3329,45 @@ function boot(res){
           ring.style.left=(colW/2 + offsets[gi])+'px'; ring.style.top=eventCenter[gi]+'px';
           col.appendChild(ring);
         }
+        var rec=overlay?recordByGtKey[keyFor(e)]:null, bc=overlay?badgeClassForRecord(rec):null;
+        if(bc){
+          var bd=document.createElement('span'); bd.className='dbadge '+bc;
+          bd.style.left=(colW/2 + offsets[gi] + DBADGE_DX)+'px'; bd.style.top=(eventCenter[gi] + DBADGE_DY)+'px';
+          bd.title=overlayBadgeTitle(rec);
+          col.appendChild(bd);
+        }
       });
     });
+
+    if(overlay){
+      var centerByDate={}, duelCol={};
+      days.forEach(function(day){ centerByDate[day.date]=day.center; });
+      intervals.forEach(function(it2){ duelCol[it2.id]=colEls[it2.col]; });
+      var gItems=[];
+      extraRecords.forEach(function(r){
+        var el=dayForDate(days, centerByDate, r.detDate); if(!el) return;
+        gItems.push({r:r, el:el, host:(r.gtDuel && duelCol[r.gtDuel]) || null});
+      });
+      // Bucket by day + lane so same-slot ghosts fan apart, then push each off the dot centre along the
+      // free axis (straight down into the empty lower band) and off the dot's up-right diff badge.
+      gItems.forEach(function(g){ g.bucket=(g.host?('H'+g.r.gtDuel):'G')+'@'+g.el.date; });
+      var byBucket={};
+      gItems.forEach(function(g){ byBucket[g.bucket]=(byBucket[g.bucket]||0)+1; g.k=byBucket[g.bucket]-1; });
+      gItems.forEach(function(g){
+        var r=g.r, n=byBucket[g.bucket], laneW=g.host?colW:GHOST_GUT_W;
+        var spacing=Math.min(GHOST_FAN_V, (laneW-16)/Math.max(1,n-1));
+        var fan=(g.k-(n-1)/2)*spacing;
+        var bc=badgeClassForRecord(r) || 'dextra';   // class from the record, never from lane availability
+        var gEl=document.createElement('button');
+        gEl.setAttribute('type','button');
+        gEl.className='dbadge '+bc+' dghost';
+        var ttl=detBadgeTitle(r, g.el);
+        gEl.title=ttl; gEl.setAttribute('aria-label', ttl);
+        if(g.host){ gEl.style.left=(colW/2 + fan)+'px'; gEl.style.top=(g.el.center + GHOST_V_DY)+'px'; g.host.appendChild(gEl); }
+        else { gEl.style.left=(rulerW + numCols*colW + ghostGutter/2 + fan)+'px'; gEl.style.top=(g.el.center)+'px'; chart.appendChild(gEl); }
+        gEl.addEventListener('click', function(ev){ ev.stopPropagation(); showDetAt(r); });
+      });
+    }
   }
 
   function renderHorizontal(D, firstByDuel){
@@ -1301,8 +3512,45 @@ function boot(res){
           ring.style.left=eventX[gi]+'px'; ring.style.top=(LANE_H/2 + offsets[gi])+'px';
           lane.appendChild(ring);
         }
+        var rec=overlay?recordByGtKey[keyFor(e)]:null, bc=overlay?badgeClassForRecord(rec):null;
+        if(bc){
+          var bd=document.createElement('span'); bd.className='dbadge '+bc;
+          bd.style.left=(eventX[gi] + DBADGE_DX)+'px'; bd.style.top=(LANE_H/2 + offsets[gi] + DBADGE_DY)+'px';
+          bd.title=overlayBadgeTitle(rec);
+          lane.appendChild(bd);
+        }
       });
     });
+
+    if(overlay){
+      var centerByDate={}, duelLane={};
+      days.forEach(function(day){ centerByDate[day.date]=day.center; });
+      intervals.forEach(function(it2){ duelLane[it2.id]=laneEls[it2.lane]; });
+      var gItems=[];
+      extraRecords.forEach(function(r){
+        var el=dayForDate(days, centerByDate, r.detDate); if(!el) return;
+        gItems.push({r:r, el:el, host:(r.gtDuel && duelLane[r.gtDuel]) || null});
+      });
+      // Transpose of vertical: push each ghost LEFT along X (away from the dot and its up-right badge) and
+      // fan same-slot ghosts along Y. Host-less ghosts keep the reserved bottom lane inside the chart box.
+      gItems.forEach(function(g){ g.bucket=(g.host?('H'+g.r.gtDuel):'G')+'@'+g.el.date; });
+      var byBucket={};
+      gItems.forEach(function(g){ byBucket[g.bucket]=(byBucket[g.bucket]||0)+1; g.k=byBucket[g.bucket]-1; });
+      gItems.forEach(function(g){
+        var r=g.r, n=byBucket[g.bucket], laneW=g.host?LANE_H:DAY_W;
+        var spacing=Math.min(GHOST_FAN_H, (laneW-16)/Math.max(1,n-1));
+        var fan=(g.k-(n-1)/2)*spacing;
+        var bc=badgeClassForRecord(r) || 'dextra';   // class from the record, never from lane availability
+        var gEl=document.createElement('button');
+        gEl.setAttribute('type','button');
+        gEl.className='dbadge '+bc+' dghost';
+        var ttl=detBadgeTitle(r, g.el);
+        gEl.title=ttl; gEl.setAttribute('aria-label', ttl);
+        if(g.host){ gEl.style.left=(g.el.center + GHOST_H_DX)+'px'; gEl.style.top=(LANE_H/2 + fan)+'px'; g.host.appendChild(gEl); }
+        else { gEl.style.left=(g.el.center + fan)+'px'; gEl.style.top=(LANE_TOP+numLanes*LANE_H+8)+'px'; chart.appendChild(gEl); }
+        gEl.addEventListener('click', function(ev){ ev.stopPropagation(); showDetAt(r); });
+      });
+    }
   }
 
   wrap.addEventListener('click', function(){ pop.hidden=true; });
@@ -1342,6 +3590,13 @@ function boot(res){
   });
   modeBtn.addEventListener('click', function(){
     hmode=!hmode;
+    updateButtons();
+    render();
+    updateStickyLabels();
+  });
+  if(detBtn) detBtn.addEventListener('click', function(){
+    if(!overlayAvailable) return;
+    overlay=!overlay;
     updateButtons();
     render();
     updateStickyLabels();
