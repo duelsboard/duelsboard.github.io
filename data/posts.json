@@ -35618,5 +35618,38 @@
         "username": "bluedragon9"
       }
     ]
+  },
+  {
+    "id": 4183629,
+    "number": 2095,
+    "author": "bluedragon9",
+    "userId": 322362,
+    "timestamp": "2026-12-28T09:42:16-0500",
+    "epoch": 1798468936,
+    "body": "Hi, Happy holidays \n\n\n\nYou win, I relapsed yesterday",
+    "quotes": [
+      {
+        "userId": 482902,
+        "author": "luxtorpeda",
+        "postId": 4182783
+      }
+    ],
+    "mentions": [
+      {
+        "userId": 322362,
+        "username": "bluedragon9"
+      }
+    ]
+  },
+  {
+    "id": 4183630,
+    "number": 2096,
+    "author": "luxtorpeda",
+    "userId": 482902,
+    "timestamp": "2026-12-28T09:46:25-0500",
+    "epoch": 1798469185,
+    "body": "Sorry to hear that. \n\nWould you want another duel? Anyone else open to one?",
+    "quotes": [],
+    "mentions": []
   }
 ]
