@@ -35651,5 +35651,43 @@
     "body": "Sorry to hear that. \n\nWould you want another duel? Anyone else open to one?",
     "quotes": [],
     "mentions": []
+  },
+  {
+    "id": 4183852,
+    "number": 2097,
+    "author": "Chrispl",
+    "userId": 118213,
+    "timestamp": "2026-12-29T05:40:10-0500",
+    "epoch": 1798540810,
+    "body": "@luxtorpeda Yes, I'm open to one.",
+    "quotes": [],
+    "mentions": [
+      {
+        "userId": 482902,
+        "username": "luxtorpeda"
+      }
+    ]
+  },
+  {
+    "id": 4183984,
+    "number": 2098,
+    "author": "luxtorpeda",
+    "userId": 482902,
+    "timestamp": "2026-12-29T15:12:10-0500",
+    "epoch": 1798575130,
+    "body": "Let's go then, for another one. Check-in",
+    "quotes": [
+      {
+        "userId": 118213,
+        "author": "Chrispl",
+        "postId": 4183852
+      }
+    ],
+    "mentions": [
+      {
+        "userId": 482902,
+        "username": "luxtorpeda"
+      }
+    ]
   }
 ]
