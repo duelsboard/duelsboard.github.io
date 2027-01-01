@@ -1,9 +1,9 @@
 {
   "meta": {
-    "lastUpdated": "2026-12-31T06:57:25.845Z",
+    "lastUpdated": "2027-01-01T06:59:13.492Z",
     "schemaVersion": 5,
-    "refEpoch": 1798659573,
-    "totalPosts": 2100,
+    "refEpoch": 1798725770,
+    "totalPosts": 2101,
     "totalUsers": 49
   },
   "users": [
@@ -58,25 +58,25 @@
       "username": "Chrispl",
       "userId": 118213,
       "forumProfileUrl": "https://forum.nofap.com/members/.118213/",
-      "checkIns": 265,
-      "totalPosts": 302,
+      "checkIns": 266,
+      "totalPosts": 303,
       "firstSeen": "2024-11-05T18:19:18-0500",
-      "lastSeen": "2026-12-30T04:02:08-0500",
+      "lastSeen": "2026-12-31T09:02:50-0500",
       "postCadence": {
         "firstPostDate": "2024-11-05T23:19:18.000Z",
         "recentDays": [
+          0,
+          0,
+          0,
+          0,
           1,
-          0,
-          0,
-          0,
-          0,
           1,
           1
         ],
         "weeks": [
+          4,
           3,
-          4,
-          4,
+          5,
           3
         ],
         "months": [
@@ -151,7 +151,7 @@
       "draws": 0,
       "points": 95,
       "currentStreak": 0,
-      "longestDuelDuration": 505,
+      "longestDuelDuration": 506,
       "activeDuelId": null
     },
     {
@@ -258,16 +258,16 @@
       "postCadence": {
         "firstPostDate": "2025-02-10T22:32:41.000Z",
         "recentDays": [
-          1,
           0,
           0,
           0,
           1,
           1,
-          1
+          1,
+          0
         ],
         "weeks": [
-          3,
+          4,
           7,
           7,
           7
@@ -282,7 +282,7 @@
       "draws": 0,
       "points": 13,
       "currentStreak": 0,
-      "longestDuelDuration": 31,
+      "longestDuelDuration": 32,
       "activeDuelId": null
     },
     {
@@ -350,14 +350,14 @@
           0
         ],
         "weeks": [
-          7,
+          5,
           3,
           0,
           0
         ],
         "months": [
           1,
-          11
+          13
         ],
         "years": [
           64
@@ -386,14 +386,12 @@
           0,
           0,
           0,
-          0,
           1,
+          0,
           0,
           0
         ],
         "weeks": [
-          1,
-          0,
           3,
           0
         ],
@@ -409,7 +407,7 @@
           1,
           3,
           1,
-          1
+          2
         ],
         "years": [
           31,
@@ -445,7 +443,7 @@
           0
         ],
         "weeks": [
-          8,
+          6,
           0,
           3,
           0
@@ -462,7 +460,7 @@
           0,
           0,
           0,
-          3
+          5
         ],
         "years": [
           48,
@@ -3892,12 +3890,12 @@
         "timestamp": "2024-12-11T09:26:41-0500"
       },
       "endPost": {
-        "text": "Checking in, Wednesday",
+        "text": "Checking in, Thursday, the last day of 2026 aka New Year's Eve day",
         "author": "Chrispl",
-        "postId": 4184130,
-        "postNumber": 2099,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184130",
-        "timestamp": "2026-12-30T04:02:08-0500"
+        "postId": 4184437,
+        "postNumber": 2101,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184437",
+        "timestamp": "2026-12-31T09:02:50-0500"
       },
       "startEvent": {
         "kind": "start",
@@ -3960,12 +3958,12 @@
           }
         ],
         "post": {
-          "text": "Checking in, Wednesday",
+          "text": "Checking in, Thursday, the last day of 2026 aka New Year's Eve day",
           "author": "Chrispl",
-          "postId": 4184130,
-          "postNumber": 2099,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184130",
-          "timestamp": "2026-12-30T04:02:08-0500"
+          "postId": 4184437,
+          "postNumber": 2101,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184437",
+          "timestamp": "2026-12-31T09:02:50-0500"
         }
       },
       "restartEvents": [],
@@ -4363,7 +4361,7 @@
       "winner": null,
       "startDate": "2025-08-11T17:27:54-0400",
       "endDate": "2026-01-13T11:35:20-0500",
-      "duration": 505,
+      "duration": 506,
       "checkInCount": 117,
       "checkInsByUser": {
         "blue-sky-900": 71,
@@ -4626,7 +4624,7 @@
       "outcome": "both-loss",
       "winner": null,
       "startDate": "2026-01-13T11:35:20-0500",
-      "endDate": "2026-12-30T14:39:33-0500",
+      "endDate": "2026-12-31T09:02:50-0500",
       "duration": 351,
       "checkInCount": 52,
       "checkInsByUser": {
@@ -4694,13 +4692,13 @@
             "postNumber": 1697,
             "author": "blue-sky-900",
             "matched": "(no check-in)",
-            "detail": "@blue-sky-900 silent 35.9d > 14"
+            "detail": "@blue-sky-900 silent 36.6d > 14"
           },
           {
             "postNumber": 1697,
             "author": "gummy3434",
             "matched": "(no check-in)",
-            "detail": "@gummy3434 silent 351.1d > 14"
+            "detail": "@gummy3434 silent 351.9d > 14"
           }
         ],
         "post": {
@@ -5290,7 +5288,7 @@
       "winner": null,
       "startDate": "2026-11-28T18:34:48-0500",
       "endDate": "2026-12-02T16:18:06-0500",
-      "duration": 31,
+      "duration": 32,
       "checkInCount": 1,
       "checkInsByUser": {
         "luxtorpeda": 1,
@@ -5902,18 +5900,18 @@
       "outcome": "win",
       "winner": "Chrispl",
       "startDate": "2026-12-14T07:06:17-0500",
-      "endDate": "2026-12-30T14:39:33-0500",
-      "duration": 16,
-      "checkInCount": 8,
+      "endDate": "2026-12-31T09:02:50-0500",
+      "duration": 17,
+      "checkInCount": 9,
       "checkInsByUser": {
-        "Chrispl": 8,
+        "Chrispl": 9,
         "ZenMode": 0
       },
       "restarts": 0,
-      "lastCheckIn": "2026-12-30T04:02:08-0500",
+      "lastCheckIn": "2026-12-31T09:02:50-0500",
       "lastCheckInBy": "Chrispl",
       "lastCheckInByUser": {
-        "Chrispl": "2026-12-30T04:02:08-0500",
+        "Chrispl": "2026-12-31T09:02:50-0500",
         "ZenMode": null
       },
       "detectionMethod": "one-sided-silence",
@@ -5926,12 +5924,12 @@
         "timestamp": "2026-12-14T07:06:17-0500"
       },
       "endPost": {
-        "text": "Checking in, Wednesday",
+        "text": "Checking in, Thursday, the last day of 2026 aka New Year's Eve day",
         "author": "Chrispl",
-        "postId": 4184130,
-        "postNumber": 2099,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184130",
-        "timestamp": "2026-12-30T04:02:08-0500"
+        "postId": 4184437,
+        "postNumber": 2101,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184437",
+        "timestamp": "2026-12-31T09:02:50-0500"
       },
       "startEvent": {
         "kind": "start",
@@ -5990,23 +5988,23 @@
             "postNumber": 2075,
             "author": "ZenMode",
             "matched": "(no check-in)",
-            "detail": "@ZenMode silent 16.3d > 7, @Chrispl active 0.4d ≤ 7"
+            "detail": "@ZenMode silent 17.1d > 7, @Chrispl active 0.0d ≤ 7"
           }
         ],
         "post": {
-          "text": "Checking in, Wednesday",
+          "text": "Checking in, Thursday, the last day of 2026 aka New Year's Eve day",
           "author": "Chrispl",
-          "postId": 4184130,
-          "postNumber": 2099,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184130",
-          "timestamp": "2026-12-30T04:02:08-0500"
+          "postId": 4184437,
+          "postNumber": 2101,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184437",
+          "timestamp": "2026-12-31T09:02:50-0500"
         }
       },
       "restartEvents": [],
       "cadence": {
         "window": {
           "startIso": "2026-12-14T00:00:00.000Z",
-          "endIso": "2026-12-30T00:00:00.000Z",
+          "endIso": "2026-12-31T00:00:00.000Z",
           "live": false
         },
         "weeks": {
@@ -6023,9 +6021,11 @@
           "Chrispl": [
             0,
             0,
+            1,
             1
           ],
           "ZenMode": [
+            0,
             0,
             0,
             0
