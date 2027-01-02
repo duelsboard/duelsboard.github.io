@@ -1,12 +1,12 @@
 {
-  "runAt": "2027-01-01T06:59:13.548Z",
+  "runAt": "2027-01-02T06:44:01.153Z",
   "outcome": "ok",
-  "total": 2101,
-  "newPosts": 1,
+  "total": 2103,
+  "newPosts": 2,
   "lastPost": {
-    "id": 4184437,
-    "number": 2101,
-    "epoch": 1798725770,
-    "url": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184437"
+    "id": 4184668,
+    "number": 2103,
+    "epoch": 1798802798,
+    "url": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184668"
   }
 }

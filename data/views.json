@@ -1,9 +1,9 @@
 {
   "meta": {
-    "lastUpdated": "2027-01-01T06:59:13.492Z",
+    "lastUpdated": "2027-01-02T06:44:01.091Z",
     "schemaVersion": 5,
-    "refEpoch": 1798725770,
-    "totalPosts": 2101,
+    "refEpoch": 1798802798,
+    "totalPosts": 2103,
     "totalUsers": 49
   },
   "users": [
@@ -51,31 +51,31 @@
       "draws": 0,
       "points": 366,
       "currentStreak": 0,
-      "longestDuelDuration": 894,
+      "longestDuelDuration": 895,
       "activeDuelId": null
     },
     {
       "username": "Chrispl",
       "userId": 118213,
       "forumProfileUrl": "https://forum.nofap.com/members/.118213/",
-      "checkIns": 266,
-      "totalPosts": 303,
+      "checkIns": 267,
+      "totalPosts": 304,
       "firstSeen": "2024-11-05T18:19:18-0500",
-      "lastSeen": "2026-12-31T09:02:50-0500",
+      "lastSeen": "2027-01-01T06:26:38-0500",
       "postCadence": {
         "firstPostDate": "2024-11-05T23:19:18.000Z",
         "recentDays": [
           0,
           0,
           0,
-          0,
+          1,
           1,
           1,
           1
         ],
         "weeks": [
-          4,
-          3,
+          5,
+          2,
           5,
           3
         ],
@@ -104,7 +104,7 @@
       "draws": 0,
       "points": 115,
       "currentStreak": 0,
-      "longestDuelDuration": 749,
+      "longestDuelDuration": 750,
       "activeDuelId": null
     },
     {
@@ -151,7 +151,7 @@
       "draws": 0,
       "points": 95,
       "currentStreak": 0,
-      "longestDuelDuration": 506,
+      "longestDuelDuration": 507,
       "activeDuelId": null
     },
     {
@@ -251,26 +251,26 @@
       "username": "luxtorpeda",
       "userId": 482902,
       "forumProfileUrl": "https://forum.nofap.com/members/.482902/",
-      "checkIns": 51,
-      "totalPosts": 61,
+      "checkIns": 52,
+      "totalPosts": 62,
       "firstSeen": "2025-02-10T17:32:41-0500",
-      "lastSeen": "2026-12-30T14:39:33-0500",
+      "lastSeen": "2027-01-01T04:21:22-0500",
       "postCadence": {
         "firstPostDate": "2025-02-10T22:32:41.000Z",
         "recentDays": [
           0,
           0,
+          1,
+          1,
+          1,
           0,
-          1,
-          1,
-          1,
-          0
+          1
         ],
         "weeks": [
-          4,
+          5,
           7,
           7,
-          7
+          6
         ],
         "years": [
           33
@@ -282,7 +282,7 @@
       "draws": 0,
       "points": 13,
       "currentStreak": 0,
-      "longestDuelDuration": 32,
+      "longestDuelDuration": 33,
       "activeDuelId": null
     },
     {
@@ -350,8 +350,8 @@
           0
         ],
         "weeks": [
-          5,
-          3,
+          6,
+          2,
           0,
           0
         ],
@@ -385,14 +385,15 @@
         "recentDays": [
           0,
           0,
-          0,
           1,
+          0,
           0,
           0,
           0
         ],
         "weeks": [
-          3,
+          1,
+          2,
           0
         ],
         "months": [
@@ -559,7 +560,7 @@
       "draws": 0,
       "points": 51,
       "currentStreak": 0,
-      "longestDuelDuration": 351,
+      "longestDuelDuration": 352,
       "activeDuelId": null
     },
     {
@@ -1143,7 +1144,7 @@
       "draws": 0,
       "points": 130,
       "currentStreak": 0,
-      "longestDuelDuration": 894,
+      "longestDuelDuration": 895,
       "activeDuelId": null
     },
     {
@@ -3407,7 +3408,7 @@
       "winner": null,
       "startDate": "2024-07-19T10:56:39-0400",
       "endDate": "2024-07-19T13:09:55-0400",
-      "duration": 894,
+      "duration": 895,
       "checkInCount": 0,
       "checkInsByUser": {
         "Still Balling": 0,
@@ -3867,7 +3868,7 @@
       "winner": null,
       "startDate": "2024-12-11T09:26:41-0500",
       "endDate": "2025-08-11T17:27:54-0400",
-      "duration": 749,
+      "duration": 750,
       "checkInCount": 373,
       "checkInsByUser": {
         "blue-sky-900": 215,
@@ -3890,12 +3891,12 @@
         "timestamp": "2024-12-11T09:26:41-0500"
       },
       "endPost": {
-        "text": "Checking in, Thursday, the last day of 2026 aka New Year's Eve day",
+        "text": "Welcome to this new, wonderful year 2027, brother \n\nChecking in, Friday, around half to 1 pm.",
         "author": "Chrispl",
-        "postId": 4184437,
-        "postNumber": 2101,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184437",
-        "timestamp": "2026-12-31T09:02:50-0500"
+        "postId": 4184668,
+        "postNumber": 2103,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184668",
+        "timestamp": "2027-01-01T06:26:38-0500"
       },
       "startEvent": {
         "kind": "start",
@@ -3958,12 +3959,12 @@
           }
         ],
         "post": {
-          "text": "Checking in, Thursday, the last day of 2026 aka New Year's Eve day",
+          "text": "Welcome to this new, wonderful year 2027, brother \n\nChecking in, Friday, around half to 1 pm.",
           "author": "Chrispl",
-          "postId": 4184437,
-          "postNumber": 2101,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184437",
-          "timestamp": "2026-12-31T09:02:50-0500"
+          "postId": 4184668,
+          "postNumber": 2103,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184668",
+          "timestamp": "2027-01-01T06:26:38-0500"
         }
       },
       "restartEvents": [],
@@ -4361,7 +4362,7 @@
       "winner": null,
       "startDate": "2025-08-11T17:27:54-0400",
       "endDate": "2026-01-13T11:35:20-0500",
-      "duration": 506,
+      "duration": 507,
       "checkInCount": 117,
       "checkInsByUser": {
         "blue-sky-900": 71,
@@ -4624,8 +4625,8 @@
       "outcome": "both-loss",
       "winner": null,
       "startDate": "2026-01-13T11:35:20-0500",
-      "endDate": "2026-12-31T09:02:50-0500",
-      "duration": 351,
+      "endDate": "2027-01-01T06:26:38-0500",
+      "duration": 352,
       "checkInCount": 52,
       "checkInsByUser": {
         "blue-sky-900": 52,
@@ -4692,13 +4693,13 @@
             "postNumber": 1697,
             "author": "blue-sky-900",
             "matched": "(no check-in)",
-            "detail": "@blue-sky-900 silent 36.6d > 14"
+            "detail": "@blue-sky-900 silent 37.5d > 14"
           },
           {
             "postNumber": 1697,
             "author": "gummy3434",
             "matched": "(no check-in)",
-            "detail": "@gummy3434 silent 351.9d > 14"
+            "detail": "@gummy3434 silent 352.8d > 14"
           }
         ],
         "post": {
@@ -5288,7 +5289,7 @@
       "winner": null,
       "startDate": "2026-11-28T18:34:48-0500",
       "endDate": "2026-12-02T16:18:06-0500",
-      "duration": 32,
+      "duration": 33,
       "checkInCount": 1,
       "checkInsByUser": {
         "luxtorpeda": 1,
@@ -5311,12 +5312,12 @@
         "timestamp": "2026-11-28T18:34:48-0500"
       },
       "endPost": {
-        "text": "Check-in",
+        "text": "Check-in, Friday, the first day of the new 2027",
         "author": "luxtorpeda",
-        "postId": 4184240,
-        "postNumber": 2100,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184240",
-        "timestamp": "2026-12-30T14:39:33-0500"
+        "postId": 4184651,
+        "postNumber": 2102,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184651",
+        "timestamp": "2027-01-01T04:21:22-0500"
       },
       "startEvent": {
         "kind": "start",
@@ -5373,12 +5374,12 @@
           }
         ],
         "post": {
-          "text": "Check-in",
+          "text": "Check-in, Friday, the first day of the new 2027",
           "author": "luxtorpeda",
-          "postId": 4184240,
-          "postNumber": 2100,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184240",
-          "timestamp": "2026-12-30T14:39:33-0500"
+          "postId": 4184651,
+          "postNumber": 2102,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184651",
+          "timestamp": "2027-01-01T04:21:22-0500"
         }
       },
       "restartEvents": [],
@@ -5900,18 +5901,18 @@
       "outcome": "win",
       "winner": "Chrispl",
       "startDate": "2026-12-14T07:06:17-0500",
-      "endDate": "2026-12-31T09:02:50-0500",
+      "endDate": "2027-01-01T06:26:38-0500",
       "duration": 17,
-      "checkInCount": 9,
+      "checkInCount": 10,
       "checkInsByUser": {
-        "Chrispl": 9,
+        "Chrispl": 10,
         "ZenMode": 0
       },
       "restarts": 0,
-      "lastCheckIn": "2026-12-31T09:02:50-0500",
+      "lastCheckIn": "2027-01-01T06:26:38-0500",
       "lastCheckInBy": "Chrispl",
       "lastCheckInByUser": {
-        "Chrispl": "2026-12-31T09:02:50-0500",
+        "Chrispl": "2027-01-01T06:26:38-0500",
         "ZenMode": null
       },
       "detectionMethod": "one-sided-silence",
@@ -5924,12 +5925,12 @@
         "timestamp": "2026-12-14T07:06:17-0500"
       },
       "endPost": {
-        "text": "Checking in, Thursday, the last day of 2026 aka New Year's Eve day",
+        "text": "Welcome to this new, wonderful year 2027, brother \n\nChecking in, Friday, around half to 1 pm.",
         "author": "Chrispl",
-        "postId": 4184437,
-        "postNumber": 2101,
-        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184437",
-        "timestamp": "2026-12-31T09:02:50-0500"
+        "postId": 4184668,
+        "postNumber": 2103,
+        "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184668",
+        "timestamp": "2027-01-01T06:26:38-0500"
       },
       "startEvent": {
         "kind": "start",
@@ -5988,23 +5989,23 @@
             "postNumber": 2075,
             "author": "ZenMode",
             "matched": "(no check-in)",
-            "detail": "@ZenMode silent 17.1d > 7, @Chrispl active 0.0d ≤ 7"
+            "detail": "@ZenMode silent 18.0d > 7, @Chrispl active 0.0d ≤ 7"
           }
         ],
         "post": {
-          "text": "Checking in, Thursday, the last day of 2026 aka New Year's Eve day",
+          "text": "Welcome to this new, wonderful year 2027, brother \n\nChecking in, Friday, around half to 1 pm.",
           "author": "Chrispl",
-          "postId": 4184437,
-          "postNumber": 2101,
-          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184437",
-          "timestamp": "2026-12-31T09:02:50-0500"
+          "postId": 4184668,
+          "postNumber": 2103,
+          "permalink": "https://forum.nofap.com/index.php?threads/the-duels-of-nofap-championships.359161/post-4184668",
+          "timestamp": "2027-01-01T06:26:38-0500"
         }
       },
       "restartEvents": [],
       "cadence": {
         "window": {
           "startIso": "2026-12-14T00:00:00.000Z",
-          "endIso": "2026-12-31T00:00:00.000Z",
+          "endIso": "2027-01-01T00:00:00.000Z",
           "live": false
         },
         "weeks": {
@@ -6022,9 +6023,11 @@
             0,
             0,
             1,
+            1,
             1
           ],
           "ZenMode": [
+            0,
             0,
             0,
             0,
